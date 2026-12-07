@@ -82,7 +82,10 @@ const state = {
     gradoElegido: null,
     provinciaElegida: null,
     verCatalogo: false,
-    ramaActiva: null,
+    ramaActiva: "Todas",
+    busquedaCatalogo: "",
+    filtroTipoCatalogo: "Todas",
+    filtroCorteMaxCatalogo: 14,
     notasObligatorias: {},
     optativasFijadas: {},
     favoritos: [],
@@ -91,6 +94,13 @@ const state = {
 };
 
 const $ = id => document.getElementById(id);
+
+// Normaliza texto para buscar sin importar tildes ni mayúsculas ("biomedica" -> "Biomédica")
+const normalizarTexto = txt =>
+    String(txt || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
 
 function guardarProgresoLocal() {
     try {
@@ -155,7 +165,7 @@ function cargarProgresoInicial() {
 }
 
 // ==========================================================================
-// 2. ESCENA INMERSIVA REAL (VÍDEO / FOTOGRAFÍA REAL SIN 3D)
+// 2. ESCENA INMERSIVA REAL
 // ==========================================================================
 let transicionEnCurso = false;
 
@@ -218,7 +228,7 @@ function lanzarTransicionModalidad(nombreModalidad, callbackSiguientePaso) {
 }
 
 // ==========================================================================
-// EFECTO SPOTLIGHT EN TARJETAS DE CRISTAL Y MENÚ LATERAL
+// EFECTO SPOTLIGHT Y MENÚ LATERAL
 // ==========================================================================
 document.addEventListener("mousemove", e => {
     const card = e.target.closest?.(".spotlight-card");
@@ -365,7 +375,7 @@ function elegirModalidad(nombre) {
 }
 
 // ==========================================================================
-// PASO 2: DESTINOS
+// PASO 2: DESTINOS (CON BUSCADOR DE PROVINCIAS)
 // ==========================================================================
 function cambiarDestino(destino) {
     if (state.destino !== destino) state.gradoElegido = null;
@@ -374,11 +384,12 @@ function cambiarDestino(destino) {
 }
 
 function renderPaso2() {
-    if (typeof DATOS_CORTES === "undefined") return;
-    const unisUnicas = new Set(DATOS_CORTES.map(d => d.universidad)).size;
+    const datos = window.DATOS_CORTES || [];
+    if (!datos.length) return;
+    const unisUnicas = new Set(datos.map(d => d.universidad.split("(")[0].trim())).size;
     const resumenTxt = $("resumen-nacional-txt");
     if (resumenTxt) {
-        resumenTxt.textContent = `Compara las ${unisUnicas} universidades y ${DATOS_CORTES.length} titulaciones disponibles en las 17 comunidades autónomas.`;
+        resumenTxt.textContent = `Compara las ${unisUnicas} universidades y ${datos.length} titulaciones oficiales disponibles en toda España.`;
     }
 
     const btnEsp = $("btn-toda-espana");
@@ -391,40 +402,74 @@ function renderPaso2() {
 
     const grid = $("grid-provincias");
     if (!grid) return;
-    grid.innerHTML = "";
-    const provincias = [...new Set(DATOS_CORTES.map(d => d.provincia))].sort();
 
-    provincias.forEach(prov => {
-        const filasProv = DATOS_CORTES.filter(d => d.provincia === prov);
-        const unis = [...new Set(filasProv.map(d => d.universidad.split("(")[0].trim()))].slice(0, 2).join(", ");
-        const card = document.createElement("div");
-        card.className = "glass-card spotlight-card card-hover-lift";
-        card.innerHTML = `
-            <div>
-                <span class="pill-tag">${filasProv.length} titulaciones</span>
-                <h4>${prov}</h4>
-                <p class="muted-text mt-05">${unis}</p>
+    // Buscador rápido de provincias en Paso 2
+    let barraBusqProv = $("barra-buscador-provincias");
+    if (!barraBusqProv) {
+        barraBusqProv = document.createElement("div");
+        barraBusqProv.id = "barra-buscador-provincias";
+        barraBusqProv.className = "glass-card mt-1 mb-1";
+        barraBusqProv.style.padding = "0.9rem 1.1rem";
+        barraBusqProv.innerHTML = `
+            <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+                <input type="search" id="input-busq-provincia" placeholder="🔍 Filtrar provincia o universidad (ej. Bizkaia, Madrid, Granada...)"
+                    style="flex:1;min-width:240px;padding:0.65rem 0.95rem;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.75);color:#fff;font-size:0.95rem;">
+                <span id="contador-provincias" class="muted-text" style="font-size:0.85rem;"></span>
             </div>
-            <button class="btn btn-glass btn-full">Elegir ${prov}</button>
         `;
-        card.querySelector("button").onclick = () => {
-            cambiarDestino(prov);
-            irAPaso(3);
-        };
-        grid.appendChild(card);
-    });
+        grid.parentNode.insertBefore(barraBusqProv, grid);
+    }
 
-    const cardExt = document.createElement("div");
-    cardExt.className = "glass-card card-disabled";
-    cardExt.innerHTML = `
-        <div>
-            <span class="pill-tag-muted">Próximamente</span>
-            <h4>Extranjero</h4>
-            <p class="muted-text mt-05">Europa, Reino Unido y EE.UU.</p>
-        </div>
-        <button class="btn btn-glass btn-full" disabled>No disponible</button>
-    `;
-    grid.appendChild(cardExt);
+    const provincias = [...new Set(datos.map(d => d.provincia))].sort((a, b) => a.localeCompare(b, "es"));
+    const inputBusq = $("input-busq-provincia");
+    const contadorProv = $("contador-provincias");
+
+    const pintarProvincias = () => {
+        const q = normalizarTexto(inputBusq ? inputBusq.value : "");
+        grid.innerHTML = "";
+        const filtradas = provincias.filter(prov => {
+            if (!q) return true;
+            if (normalizarTexto(prov).includes(q)) return true;
+            return datos.some(d => d.provincia === prov && normalizarTexto(d.universidad).includes(q));
+        });
+
+        if (contadorProv) contadorProv.textContent = `${filtradas.length} de ${provincias.length} provincias`;
+
+        filtradas.forEach(prov => {
+            const filasProv = datos.filter(d => d.provincia === prov);
+            const unis = [...new Set(filasProv.map(d => d.universidad.split("(")[0].trim()))].slice(0, 2).join(", ");
+            const card = document.createElement("div");
+            card.className = "glass-card spotlight-card card-hover-lift";
+            card.innerHTML = `
+                <div>
+                    <span class="pill-tag">${filasProv.length} titulaciones</span>
+                    <h4>${prov}</h4>
+                    <p class="muted-text mt-05">${unis}</p>
+                </div>
+                <button class="btn btn-glass btn-full">Elegir ${prov}</button>
+            `;
+            card.querySelector("button").onclick = () => {
+                cambiarDestino(prov);
+                irAPaso(3);
+            };
+            grid.appendChild(card);
+        });
+
+        const cardExt = document.createElement("div");
+        cardExt.className = "glass-card card-disabled";
+        cardExt.innerHTML = `
+            <div>
+                <span class="pill-tag-muted">Próximamente</span>
+                <h4>Extranjero</h4>
+                <p class="muted-text mt-05">Europa, Reino Unido y EE.UU.</p>
+            </div>
+            <button class="btn btn-glass btn-full" disabled>No disponible</button>
+        `;
+        grid.appendChild(cardExt);
+    };
+
+    if (inputBusq) inputBusq.oninput = pintarProvincias;
+    pintarProvincias();
 }
 
 // ==========================================================================
@@ -508,7 +553,7 @@ function renderPaso3() {
     const btnPond = $("btn-a-ponderaciones");
     if (btnPond) {
         btnPond.onclick = () => {
-            state.verCatalogo = false;
+            state.verCatalogo = true;
             irAPaso(4);
         };
     }
@@ -518,9 +563,10 @@ function renderPaso3() {
 // CÁLCULO DE ADMISIÓN
 // ==========================================================================
 function ponderacionesDe(grado, provincia) {
-    if (typeof DATOS_PONDERACIONES === "undefined") return {};
-    let ponds = DATOS_PONDERACIONES.filter(p => p.grado === grado && p.provincia === provincia);
-    if (!ponds.length) ponds = DATOS_PONDERACIONES.filter(p => p.grado === grado);
+    const listaPonds = window.DATOS_PONDERACIONES || [];
+    if (!listaPonds.length) return {};
+    let ponds = listaPonds.filter(p => p.grado === grado && p.provincia === provincia);
+    if (!ponds.length) ponds = listaPonds.filter(p => p.grado === grado);
     return Object.fromEntries(ponds.map(p => [p.asignatura, p.ponderacion]));
 }
 
@@ -559,22 +605,21 @@ function evaluarAdmision(pondDict) {
 }
 
 // ==========================================================================
-// PASO 4: RECOMENDACIONES + SIMULADOR + BARRA VISUAL + PLAN B
+// PASO 4: BUSCADOR + FILTROS AVANZADOS + RECOMENDACIONES + SIMULADOR
 // ==========================================================================
 function calcularRankingGrados() {
-    if (typeof DATOS_CORTES === "undefined") return [];
+    const datos = window.DATOS_CORTES || [];
+    if (!datos.length) return [];
     const disp = state.destino === "Todas"
-        ? DATOS_CORTES
-        : DATOS_CORTES.filter(d => d.provincia === state.destino);
-    const base = disp.length ? disp : DATOS_CORTES;
+        ? datos
+        : datos.filter(d => d.provincia === state.destino);
+    const base = disp.length ? disp : datos;
+
+    const listaPonds = window.DATOS_PONDERACIONES || [];
 
     const resultados = base.map(fila => {
-        const ponds = (typeof DATOS_PONDERACIONES !== "undefined")
-            ? DATOS_PONDERACIONES.filter(p => p.grado === fila.grado && p.provincia === fila.provincia)
-            : [];
-        const pondsUso = ponds.length
-            ? ponds
-            : (typeof DATOS_PONDERACIONES !== "undefined" ? DATOS_PONDERACIONES.filter(p => p.grado === fila.grado) : []);
+        let pondsUso = listaPonds.filter(p => p.grado === fila.grado && p.provincia === fila.provincia);
+        if (!pondsUso.length) pondsUso = listaPonds.filter(p => p.grado === fila.grado);
 
         let extra = 0;
         const aportes = pondsUso.map(p => {
@@ -609,6 +654,7 @@ function calcularRankingGrados() {
 }
 
 function renderPaso4() {
+    const datos = window.DATOS_CORTES || [];
     const ranking = calcularRankingGrados();
     if (!ranking.length) return;
     if (!state.gradoElegido) {
@@ -624,7 +670,7 @@ function renderPaso4() {
 
         top3.forEach((item, i) => {
             const esActivo = state.gradoElegido === item.grado;
-            const numCampus = DATOS_CORTES.filter(d => d.grado === item.grado).length;
+            const numCampus = datos.filter(d => d.grado === item.grado).length;
             const card = document.createElement("div");
             card.className = "glass-card spotlight-card card-hover-lift";
             card.innerHTML = `
@@ -640,30 +686,29 @@ function renderPaso4() {
             card.querySelector("button").onclick = () => {
                 state.gradoElegido = item.grado;
                 state.provinciaElegida = item.provincia;
-                state.verCatalogo = false;
                 guardarProgresoLocal();
                 renderPaso4();
             };
             gridTop.appendChild(card);
         });
 
-        const totalGradosUnicos = new Set(DATOS_CORTES.map(d => d.grado)).size;
+        const totalGradosUnicos = new Set(datos.map(d => d.grado)).size;
         const cardResto = document.createElement("div");
         cardResto.className = "glass-card spotlight-card card-hover-lift";
         cardResto.innerHTML = `
             <div>
-                <span class="pill-tag-muted">Catálogo por Ramas</span>
-                <h4>Resto de grados</h4>
-                <p class="muted-text mt-05">${totalGradosUnicos} titulaciones en ${DATOS_CORTES.length} campus</p>
+                <span class="pill-tag-muted">Buscador y Filtros</span>
+                <h4>Buscar entre ${totalGradosUnicos} grados</h4>
+                <p class="muted-text mt-05">Filtra por nombre, rama, nota de corte o tipo de universidad</p>
             </div>
             <button class="btn ${state.verCatalogo ? "btn-primary btn-glow" : "btn-glass"} btn-full">
-                ${state.verCatalogo ? "Cerrar catálogo" : "Explorar ramas"}
+                ${state.verCatalogo ? "Ocultar buscador" : "🔍 Buscar grado"}
             </button>
         `;
         cardResto.querySelector("button").onclick = () => {
             state.verCatalogo = !state.verCatalogo;
             renderCatalogoRamas();
-            cardResto.querySelector("button").textContent = state.verCatalogo ? "Cerrar catálogo" : "Explorar ramas";
+            cardResto.querySelector("button").textContent = state.verCatalogo ? "Ocultar buscador" : "🔍 Buscar grado";
             cardResto.querySelector("button").className = `btn ${state.verCatalogo ? "btn-primary btn-glow" : "btn-glass"} btn-full`;
         };
         gridTop.appendChild(cardResto);
@@ -695,9 +740,98 @@ function renderCatalogoRamas() {
     }
     box.classList.remove("hidden");
 
-    const ramas = [...new Set(DATOS_CORTES.map(d => d.rama))].sort();
+    const datos = window.DATOS_CORTES || [];
+    const ramas = ["Todas", ...new Set(datos.map(d => d.rama)).values()].sort((a, b) => (a === "Todas" ? -1 : b === "Todas" ? 1 : a.localeCompare(b, "es")));
     if (!state.ramaActiva || !ramas.includes(state.ramaActiva)) {
-        state.ramaActiva = ramas[0];
+        state.ramaActiva = "Todas";
+    }
+
+    // Inyectamos panel de buscador + filtros encima de las pestañas de ramas
+    let panelFiltros = $("panel-filtros-catalogo");
+    if (!panelFiltros) {
+        panelFiltros = document.createElement("div");
+        panelFiltros.id = "panel-filtros-catalogo";
+        panelFiltros.className = "glass-card mb-1";
+        panelFiltros.style.padding = "1rem 1.2rem";
+        panelFiltros.innerHTML = `
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0.85rem;align-items:end;">
+                <div style="grid-column:span 2;min-width:240px;">
+                    <label style="display:block;font-size:0.8rem;opacity:0.8;margin-bottom:0.35rem;">Buscar grado, doble grado o universidad</label>
+                    <input type="search" id="input-busqueda-grado" placeholder="🔍 Ej. Medicina, Ingeniería Informática, ADE, Biotecnología..."
+                        style="width:100%;padding:0.65rem 0.9rem;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(15,23,42,0.8);color:#fff;font-size:0.95rem;">
+                </div>
+                <div>
+                    <label style="display:block;font-size:0.8rem;opacity:0.8;margin-bottom:0.35rem;">Tipo de universidad</label>
+                    <select id="filtro-tipo-catalogo"
+                        style="width:100%;padding:0.65rem 0.8rem;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(15,23,42,0.85);color:#fff;font-size:0.9rem;">
+                        <option value="Todas">Pública y Privada</option>
+                        <option value="Pública">Solo Pública</option>
+                        <option value="Privada">Solo Privada</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block;font-size:0.8rem;opacity:0.8;margin-bottom:0.35rem;">
+                        Nota de corte máx: <strong id="lbl-corte-max-catalogo">14.00</strong>
+                    </label>
+                    <input type="range" id="filtro-corte-catalogo" min="5" max="14" step="0.25" value="14" style="width:100%;">
+                </div>
+                <div>
+                    <label style="display:block;font-size:0.8rem;opacity:0.8;margin-bottom:0.35rem;">Ámbito geográfico</label>
+                    <select id="filtro-destino-catalogo"
+                        style="width:100%;padding:0.65rem 0.8rem;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(15,23,42,0.85);color:#fff;font-size:0.9rem;">
+                        <option value="destino">Mi destino (${state.destino === "Todas" ? "Toda España" : state.destino})</option>
+                        <option value="espana">Toda España</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.8rem;flex-wrap:wrap;gap:0.5rem;">
+                <span id="resumen-resultados-catalogo" class="muted-text" style="font-size:0.85rem;"></span>
+                <button type="button" id="btn-limpiar-filtros-catalogo" class="btn btn-glass" style="padding:0.35rem 0.75rem;font-size:0.8rem;">Limpiar filtros</button>
+            </div>
+        `;
+        box.insertBefore(panelFiltros, box.firstChild);
+
+        const inpBusq = $("input-busqueda-grado");
+        const selTipo = $("filtro-tipo-catalogo");
+        const rngCorte = $("filtro-corte-catalogo");
+        const selDest = $("filtro-destino-catalogo");
+        const btnClear = $("btn-limpiar-filtros-catalogo");
+
+        inpBusq.value = state.busquedaCatalogo;
+        selTipo.value = state.filtroTipoCatalogo;
+        rngCorte.value = state.filtroCorteMaxCatalogo;
+
+        inpBusq.oninput = e => {
+            state.busquedaCatalogo = e.target.value;
+            pintarResultadosCatalogo();
+        };
+        selTipo.onchange = e => {
+            state.filtroTipoCatalogo = e.target.value;
+            pintarResultadosCatalogo();
+        };
+        rngCorte.oninput = e => {
+            state.filtroCorteMaxCatalogo = parseFloat(e.target.value);
+            $("lbl-corte-max-catalogo").textContent = state.filtroCorteMaxCatalogo.toFixed(2);
+            pintarResultadosCatalogo();
+        };
+        selDest.onchange = () => pintarResultadosCatalogo();
+        btnClear.onclick = () => {
+            state.busquedaCatalogo = "";
+            state.filtroTipoCatalogo = "Todas";
+            state.filtroCorteMaxCatalogo = 14;
+            state.ramaActiva = "Todas";
+            inpBusq.value = "";
+            selTipo.value = "Todas";
+            rngCorte.value = 14;
+            $("lbl-corte-max-catalogo").textContent = "14.00";
+            selDest.value = "destino";
+            renderCatalogoRamas();
+        };
+    } else {
+        const selDest = $("filtro-destino-catalogo");
+        if (selDest && selDest.options[0]) {
+            selDest.options[0].textContent = `Mi destino (${state.destino === "Todas" ? "Toda España" : state.destino})`;
+        }
     }
 
     const tabsBar = $("tabs-ramas");
@@ -715,46 +849,92 @@ function renderCatalogoRamas() {
         });
     }
 
+    pintarResultadosCatalogo();
+}
+
+function pintarResultadosCatalogo() {
     const gridRama = $("grid-grados-rama");
-    if (gridRama) {
-        gridRama.innerHTML = "";
-        const filasRama = DATOS_CORTES.filter(d => d.rama === state.ramaActiva);
-        const gradosUnicos = [...new Set(filasRama.map(d => d.grado))];
+    const resumenEl = $("resumen-resultados-catalogo");
+    if (!gridRama) return;
 
-        gradosUnicos.forEach(gr => {
-            const campusGr = filasRama.filter(d => d.grado === gr);
-            const cortes = campusGr.map(d => d.nota_corte);
-            const minC = Math.min(...cortes);
-            const maxC = Math.max(...cortes);
-            const rangoTxt = minC === maxC ? maxC.toFixed(2) : `${minC.toFixed(2)} – ${maxC.toFixed(2)}`;
+    const datos = window.DATOS_CORTES || [];
+    const q = normalizarTexto(state.busquedaCatalogo.trim());
+    const selDest = $("filtro-destino-catalogo");
+    const usarSoloDestino = selDest ? selDest.value === "destino" : true;
 
-            const c = document.createElement("div");
-            c.className = "glass-card spotlight-card";
-            c.innerHTML = `
-                <div>
-                    <strong>${gr}</strong>
-                    <p class="muted-text mt-05">${campusGr.length} campus · Corte: ${rangoTxt}</p>
-                </div>
-                <button class="btn btn-glass btn-full">Cargar grado →</button>
-            `;
-            c.querySelector("button").onclick = () => {
-                state.gradoElegido = gr;
-                const matchDest = campusGr.find(d => d.provincia === state.destino);
-                state.provinciaElegida = matchDest ? state.destino : campusGr[0].provincia;
-                state.verCatalogo = false;
-                guardarProgresoLocal();
-                renderPaso4();
-            };
-            gridRama.appendChild(c);
-        });
+    const filasFiltradas = datos.filter(d => {
+        if (usarSoloDestino && state.destino !== "Todas" && d.provincia !== state.destino) return false;
+        if (state.ramaActiva !== "Todas" && d.rama !== state.ramaActiva) return false;
+        if (state.filtroTipoCatalogo !== "Todas" && d.tipo_universidad !== state.filtroTipoCatalogo) return false;
+        if (d.nota_corte > state.filtroCorteMaxCatalogo) return false;
+        if (q) {
+            const matchGrado = normalizarTexto(d.grado).includes(q);
+            const matchUni = normalizarTexto(d.universidad).includes(q);
+            const matchProv = normalizarTexto(d.provincia).includes(q);
+            if (!matchGrado && !matchUni && !matchProv) return false;
+        }
+        return true;
+    });
+
+    const gradosUnicos = [...new Set(filasFiltradas.map(d => d.grado))].sort((a, b) => a.localeCompare(b, "es"));
+    const LIMITE_RENDER = 60;
+    const visibles = gradosUnicos.slice(0, LIMITE_RENDER);
+
+    if (resumenEl) {
+        resumenEl.textContent = gradosUnicos.length > LIMITE_RENDER
+            ? `Mostrando ${LIMITE_RENDER} de ${gradosUnicos.length} titulaciones encontradas (afina tu búsqueda para ver menos)`
+            : `${gradosUnicos.length} titulaciones encontradas (${filasFiltradas.length} campus)`;
     }
+
+    gridRama.innerHTML = "";
+    if (!visibles.length) {
+        gridRama.innerHTML = `
+            <div class="glass-card" style="grid-column:1/-1;text-align:center;padding:1.5rem;">
+                <h4>No hemos encontrado grados con esos filtros</h4>
+                <p class="muted-text mt-05">Prueba a subir la nota de corte máxima, cambiar a "Toda España" o limpiar la búsqueda.</p>
+            </div>
+        `;
+        return;
+    }
+
+    visibles.forEach(gr => {
+        const campusGr = filasFiltradas.filter(d => d.grado === gr);
+        const cortes = campusGr.map(d => d.nota_corte);
+        const minC = Math.min(...cortes);
+        const maxC = Math.max(...cortes);
+        const rangoTxt = minC === maxC ? maxC.toFixed(2) : `${minC.toFixed(2)} – ${maxC.toFixed(2)}`;
+        const esActual = state.gradoElegido === gr;
+
+        const c = document.createElement("div");
+        c.className = "glass-card spotlight-card";
+        c.innerHTML = `
+            <div>
+                <span class="pill-tag-muted" style="font-size:0.72rem;">${campusGr[0].rama}</span>
+                <strong style="display:block;margin-top:0.35rem;">${gr}</strong>
+                <p class="muted-text mt-05">${campusGr.length} campus · Corte: ${rangoTxt}</p>
+            </div>
+            <button class="btn ${esActual ? "btn-primary btn-glow" : "btn-glass"} btn-full">
+                ${esActual ? "✓ Grado cargado" : "Cargar grado →"}
+            </button>
+        `;
+        c.querySelector("button").onclick = () => {
+            state.gradoElegido = gr;
+            const matchDest = campusGr.find(d => d.provincia === state.destino);
+            state.provinciaElegida = matchDest ? state.destino : campusGr[0].provincia;
+            guardarProgresoLocal();
+            renderPaso4();
+            $("banner-grado-activo")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+        gridRama.appendChild(c);
+    });
 }
 
 function renderSimuladorGradoActivo() {
     if (!state.modalidad || !MODALIDADES[state.modalidad]) state.modalidad = "Ciencias y Tecnología";
     const infoMod = MODALIDADES[state.modalidad];
     const troncal = infoMod.troncal;
-    const campusGrado = DATOS_CORTES.filter(d => d.grado === state.gradoElegido);
+    const datos = window.DATOS_CORTES || [];
+    const campusGrado = datos.filter(d => d.grado === state.gradoElegido);
     if (!campusGrado.length) return;
     let filaRef = campusGrado.find(d => d.provincia === state.provinciaElegida) || campusGrado[0];
     state.provinciaElegida = filaRef.provincia;
@@ -926,11 +1106,12 @@ function recalcularEBAU(filaRef, obligatorias, pondDict) {
         if (c >= 900) necesitaPlanB = true;
     }
 
+    const datos = window.DATOS_CORTES || [];
     if (planBBox && gridPlanB && necesitaPlanB && r.tieneAcceso) {
         const pool = state.destino === "Todas"
-            ? DATOS_CORTES
-            : DATOS_CORTES.filter(d => d.provincia === state.destino);
-        const candidatos = (pool.length ? pool : DATOS_CORTES)
+            ? datos
+            : datos.filter(d => d.provincia === state.destino);
+        const candidatos = (pool.length ? pool : datos)
             .filter(d => d.grado !== state.gradoElegido)
             .map(d => {
                 const ev = evaluarAdmision(ponderacionesDe(d.grado, d.provincia));
@@ -980,7 +1161,7 @@ function recalcularEBAU(filaRef, obligatorias, pondDict) {
 }
 
 // ==========================================================================
-// PASO 5: MAPA + FICHA A PANTALLA COMPLETA + COMPARADOR FAVORITOS
+// PASO 5: MAPA CON BUSCADOR DE GRADOS + FICHA + COMPARADOR
 // ==========================================================================
 function idCampusUnico(ficha) {
     return `${ficha.universidad}__${ficha.grado}__${ficha.provincia}`;
@@ -1065,12 +1246,13 @@ function volverAVistaMapa() {
 function abrirFichaPantallaCompleta(ficha) {
     const vistaMapa = $("vista-solo-mapa");
     const vistaFicha = $("vista-ficha-fullscreen");
+    const datos = window.DATOS_CORTES || [];
 
     const resultado = evaluarAdmision(ponderacionesDe(ficha.grado, ficha.provincia));
     const techo = resultado.notaTecho;
     const supera = resultado.tieneAcceso && techo >= ficha.nota_corte;
     const diff = Math.abs(techo - ficha.nota_corte).toFixed(2);
-    const otros = DATOS_CORTES.filter(d => d.universidad === ficha.universidad);
+    const otros = datos.filter(d => d.universidad === ficha.universidad);
     const fotoCampus = FOTOS_CAMPUS_RAMA[ficha.rama] || FOTOS_CAMPUS_RAMA["Ingeniería y Arquitectura"];
 
     const bc = $("breadcrumb-campus");
@@ -1105,7 +1287,7 @@ function abrirFichaPantallaCompleta(ficha) {
             <h3 class="mt-2 mb-1">Titulaciones disponibles en este campus (${otros.length})</h3>
             <div class="grid-3">
                 ${otros.map((o, i) => `
-                    <div class="glass-card spotlight-card stagger-item" style="animation-delay: ${i * 65}ms">
+                    <div class="glass-card spotlight-card stagger-item" style="animation-delay: ${Math.min(i * 45, 450)}ms">
                         <div>
                             <span class="pill-tag">${o.rama}</span>
                             <h4>${o.grado}</h4>
@@ -1173,25 +1355,47 @@ function renderPaso5() {
     if ($("btn-volver-mapa")) $("btn-volver-mapa").onclick = volverAVistaMapa;
     renderComparadorFavoritos();
 
-    if (typeof DATOS_CORTES === "undefined" || !Array.isArray(DATOS_CORTES)) return;
+    const datos = window.DATOS_CORTES || [];
+    if (!Array.isArray(datos) || !datos.length) return;
 
     const selectGrado = $("filtro-grado-mapa");
     if (!selectGrado) return;
 
-    const gradosUnicos = ["Todos los grados", ...new Set(DATOS_CORTES.map(d => d.grado))].sort((a, b) => {
+    const gradosUnicos = ["Todos los grados", ...new Set(datos.map(d => d.grado))].sort((a, b) => {
         if (a === "Todos los grados") return -1;
         if (b === "Todos los grados") return 1;
-        return a.localeCompare(b);
+        return a.localeCompare(b, "es");
     });
 
-    selectGrado.innerHTML = "";
-    gradosUnicos.forEach(g => {
-        const opt = document.createElement("option");
-        opt.value = g;
-        opt.textContent = g;
-        if (g === state.gradoElegido) opt.selected = true;
-        selectGrado.appendChild(opt);
-    });
+    // Añadimos un buscador rápido encima del desplegable del mapa para no hacer scroll entre 3.000 opciones
+    let inputBusqMapa = $("buscador-grado-mapa");
+    if (!inputBusqMapa) {
+        inputBusqMapa = document.createElement("input");
+        inputBusqMapa.id = "buscador-grado-mapa";
+        inputBusqMapa.type = "search";
+        inputBusqMapa.placeholder = "🔍 Buscar grado en el mapa...";
+        inputBusqMapa.style.cssText = "width:100%;padding:0.55rem 0.8rem;margin-bottom:0.45rem;border-radius:9px;border:1px solid rgba(255,255,255,0.18);background:rgba(15,23,42,0.85);color:#fff;font-size:0.88rem;";
+        selectGrado.parentNode.insertBefore(inputBusqMapa, selectGrado);
+    }
+
+    const rellenarSelectMapa = (filtroTxt = "") => {
+        const q = normalizarTexto(filtroTxt);
+        const lista = q
+            ? gradosUnicos.filter(g => g === "Todos los grados" || normalizarTexto(g).includes(q))
+            : gradosUnicos;
+        const prev = selectGrado.value || state.gradoElegido;
+        selectGrado.innerHTML = "";
+        lista.forEach(g => {
+            const opt = document.createElement("option");
+            opt.value = g;
+            opt.textContent = g;
+            if (g === prev) opt.selected = true;
+            selectGrado.appendChild(opt);
+        });
+        if (q && lista.length === 2) selectGrado.value = lista[1];
+    };
+
+    rellenarSelectMapa(inputBusqMapa.value);
 
     const selectTipo = $("filtro-tipo-mapa");
     const sliderPrecio = $("filtro-precio-mapa");
@@ -1221,7 +1425,7 @@ function renderPaso5() {
         const pMax = sliderPrecio ? parseInt(sliderPrecio.value, 10) : 22000;
         if (labelPrecio) labelPrecio.textContent = pMax >= 22000 ? "Sin límite" : `Hasta ${pMax.toLocaleString("es-ES")} €`;
 
-        const filtrados = DATOS_CORTES.filter(d => {
+        let filtrados = datos.filter(d => {
             const okG = gFiltro === "Todos los grados" || d.grado === gFiltro;
             const okT = tFiltro === "Todas" || d.tipo_universidad === tFiltro;
             const okP = (Number(d.precio_anual_eur) || 0) <= pMax;
@@ -1229,6 +1433,15 @@ function renderPaso5() {
             const lon = parseFloat(d.lon);
             return okG && okT && okP && !isNaN(lat) && !isNaN(lon);
         });
+
+        if (gFiltro === "Todos los grados") {
+            const centrosVistos = new Set();
+            filtrados = filtrados.filter(d => {
+                if (centrosVistos.has(d.universidad)) return false;
+                centrosVistos.add(d.universidad);
+                return true;
+            });
+        }
 
         filtrados.forEach(fila => {
             const lat = parseFloat(fila.lat);
@@ -1255,6 +1468,10 @@ function renderPaso5() {
         });
     };
 
+    inputBusqMapa.oninput = () => {
+        rellenarSelectMapa(inputBusqMapa.value);
+        pintarMarcadores();
+    };
     selectGrado.onchange = pintarMarcadores;
     if (selectTipo) selectTipo.onchange = pintarMarcadores;
     if (sliderPrecio) sliderPrecio.oninput = pintarMarcadores;
@@ -1269,7 +1486,7 @@ function renderPaso5() {
 }
 
 // ==========================================================================
-// PASO 6: BUZÓN DE SUGERENCIAS (CORREO DIRECTO + HISTORIAL LOCAL)
+// PASO 6: BUZÓN DE SUGERENCIAS
 // ==========================================================================
 function initSugerencias() {
     const form = $("form-sugerencias");
@@ -1325,7 +1542,9 @@ function initSugerencias() {
     pintarHistorial();
 }
 
-// ARRANCAR APLICACIÓN
-renderPaso1();
-initSugerencias();
-cargarProgresoInicial();
+// ARRANCAR APLICACIÓN ESPERANDO A QUE CARGUE EL CSV OFICIAL
+(window.CARGAR_DATOS_UNIPATH || Promise.resolve()).then(() => {
+    renderPaso1();
+    initSugerencias();
+    cargarProgresoInicial();
+});
