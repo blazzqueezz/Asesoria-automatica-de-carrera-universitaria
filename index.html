@@ -8,24 +8,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <style>html { background: #050811; color: #F8FAFC; font-family: sans-serif; }</style>
+    <style>html { background: #140e1d; color: #F8FAFC; font-family: sans-serif; }</style>
     <link rel="stylesheet" href="./style.css?v=8">
 </head>
 <body>
-    <!-- 1. INTRO: CIELO SOBRE LA CIUDAD -->
-    <div id="intro-sky-overlay" class="intro-sky-overlay">
-        <canvas id="intro-canvas" aria-hidden="true"></canvas>
-        <h1 class="solo-lectores">Bienvenido al camino hacia tu futuro</h1>
-        <button id="btn-skip-intro" class="skip-intro-btn">Saltar intro →</button>
-    </div>
-
-    <!-- 2. ESCENA INMERSIVA A PANTALLA COMPLETA AL ELEGIR MODALIDAD -->
+    <!-- 1. ESCENA INMERSIVA A PANTALLA COMPLETA AL ELEGIR MODALIDAD -->
     <div id="modality-immersive-stage" class="modality-immersive-stage hidden">
         <div class="immersive-backdrop" id="immersive-backdrop"></div>
         <div class="immersive-content-box" id="modality-scene-content"></div>
     </div>
 
-    <!-- 3. PANEL LATERAL VERTICAL CON TIRADOR VISUAL DE CRISTAL -->
+    <!-- 2. PANEL LATERAL VERTICAL CON TIRADOR VISUAL DE CRISTAL -->
     <aside class="left-edge-hover-dock" id="left-edge-dock" aria-label="Menú lateral de navegación">
         <button type="button" class="dock-visual-handle" id="btn-dock-touch" aria-label="Abrir menú de pasos">
             <span class="handle-pulse-dot"></span>
@@ -88,9 +81,6 @@
             </div>
         </nav>
     </aside>
-
-    <canvas id="cielo-vivo" aria-hidden="true"></canvas>
-    <canvas id="capa-efectos" aria-hidden="true"></canvas>
 
     <div class="app-wrapper">
         <header class="hero-header glass-panel">
@@ -407,9 +397,8 @@
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="./datos.js?v=8"></script>
-    <script src="./fx.js?v=8"></script>
-    <script src="./intro.js?v=8"></script>
-    <script src="./app.js?v=8"></script>
+    <script src="./datos.js"></script>
+    <script src="./temas.js"></script>
+    <script src="./app.js"></script>
 </body>
 </html>
