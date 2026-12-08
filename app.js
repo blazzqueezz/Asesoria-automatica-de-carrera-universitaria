@@ -1,5 +1,5 @@
 // ==========================================================================
-// INYECCIÓN DE ESTILOS PROFESIONALES (ASESORÍA + AUTOCOMPLETADO + MAPA)
+// INYECCIÓN DE ESTILOS PROFESIONALES (HUB INICIO + ASESORÍA + MAPA + 07/08)
 // ==========================================================================
 (function inyectarEstilosUnipath() {
   if (document.getElementById("unipath-pro-styles")) return;
@@ -168,7 +168,7 @@
     .osm-dark-tiles {
       filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%);
     }
-    #mapa-leaflet {
+    #mapa-leaflet, #mapa-fiesta-leaflet {
       width: 100% !important;
       height: 510px !important;
       min-height: 510px !important;
@@ -210,6 +210,13 @@
       border: 2px solid #ffe4e6;
       box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.38), 0 4px 14px rgba(244, 63, 94, 0.75);
     }
+    .pin-fiesta {
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #ffffff;
+      border: 2px solid #fae8ff;
+      box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.36), 0 4px 16px rgba(139, 92, 246, 0.8);
+    }
     .leaflet-tooltip.unipath-map-tooltip {
       background: rgba(14, 11, 24, 0.97) !important;
       color: #f8fafc !important;
@@ -238,6 +245,159 @@
       background: rgba(244, 63, 94, 0.24);
       color: #fb7185;
       border: 1px solid rgba(244, 63, 94, 0.55);
+    }
+
+    /* ======================================================================
+       PORTAL VISUAL DE INICIO (HUB ELEGANTE CON FOTOGRAFÍA EDITORIAL)
+       ====================================================================== */
+    #unipath-hub-inicio {
+      padding: 1.5rem 0.5rem 2.2rem;
+      animation: unipathFadeSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .hub-hero-header {
+      position: relative;
+      padding: 2rem 2.1rem;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.16), transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(190, 18, 60, 0.18), transparent 48%),
+        rgba(14, 11, 24, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      margin-bottom: 1.4rem;
+      overflow: hidden;
+    }
+    .hub-hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .hub-grid-principal {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.15rem;
+    }
+    .hub-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      min-height: 270px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0c0918;
+      cursor: pointer;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.32s ease;
+    }
+    .hub-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(251, 191, 36, 0.65);
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.68), 0 0 28px rgba(251, 191, 36, 0.14);
+    }
+    .hub-card-featured { grid-column: span 7; min-height: 315px; }
+    .hub-card-secondary { grid-column: span 5; min-height: 315px; }
+    .hub-card-third { grid-column: span 4; min-height: 265px; }
+    @media (max-width: 980px) {
+      .hub-card-featured, .hub-card-secondary { grid-column: span 12; min-height: 265px; }
+      .hub-card-third { grid-column: span 6; }
+    }
+    @media (max-width: 640px) {
+      .hub-card-third { grid-column: span 12; min-height: 235px; }
+    }
+    .hub-card-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.62) contrast(1.06) saturate(1.05);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+    .hub-card:hover .hub-card-bg {
+      transform: scale(1.05);
+      filter: brightness(0.72) contrast(1.08) saturate(1.1);
+    }
+    .hub-card-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(9, 8, 17, 0.12) 0%,
+        rgba(9, 8, 17, 0.62) 48%,
+        rgba(9, 8, 17, 0.96) 100%
+      );
+    }
+    .hub-card-content {
+      position: relative;
+      z-index: 2;
+      padding: 1.45rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .hub-card-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fbbf24;
+    }
+    .hub-card-title {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.22;
+      margin: 0;
+    }
+    .hub-card-desc {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin: 0;
+    }
+    .hub-card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fef3c7;
+    }
+    .hub-card:hover .hub-card-cta {
+      color: #fbbf24;
+    }
+    .map-switcher-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.1rem;
+      border-radius: 16px;
+      background: rgba(16, 13, 28, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      margin-bottom: 1rem;
+    }
+    @keyframes unipathFadeSlideIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes metodoDetailEntrance {
+      0% { opacity: 0; transform: translateY(22px) scale(0.975); filter: blur(4px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .metodo-detail-screen {
+      animation: metodoDetailEntrance 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
   `;
   document.head.appendChild(style);
@@ -387,7 +547,7 @@ const CLAVE_ESTADO_LS = "unipath-estado-v16";
 const CLAVE_FAV_LS = "unipath-favoritos-v16";
 
 const state = {
-  pasoActual: 1,
+  pasoActual: 0,
   pasoMaximoDesbloqueado: 1,
   modalidad: null,
   destino: "Todas",
@@ -416,7 +576,9 @@ const state = {
   optativasFijadas: {},
   favoritos: [],
   mapaLeaflet: null,
-  marcadoresLayer: null
+  marcadoresLayer: null,
+  modoMapaPaso5: "universidades",
+  mapaFiestaLeaflet: null
 };
 
 const $ = id => document.getElementById(id);
@@ -487,25 +649,181 @@ function cargarProgresoInicial() {
 
   try {
     const guardado = JSON.parse(localStorage.getItem(CLAVE_ESTADO_LS));
-    const bar = $("banner-sesion-guardada");
-    if (bar && guardado && guardado.modalidad && MODALIDADES[guardado.modalidad]) {
-      bar.classList.remove("hidden");
-      bar.innerHTML = `
-        <span>Tienes un expediente guardado de <strong>${guardado.modalidad}</strong> (NMB: <strong>${Number(guardado.nmb || 8).toFixed(3)}</strong>).</span>
-        <button type="button" class="btn btn-primary" id="btn-restaurar-sesion" style="padding:0.42rem 0.9rem;font-size:0.8em;">Continuar donde lo dejé →</button>
-      `;
-      const btnRest = $("btn-restaurar-sesion");
-      if (btnRest) {
-        btnRest.onclick = () => {
-          Object.assign(state, guardado);
-          bar.classList.add("hidden");
-          const pasoDestino = Math.min(4, Math.max(2, state.pasoMaximoDesbloqueado || 2));
-          irAPaso(pasoDestino);
-        };
-      }
+    if (guardado && guardado.modalidad && MODALIDADES[guardado.modalidad]) {
+      window.__expedienteGuardadoUnipath = guardado;
     }
   } catch {}
+
+  abrirHubInicio();
 }
+
+// ==========================================================================
+// PORTAL VISUAL DE INICIO (TRAS LA ANIMACIÓN DEL MONSTRUO)
+// ==========================================================================
+function abrirHubInicio(subvistaMapaInicial = null) {
+  if (subvistaMapaInicial) {
+    state.modoMapaPaso5 = subvistaMapaInicial;
+    irAPaso(5);
+    return;
+  }
+
+  const vistaCustom0708 = document.getElementById("unipath-vista-0708");
+  if (vistaCustom0708) vistaCustom0708.style.display = "none";
+
+  state.pasoActual = 0;
+  if (dock) dock.classList.remove("open");
+
+  const navLabel = $("nav-current-label");
+  if (navLabel) navLabel.textContent = "Inicio · UNIPATH";
+
+  document.querySelectorAll(".nav-drop-item").forEach(btn => {
+    const p = parseInt(btn.dataset.step, 10);
+    const stateTag = btn.querySelector(".step-state");
+    btn.classList.remove("active");
+    if (p === 5 || p === 6 || p === 7 || p === 8 || p <= state.pasoMaximoDesbloqueado) {
+      btn.disabled = false;
+      btn.classList.add("done");
+      if (stateTag) stateTag.textContent = "Abierto";
+      btn.onclick = () => irAPaso(p);
+    }
+  });
+  document.querySelectorAll(".nav-step-item.nav-0708-clean").forEach(b => b.classList.remove("is-active"));
+
+  document.querySelectorAll(".slide-panel").forEach(sec => {
+    sec.style.display = "none";
+    sec.classList.remove("active", "anim-next", "anim-prev");
+  });
+
+  const contPrincipal =
+    $("paso-1")?.parentElement ||
+    document.querySelector("main") ||
+    document.querySelector(".main-content") ||
+    document.body;
+
+  let hub = $("unipath-hub-inicio");
+  if (!hub) {
+    hub = document.createElement("section");
+    hub.id = "unipath-hub-inicio";
+    contPrincipal.insertBefore(hub, contPrincipal.firstChild);
+  }
+
+  const guardado = window.__expedienteGuardadoUnipath;
+  const bloqueContinuar = guardado
+    ? `
+      <div class="asesoria-toolbar" style="margin-bottom:1.25rem;">
+        <div>
+          <strong style="color:#fef3c7; font-size:0.88rem;">Expediente guardado · ${guardado.modalidad}</strong>
+          <span class="muted-text" style="display:block; font-size:0.78rem;">Nota Media de Bachillerato: <strong>${Number(guardado.nmb || 8).toFixed(3)} / 10</strong></span>
+        </div>
+        <button type="button" class="btn btn-primary" id="hub-btn-continuar-exp">Continuar mi simulación →</button>
+      </div>
+    `
+    : "";
+
+  hub.innerHTML = `
+    <div class="hub-hero-header">
+      <span class="hub-hero-kicker">UNIPATH · Orientación Universitaria y Vida Campus</span>
+      <h1 style="margin-top:0.75rem; font-size:clamp(1.55rem, 2.8vw, 2.25rem); line-height:1.16;">
+        Elige por dónde empezar hoy
+      </h1>
+      <p class="muted-text mt-05" style="max-width:680px; font-size:0.9rem;">
+        Calcula tu nota real de acceso y tus grados con mayor afinidad, explora universidades y zonas de ambiente universitario en España, descubre tu método de estudio ideal o vota el Top 10 musical.
+      </p>
+    </div>
+
+    ${bloqueContinuar}
+
+    <div class="hub-grid-principal">
+      <article class="hub-card hub-card-featured" id="hub-go-grado">
+        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1300&q=85" alt="Campus universitario">
+        <div class="hub-card-gradient"></div>
+        <div class="hub-card-content">
+          <span class="hub-card-num">01 · Orientación Académica Completa</span>
+          <h3 class="hub-card-title">Busca tu grado ideal</h3>
+          <p class="hub-card-desc">
+            Configura tu modalidad de Bachillerato, introduce tus notas reales, simula tu EBAU con ponderaciones oficiales y descubre los grados y campus con mayor afinidad.
+          </p>
+          <span class="hub-card-cta">Iniciar simulador y afinidad →</span>
+        </div>
+      </article>
+
+      <article class="hub-card hub-card-secondary" id="hub-go-mapas">
+        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=85" alt="Ambiente universitario y ciudad">
+        <div class="hub-card-gradient"></div>
+        <div class="hub-card-content">
+          <span class="hub-card-num">02 · Territorio y Vida Campus</span>
+          <h3 class="hub-card-title">Mapas de universidad y de fiesta</h3>
+          <p class="hub-card-desc">
+            Explora todas las facultades públicas y privadas de España junto con las principales zonas universitarias, barrios de tapeo y ambiente nocturno por ciudad.
+          </p>
+          <span class="hub-card-cta">Explorar mapas interactivos →</span>
+        </div>
+      </article>
+
+      <article class="hub-card hub-card-third" id="hub-go-metodos">
+        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=85" alt="Estudio y concentración">
+        <div class="hub-card-gradient"></div>
+        <div class="hub-card-content">
+          <span class="hub-card-num">03 · Diagnóstico Cognitivo</span>
+          <h3 class="hub-card-title">Cuestionario de métodos de estudio</h3>
+          <p class="hub-card-desc">
+            18 preguntas sobre tu atención y memoria para obtener tu Top 3 de técnicas científicas personalizadas.
+          </p>
+          <span class="hub-card-cta">Hacer test de estudio →</span>
+        </div>
+      </article>
+
+      <article class="hub-card hub-card-third" id="hub-go-musica">
+        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1000&q=85" alt="Música y ranking">
+        <div class="hub-card-gradient"></div>
+        <div class="hub-card-content">
+          <span class="hub-card-num">04 · Comunidad y Sonido</span>
+          <h3 class="hub-card-title">Top 10 Musical y Mapa</h3>
+          <p class="hub-card-desc">
+            Escucha previews, deja tu voto diario y descubre qué canciones suenan en cada provincia.
+          </p>
+          <span class="hub-card-cta">Entrar al ranking musical →</span>
+        </div>
+      </article>
+
+      <article class="hub-card hub-card-third" id="hub-go-sugerencias">
+        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=1000&q=85" alt="Buzón de sugerencias">
+        <div class="hub-card-gradient"></div>
+        <div class="hub-card-content">
+          <span class="hub-card-num">05 · Mejora Continua</span>
+          <h3 class="hub-card-title">Buzón de sugerencias</h3>
+          <p class="hub-card-desc">
+            Propón nuevas funciones, grados o ciudades para seguir mejorando UNIPATH.
+          </p>
+          <span class="hub-card-cta">Enviar sugerencia →</span>
+        </div>
+      </article>
+    </div>
+  `;
+
+  hub.style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const btnCont = $("hub-btn-continuar-exp");
+  if (btnCont && guardado) {
+    btnCont.onclick = () => {
+      Object.assign(state, guardado);
+      const pasoDestino = Math.min(4, Math.max(2, state.pasoMaximoDesbloqueado || 2));
+      irAPaso(pasoDestino);
+    };
+  }
+
+  $("hub-go-grado").onclick = () => irAPaso(1);
+  $("hub-go-mapas").onclick = () => {
+    state.modoMapaPaso5 = "universidades";
+    irAPaso(5);
+  };
+  $("hub-go-metodos").onclick = () => irAPaso(7);
+  $("hub-go-musica").onclick = () => irAPaso(8);
+  $("hub-go-sugerencias").onclick = () => irAPaso(6);
+}
+
+window.__abrirHubInicioUnipath = abrirHubInicio;
 
 // ==========================================================================
 // 2. ESCENA INMERSIVA REAL
@@ -609,6 +927,14 @@ if (btnResetProgreso) {
 // 3. NAVEGACIÓN Y PANEL LATERAL VERTICAL
 // ==========================================================================
 function irAPaso(nuevoPaso) {
+  if (nuevoPaso === 0) {
+    abrirHubInicio();
+    return;
+  }
+
+  const hub = $("unipath-hub-inicio");
+  if (hub) hub.style.display = "none";
+
   if (nuevoPaso === 7 || nuevoPaso === 8) {
     if (typeof window.__abrirPaso0708Unipath === "function") {
       window.__abrirPaso0708Unipath(nuevoPaso);
@@ -621,7 +947,7 @@ function irAPaso(nuevoPaso) {
 
   const direccion = nuevoPaso >= state.pasoActual ? "anim-next" : "anim-prev";
   state.pasoActual = nuevoPaso;
-  if (nuevoPaso > state.pasoMaximoDesbloqueado && nuevoPaso < 6) {
+  if (nuevoPaso > state.pasoMaximoDesbloqueado && nuevoPaso < 5) {
     state.pasoMaximoDesbloqueado = nuevoPaso;
   }
   guardarProgresoLocal();
@@ -642,11 +968,11 @@ function irAPaso(nuevoPaso) {
       btn.classList.add("active");
       if (stateTag) stateTag.textContent = "Actual";
       btn.onclick = () => {};
-    } else if (p === 6) {
+    } else if (p === 5 || p === 6) {
       btn.disabled = false;
       btn.classList.add("done");
       if (stateTag) stateTag.textContent = "Abierto";
-      btn.onclick = () => irAPaso(6);
+      btn.onclick = () => irAPaso(p);
     } else if (p <= state.pasoMaximoDesbloqueado) {
       btn.disabled = false;
       btn.classList.add("done");
@@ -682,6 +1008,15 @@ function renderPaso1() {
   const grid = $("grid-modalidades");
   if (!grid) return;
   grid.innerHTML = "";
+
+  const paso1El = $("paso-1");
+  if (paso1El && !$("btn-volver-inicio-paso1")) {
+    const topBar = document.createElement("div");
+    topBar.style.cssText = "display:flex; justify-content:flex-start; margin-bottom:0.85rem;";
+    topBar.innerHTML = `<button type="button" id="btn-volver-inicio-paso1" class="btn btn-glass" style="padding:0.42rem 0.9rem; font-size:0.82rem;">← Volver al inicio</button>`;
+    paso1El.insertBefore(topBar, paso1El.firstChild);
+    $("btn-volver-inicio-paso1").onclick = () => abrirHubInicio();
+  }
 
   Object.entries(MODALIDADES).forEach(([nombre, info]) => {
     const card = document.createElement("div");
@@ -2051,7 +2386,10 @@ function renderSimuladorGradoActivo() {
   const btnMapa = $("btn-ir-mapa");
   if (btnMapa) {
     btnMapa.textContent = `Ver ${campusGrado.length} campus en el mapa →`;
-    btnMapa.onclick = () => irAPaso(5);
+    btnMapa.onclick = () => {
+      state.modoMapaPaso5 = "universidades";
+      irAPaso(5);
+    };
   }
 }
 
@@ -2182,8 +2520,23 @@ function recalcularEBAU(filaRef, obligatorias, pondDict) {
 }
 
 // ==========================================================================
-// PASO 5: MAPA CON DISTINTIVOS CLAROS DE PÚBLICA Y PRIVADA
+// PASO 5: MAPAS DE UNIVERSIDADES Y DE FIESTA / AMBIENTE UNIVERSITARIO
 // ==========================================================================
+const ZONAS_FIESTA_UNIVERSITARIA = [
+  { ciudad: "Salamanca", zona: "Gran Vía · Bordadores · Plaza Mayor", ambiente: "Jueves universitarios míticos, pisos de estudiantes a 5 min andando y locales con precios muy asequibles.", lat: 40.965, lon: -5.664, nivel: "Top Nacional" },
+  { ciudad: "Granada", zona: "Pedro Antonio de Alarcón · Elvira · Ganivet", ambiente: "Ruta de tapas gratis antes de salir y ambiente universitario diario de lunes a sábado.", lat: 37.176, lon: -3.603, nivel: "Top Nacional" },
+  { ciudad: "Madrid", zona: "Moncloa · Argüelles · Malasaña · Huertas", ambiente: "Desde los bajos de Argüelles junto a Ciudad Universitaria hasta salas y discotecas de referencia.", lat: 40.431, lon: -3.718, nivel: "Gran Capital" },
+  { ciudad: "Barcelona", zona: "Eixample · Gràcia · Poblenou · Zona Alta", ambiente: "Gran variedad de salas, coctelerías universitarias y sesiones internacionales junto al mar.", lat: 41.394, lon: 2.162, nivel: "Gran Capital" },
+  { ciudad: "Bilbao / Bizkaia", zona: "Poza · Mazarredo · Casco Viejo · Deusto", ambiente: "Poteo por Licenciado Poza tras clase y salas en el centro a un paso de Deusto y Sarriko.", lat: 43.263, lon: -2.936, nivel: "Ambiente Norte" },
+  { ciudad: "Valencia", zona: "Blasco Ibáñez · Cedro · El Carmen · Ruzafa", ambiente: "El barrio del Cedro reúne facultades, terrazas y pubs universitarios a pie de calle.", lat: 39.474, lon: -0.354, nivel: "Top Campus" },
+  { ciudad: "Sevilla", zona: "Alameda de Hércules · Alfalfa · Viapol", ambiente: "Terrazas todo el año en Viapol junto al campus y noches largas en la Alameda.", lat: 37.399, lon: -5.993, nivel: "Top Campus" },
+  { ciudad: "Santiago de Compostela", zona: "Zona Vieja · Rúa Nova · Ensanche", ambiente: "Ciudad 100% universitaria donde todo el mundo se encuentra en la Zona Vieja.", lat: 42.878, lon: -8.544, nivel: "Top Nacional" },
+  { ciudad: "Pamplona / Navarra", zona: "San Nicolás · Jarauta · Iturrama", ambiente: "Jueves de pintxopote en el Casco Antiguo y muy buen ambiente en Iturrama.", lat: 42.816, lon: -1.644, nivel: "Ambiente Norte" },
+  { ciudad: "Málaga", zona: "Centro Histórico · Teatinos · Mitjana", ambiente: "Tardeo en Teatinos junto a las facultades y noche en el centro histórico.", lat: 36.721, lon: -4.421, nivel: "Top Campus" },
+  { ciudad: "Zaragoza", zona: "El Tubo · Zona · Campus San Francisco", ambiente: "Tapeo en El Tubo y bares universitarios alrededor de la Plaza San Francisco.", lat: 41.648, lon: -0.892, nivel: "Top Campus" },
+  { ciudad: "San Cristóbal de La Laguna", zona: "El Cuadrilátero", ambiente: "Punto de encuentro universitario por excelencia en Tenerife con decenas de locales juntos.", lat: 28.487, lon: -16.316, nivel: "Top Campus" }
+];
+
 function idCampusUnico(ficha) {
   return `${ficha.universidad}_${ficha.grado}_${ficha.provincia}`;
 }
@@ -2364,9 +2717,142 @@ function abrirFichaPantallaCompleta(ficha) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function renderVistaMapaFiestaPaso5() {
+  const vistaMapa = $("vista-solo-mapa");
+  if (!vistaMapa) return;
+
+  let panelFiesta = $("panel-mapa-fiesta-unipath");
+  if (!panelFiesta) {
+    panelFiesta = document.createElement("div");
+    panelFiesta.id = "panel-mapa-fiesta-unipath";
+    panelFiesta.innerHTML = `
+      <div class="glass-card mb-1">
+        <span class="pill-tag">Vida Universitaria · España</span>
+        <h3 style="margin-top:0.45rem;">Mapa de Ambiente Universitario y Zonas de Fiesta</h3>
+        <p class="muted-text mt-05" style="font-size:0.84rem;">
+          Pulsa en cualquier ciudad universitaria del mapa para ver sus barrios de tardeo, calles de ambiente y vida nocturna estudiantil.
+        </p>
+        <div id="mapa-fiesta-leaflet" class="mt-1"></div>
+      </div>
+      <div class="grid-3 mt-1" id="grid-tarjetas-fiesta"></div>
+    `;
+    vistaMapa.parentNode.insertBefore(panelFiesta, vistaMapa.nextSibling);
+  }
+
+  panelFiesta.classList.remove("hidden");
+  const gridTarjetas = $("grid-tarjetas-fiesta");
+  if (gridTarjetas) {
+    gridTarjetas.innerHTML = ZONAS_FIESTA_UNIVERSITARIA.map(
+      z => `
+      <div class="glass-card spotlight-card" data-fiesta-city="${z.ciudad}" style="cursor:pointer;">
+        <div>
+          <span class="pill-tag">${z.nivel}</span>
+          <h4 style="margin-top:0.45rem;">${z.ciudad}</h4>
+          <p style="font-size:0.78rem; color:#fbbf24; font-weight:600; margin-top:0.2rem;">${z.zona}</p>
+          <p class="muted-text mt-05" style="font-size:0.8rem;">${z.ambiente}</p>
+        </div>
+      </div>
+    `
+    ).join("");
+  }
+
+  if (typeof L !== "undefined" && $("mapa-fiesta-leaflet")) {
+    if (!state.mapaFiestaLeaflet) {
+      state.mapaFiestaLeaflet = L.map("mapa-fiesta-leaflet", {
+        center: [40.2, -3.7],
+        zoom: 6
+      });
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap · UNIPATH",
+        maxZoom: 18,
+        className: "osm-dark-tiles"
+      }).addTo(state.mapaFiestaLeaflet);
+
+      ZONAS_FIESTA_UNIVERSITARIA.forEach(z => {
+        const iconFiesta = L.divIcon({
+          className: "unipath-div-icon",
+          html: `<div class="pin-uni-badge pin-fiesta" title="${z.ciudad}">★</div>`,
+          iconSize: [26, 26],
+          iconAnchor: [13, 13]
+        });
+        L.marker([z.lat, z.lon], { icon: iconFiesta })
+          .bindTooltip(
+            `<div style="min-width:200px; line-height:1.4;">
+              <strong style="color:#f472b6;">${z.ciudad} · ${z.nivel}</strong><br>
+              <span style="color:#fef3c7; font-size:0.75rem;">${z.zona}</span><br>
+              <span style="font-size:0.73rem; opacity:0.85;">${z.ambiente}</span>
+            </div>`,
+            { className: "unipath-map-tooltip", direction: "top", offset: [0, -12] }
+          )
+          .addTo(state.mapaFiestaLeaflet);
+      });
+    }
+
+    if (gridTarjetas) {
+      gridTarjetas.querySelectorAll("[data-fiesta-city]").forEach(card => {
+        card.onclick = () => {
+          const item = ZONAS_FIESTA_UNIVERSITARIA.find(x => x.ciudad === card.dataset.fiestaCity);
+          if (item && state.mapaFiestaLeaflet) {
+            state.mapaFiestaLeaflet.flyTo([item.lat, item.lon], 13, { duration: 0.7 });
+            $("mapa-fiesta-leaflet")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        };
+      });
+    }
+
+    setTimeout(() => state.mapaFiestaLeaflet.invalidateSize(true), 160);
+  }
+}
+
 function renderPaso5() {
-  if ($("vista-solo-mapa")) $("vista-solo-mapa").classList.remove("hidden");
-  if ($("vista-ficha-fullscreen")) $("vista-ficha-fullscreen").classList.add("hidden");
+  const paso5El = $("paso-5");
+  if (paso5El) {
+    let switcher = $("bar-switcher-mapas-paso5");
+    if (!switcher) {
+      switcher = document.createElement("div");
+      switcher.id = "bar-switcher-mapas-paso5";
+      switcher.className = "map-switcher-bar";
+      paso5El.insertBefore(switcher, paso5El.firstChild);
+    }
+    switcher.innerHTML = `
+      <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+        <button type="button" id="btn-back-hub-paso5" class="btn btn-glass" style="padding:0.4rem 0.85rem; font-size:0.8rem;">← Inicio</button>
+        <strong style="color:#fef3c7; font-size:0.88rem;">Mapas de Universidad y Ambiente</strong>
+      </div>
+      <div class="asesoria-pills">
+        <button type="button" class="asesoria-pill-btn ${state.modoMapaPaso5 === "universidades" ? "active" : ""}" id="tab-mapa-unis">
+          Mapa de Universidades
+        </button>
+        <button type="button" class="asesoria-pill-btn ${state.modoMapaPaso5 === "fiesta" ? "active" : ""}" id="tab-mapa-fiesta">
+          Mapa de Fiesta y Ambiente
+        </button>
+      </div>
+    `;
+    $("btn-back-hub-paso5").onclick = () => abrirHubInicio();
+    $("tab-mapa-unis").onclick = () => {
+      state.modoMapaPaso5 = "universidades";
+      renderPaso5();
+    };
+    $("tab-mapa-fiesta").onclick = () => {
+      state.modoMapaPaso5 = "fiesta";
+      renderPaso5();
+    };
+  }
+
+  const vistaMapa = $("vista-solo-mapa");
+  const vistaFicha = $("vista-ficha-fullscreen");
+  const panelFiesta = $("panel-mapa-fiesta-unipath");
+
+  if (state.modoMapaPaso5 === "fiesta") {
+    if (vistaMapa) vistaMapa.classList.add("hidden");
+    if (vistaFicha) vistaFicha.classList.add("hidden");
+    renderVistaMapaFiestaPaso5();
+    return;
+  }
+
+  if (panelFiesta) panelFiesta.classList.add("hidden");
+  if (vistaMapa) vistaMapa.classList.remove("hidden");
+  if (vistaFicha) vistaFicha.classList.add("hidden");
   if ($("btn-volver-mapa")) $("btn-volver-mapa").onclick = volverAVistaMapa;
   renderComparadorFavoritos();
 
@@ -2595,6 +3081,15 @@ function initSugerencias() {
   const lista = $("lista-sugerencias-locales");
   if (!form) return;
 
+  const paso6El = $("paso-6");
+  if (paso6El && !$("btn-volver-inicio-paso6")) {
+    const topBar = document.createElement("div");
+    topBar.style.cssText = "display:flex; justify-content:flex-start; margin-bottom:0.85rem;";
+    topBar.innerHTML = `<button type="button" id="btn-volver-inicio-paso6" class="btn btn-glass" style="padding:0.42rem 0.9rem; font-size:0.82rem;">← Volver al inicio</button>`;
+    paso6El.insertBefore(topBar, paso6El.firstChild);
+    $("btn-volver-inicio-paso6").onclick = () => abrirHubInicio();
+  }
+
   const CLAVE_LS = "unipath-sugerencias-v1";
   const leerGuardadas = () => {
     try {
@@ -2669,23 +3164,14 @@ function initSugerencias() {
 });
 
 // ==========================================================================
-// 07 PERFILADO COGNITIVO DE MÉTODO DE ESTUDIO (18 PREGUNTAS) + 08 TOP 10 MUSICAL
+// 07 PERFILADO COGNITIVO DE MÉTODO DE ESTUDIO (FLUJO: TEST -> TOP 3 -> DETALLE) + 08 TOP 10 MUSICAL
 // ==========================================================================
 (function initUnipath07EstudioY08Musica() {
   const STORAGE_KEY_08 = "unipath_top10_votos_mapa_v4";
   const TOP_LIMITE = 10;
 
-  function limpiarBugPaso05() {
-    document.getElementById("unipath-map-mode-switcher")?.remove();
-    document.getElementById("vista-mapa-calor-social")?.remove();
-    document.getElementById("vista-oraculo-tiktok")?.remove();
-    document.getElementById("unipath-social-styles")?.remove();
-    const vistaMapa = document.getElementById("vista-solo-mapa");
-    if (vistaMapa) vistaMapa.classList.remove("hidden");
-  }
-
   // ------------------------------------------------------------------------
-  // BASE CIENTÍFICA DE MÉTODOS DE ESTUDIO (COMPROBADOS POR PSICOLOGÍA COGNITIVA)
+  // BASE CIENTÍFICA DE MÉTODOS DE ESTUDIO
   // ------------------------------------------------------------------------
   const CATEGORIAS_METODOS = [
     {
@@ -2718,6 +3204,7 @@ function initSugerencias() {
       etiqueta: "Máxima evidencia científica (Dunlosky et al.)",
       rasgoMental: "Memoria por evocación activa y auto-testeo",
       resumenCorto: "Sustituye releer y subrayar por forzar a tu cerebro a extraer la información de memoria sin mirar los apuntes.",
+      porQueParaTi: "Tus respuestas muestran que retienes mucho mejor cuando te pones a prueba activamente que cuando lees o subrayas de forma pasiva, evitando la falsa sensación de familiaridad.",
       queEs: "La recuperación activa consiste en cerrar el material tras estudiar un bloque y obligar a tu memoria a reconstruir la información mediante preguntas propias, flashcards o autoexámenes. Según la psicología cognitiva (Roediger & Karpicke), el esfuerzo mental de recuperar un dato fortalece las rutas neuronales mucho más que releerlo diez veces.",
       idealPara: "Mentes que sienten familiaridad al leer ('esto me suena') pero sufren bloqueos cuando tienen que recuperar la información sin pistas delante.",
       pasos: [
@@ -2735,6 +3222,7 @@ function initSugerencias() {
       etiqueta: "Retención a largo plazo · Ebbinghaus",
       rasgoMental: "Consolidación progresiva frente a decaimiento rápido",
       resumenCorto: "Repasa cada bloque justo antes de que tu cerebro lo olvide siguiendo intervalos crecientes (1, 3, 7, 15 y 30 días).",
+      porQueParaTi: "Tu perfil indica que necesitas espaciar los repasos en dosis cortas para frenar la curva del olvido y llegar a las fechas clave sin depender de atracones finales.",
       queEs: "Basada en la curva del olvido de Hermann Ebbinghaus, esta metodología programa repasos breves en momentos estratégicos en lugar de darse atracones la noche anterior. Cada vez que rescatas un concepto cuando está a punto de borrarse, el tiempo que permanece en tu memoria se multiplica exponencialmente.",
       idealPara: "Mentes con buena comprensión inicial pero olvido rápido con el paso de los días, o que acumulan mucho volumen de materia.",
       pasos: [
@@ -2752,6 +3240,7 @@ function initSugerencias() {
       etiqueta: "Comprensión profunda · Richard Feynman",
       rasgoMental: "Pensamiento deductivo y necesidad de comprender el 'por qué'",
       resumenCorto: "Domina cualquier idea compleja explicándola en un papel en blanco con lenguaje sencillo, como si se lo enseñaras a alguien de 12 años.",
+      porQueParaTi: "Tu mente necesita entender el porqué lógico de cada concepto antes de fijarlo; traducirlo a tus propias palabras elimina al instante las lagunas ocultas.",
       queEs: "Diseñada por el premio Nobel de Física Richard Feynman, esta técnica detecta al instante las lagunas de comprensión. Cuando intentas explicar un mecanismo, una regla o un concepto abstracto sin tecnicismos vacíos, descubres exactamente qué parte no entiendes de verdad.",
       idealPara: "Mentes analíticas que se bloquean si intentan memorizar algo que no terminan de comprender desde la raíz.",
       pasos: [
@@ -2769,6 +3258,7 @@ function initSugerencias() {
       etiqueta: "Codificación Dual · Allan Paivio",
       rasgoMental: "Procesamiento visual-espacial y pensamiento relacional",
       resumenCorto: "Combina explicación verbal con esquemas visuales propios, diagramas de flujo y tablas comparativas para activar dos canales de memoria.",
+      porQueParaTi: "Procesas y ordenas mucho mejor la información cuando ves la estructura completa en mapas, flechas y bloques visuales que en texto lineal.",
       queEs: "La teoría de la codificación dual demuestra que el cerebro procesa la información verbal y la visual por canales separados. Cuando transformas un texto lineal en un diagrama causal, tabla comparativa o esquema con flechas construido por ti mismo, creas dos vías de acceso distintas para recuperar la información.",
       idealPara: "Mentes visuales y estructurales que necesitan ver el 'mapa completo' y cómo encajan las piezas entre sí antes de bajar al detalle.",
       pasos: [
@@ -2786,6 +3276,7 @@ function initSugerencias() {
       etiqueta: "Alto rendimiento en transferencia · Rohrer & Taylor",
       rasgoMental: "Discriminación de patrones y flexibilidad cognitiva",
       resumenCorto: "Mezcla retos o problemas de distintos tipos en la misma sesión en lugar de repetir 20 seguidos del mismo molde.",
+      porQueParaTi: "Aprendes enfrentándote a casos reales y necesitas entrenar la agilidad de elegir qué estrategia aplicar cuando se mezclan varios bloques distintos.",
       queEs: "Cuando haces diez ejercicios seguidos del mismo tipo, tu cerebro entra en piloto automático y aplica el procedimiento por inercia. El interleaving mezcla problemas o casos de distintos bloques para obligarte a identificar primero qué herramienta requiere cada situación, exactamente como ocurre en una prueba real.",
       idealPara: "Mentes prácticas que aprenden haciendo pero fallan cuando les cambian el enunciado o mezclan conceptos de varios bloques.",
       pasos: [
@@ -2803,6 +3294,7 @@ function initSugerencias() {
       etiqueta: "Auditoría cognitiva exprés",
       rasgoMental: "Activación bajo ritmo rápido y aprendizaje por contraste de error",
       resumenCorto: "Revisa un bloque 10 minutos, escóndelo, escribe a toda velocidad todo lo que recuerdes y rellena los huecos en otro color.",
+      porQueParaTi: "Tu cerebro se activa con retos cronometrados y contraste inmediato: volcar todo a contrarreloj y corregir en rojo te da foco y feedback instantáneo.",
       queEs: "El blurting es una variante intensiva de recuperación rápida que te permite auditar en 20 minutos cuánto dominas realmente un tema completo. Al contrastar tu volcado espontáneo con el material original en dos colores distintos, obtienes un mapa visual exacto de tus puntos ciegos.",
       idealPara: "Mentes inquietas o rápidas que se aburren leyendo despacio y rinden mejor con retos cronometrados y feedback visual inmediato.",
       pasos: [
@@ -2820,6 +3312,7 @@ function initSugerencias() {
       etiqueta: "Regulación ejecutiva y foco sostenido",
       rasgoMental: "Gestión de impulsos, arranque de tarea y control de fatiga",
       resumenCorto: "Estructura el estudio en sprints de concentración total sin estímulos externos seguidos de descansos reales cronometrados.",
+      porQueParaTi: "Acotar el esfuerzo en sprints cortos con descansos definidos elimina la fricción al empezar y protege tu atención frente a distracciones.",
       queEs: "Desarrollada por Francesco Cirillo y adaptada en neurociencia de la atención, esta técnica elimina la fricción de empezar tareas grandes dividiéndolas en intervalos acotados. Saber que el descanso está garantizado reduce la resistencia mental inicial y evita las sesiones largas poco productivas.",
       idealPara: "Mentes creativas o dispersas con alta fricción para arrancar, tendencia a posponer o fatiga atencional ante sesiones sin límite.",
       pasos: [
@@ -2833,7 +3326,7 @@ function initSugerencias() {
   };
 
   // ------------------------------------------------------------------------
-  // 18 PREGUNTAS DE PROFUNDO ANÁLISIS COGNITIVO (SIN ASIGNATURAS CONCRETAS)
+  // 18 PREGUNTAS DE ANÁLISIS COGNITIVO
   // ------------------------------------------------------------------------
   const PREGUNTAS_METODO_ESTUDIO = [
     {
@@ -2841,22 +3334,10 @@ function initSugerencias() {
       dimension: "Canal de procesamiento",
       pregunta: "Cuando alguien te explica una idea nueva y compleja, ¿qué necesita tu cabeza para captarla a la primera?",
       opciones: [
-        {
-          texto: "Ver un dibujo, diagrama, esquema con flechas o cómo se conecta cada parte",
-          scores: { dual_coding: 5, feynman: 2 }
-        },
-        {
-          texto: "Que me lo cuenten con palabras sencillas y un ejemplo de la vida real",
-          scores: { feynman: 5, active_recall: 1 }
-        },
-        {
-          texto: "Probar yo mismo a hacerlo o resolver un caso práctico desde el minuto uno",
-          scores: { interleaving: 5, blurting: 2 }
-        },
-        {
-          texto: "Leerlo con calma y repetir los puntos clave para fijarlos paso a paso",
-          scores: { active_recall: 4, spaced_repetition: 3 }
-        }
+        { texto: "Ver un dibujo, diagrama, esquema con flechas o cómo se conecta cada parte", scores: { dual_coding: 5, feynman: 2 } },
+        { texto: "Que me lo cuenten con palabras sencillas y un ejemplo de la vida real", scores: { feynman: 5, active_recall: 1 } },
+        { texto: "Probar yo mismo a hacerlo o resolver un caso práctico desde el minuto uno", scores: { interleaving: 5, blurting: 2 } },
+        { texto: "Leerlo con calma y repetir los puntos clave para fijarlos paso a paso", scores: { active_recall: 4, spaced_repetition: 3 } }
       ]
     },
     {
@@ -2864,22 +3345,10 @@ function initSugerencias() {
       dimension: "Función ejecutiva y arranque",
       pregunta: "En el momento exacto de sentarte a estudiar, ¿qué ocurre en tu mente durante los primeros 10 minutos?",
       opciones: [
-        {
-          texto: "Me cuesta muchísimo arrancar; busco excusas, ordeno cosas o miro el móvil",
-          scores: { pomodoro_adaptativo: 5, blurting: 2 }
-        },
-        {
-          texto: "Empiezo rápido si tengo un reto corto o un tiempo límite que me active",
-          scores: { blurting: 4, pomodoro_adaptativo: 4 }
-        },
-        {
-          texto: "Me pongo a leer o subrayar en automático, pero tardo en concentrarme de verdad",
-          scores: { active_recall: 4, dual_coding: 2 }
-        },
-        {
-          texto: "Entro bien en foco si antes me hago un esquema mental de qué voy a hacer",
-          scores: { dual_coding: 3, spaced_repetition: 3, interleaving: 2 }
-        }
+        { texto: "Me cuesta muchísimo arrancar; busco excusas, ordeno cosas o miro el móvil", scores: { pomodoro_adaptativo: 5, blurting: 2 } },
+        { texto: "Empiezo rápido si tengo un reto corto o un tiempo límite que me active", scores: { blurting: 4, pomodoro_adaptativo: 4 } },
+        { texto: "Me pongo a leer o subrayar en automático, pero tardo en concentrarme de verdad", scores: { active_recall: 4, dual_coding: 2 } },
+        { texto: "Entro bien en foco si antes me hago un esquema mental de qué voy a hacer", scores: { dual_coding: 3, spaced_repetition: 3, interleaving: 2 } }
       ]
     },
     {
@@ -2887,22 +3356,10 @@ function initSugerencias() {
       dimension: "Curva de olvido",
       pregunta: "Si hoy estudias algo y lo dejas sin mirar, ¿qué pasa en tu memoria 5 días después?",
       opciones: [
-        {
-          texto: "Se me ha borrado casi todo; siento que parto prácticamente de cero",
-          scores: { spaced_repetition: 5, active_recall: 3 }
-        },
-        {
-          texto: "Recuerdo la idea general, pero pierdo los detalles exactos, nombres o reglas",
-          scores: { active_recall: 4, spaced_repetition: 4 }
-        },
-        {
-          texto: "Si lo entendí bien por dentro, soy capaz de deducirlo aunque no me acuerde literal",
-          scores: { feynman: 5, dual_coding: 2 }
-        },
-        {
-          texto: "Me acuerdo de cómo se resolvía si lo practiqué varias veces",
-          scores: { interleaving: 4, spaced_repetition: 2 }
-        }
+        { texto: "Se me ha borrado casi todo; siento que parto prácticamente de cero", scores: { spaced_repetition: 5, active_recall: 3 } },
+        { texto: "Recuerdo la idea general, pero pierdo los detalles exactos, nombres o reglas", scores: { active_recall: 4, spaced_repetition: 4 } },
+        { texto: "Si lo entendí bien por dentro, soy capaz de deducirlo aunque no me acuerde literal", scores: { feynman: 5, dual_coding: 2 } },
+        { texto: "Me acuerdo de cómo se resolvía si lo practiqué varias veces", scores: { interleaving: 4, spaced_repetition: 2 } }
       ]
     },
     {
@@ -2910,22 +3367,10 @@ function initSugerencias() {
       dimension: "Metacognición",
       pregunta: "¿Te ha pasado alguna vez sentir que dominabas un tema en casa y luego bloquearte al enfrentarte a una prueba sin apuntes?",
       opciones: [
-        {
-          texto: "Sí, muy a menudo: al leerlo me sonaba todo, pero sin el papel delante me quedé en blanco",
-          scores: { active_recall: 5, blurting: 4 }
-        },
-        {
-          texto: "Me pasa cuando me cambian la forma de preguntar o mezclan cosas de distintos temas",
-          scores: { interleaving: 5, feynman: 3 }
-        },
-        {
-          texto: "Me pasa cuando me piden redactar o estructurar algo largo desde cero",
-          scores: { dual_coding: 4, blurting: 3 }
-        },
-        {
-          texto: "Rara vez; mi mayor problema es llegar sin haber visto todo el temario a tiempo",
-          scores: { pomodoro_adaptativo: 4, spaced_repetition: 4 }
-        }
+        { texto: "Sí, muy a menudo: al leerlo me sonaba todo, pero sin el papel delante me quedé en blanco", scores: { active_recall: 5, blurting: 4 } },
+        { texto: "Me pasa cuando me cambian la forma de preguntar o mezclan cosas de distintos temas", scores: { interleaving: 5, feynman: 3 } },
+        { texto: "Me pasa cuando me piden redactar o estructurar algo largo desde cero", scores: { dual_coding: 4, blurting: 3 } },
+        { texto: "Rara vez; mi mayor problema es llegar sin haber visto todo el temario a tiempo", scores: { pomodoro_adaptativo: 4, spaced_repetition: 4 } }
       ]
     },
     {
@@ -2933,22 +3378,10 @@ function initSugerencias() {
       dimension: "Tolerancia a la abstracción",
       pregunta: "Cuando te encuentras con una definición muy abstracta o una regla que no tiene sentido aparente, ¿cómo reacciona tu cerebro?",
       opciones: [
-        {
-          texto: "Se bloquea: soy incapaz de memorizar algo si antes no entiendo por qué funciona así",
-          scores: { feynman: 5, dual_coding: 2 }
-        },
-        {
-          texto: "Necesito traducirlo a un cuadro, diagrama o ejemplo visual para poder tragarlo",
-          scores: { dual_coding: 5, feynman: 2 }
-        },
-        {
-          texto: "Lo memorizo tal cual a base de repetirlo aunque no lo entienda del todo",
-          scores: { active_recall: 4, spaced_repetition: 3 }
-        },
-        {
-          texto: "Busco ejercicios o casos aplicados para ver cómo se usa en la práctica",
-          scores: { interleaving: 5 }
-        }
+        { texto: "Se bloquea: soy incapaz de memorizar algo si antes no entiendo por qué funciona así", scores: { feynman: 5, dual_coding: 2 } },
+        { texto: "Necesito traducirlo a un cuadro, diagrama o ejemplo visual para poder tragarlo", scores: { dual_coding: 5, feynman: 2 } },
+        { texto: "Lo memorizo tal cual a base de repetirlo aunque no lo entienda del todo", scores: { active_recall: 4, spaced_repetition: 3 } },
+        { texto: "Busco ejercicios o casos aplicados para ver cómo se usa en la práctica", scores: { interleaving: 5 } }
       ]
     },
     {
@@ -2956,22 +3389,10 @@ function initSugerencias() {
       dimension: "Fatiga atencional",
       pregunta: "¿Cuánto tiempo aguanta tu atención al 100% antes de empezar a leer líneas sin enterarte de nada?",
       opciones: [
-        {
-          texto: "Unos 15-25 minutos; después mi mente empieza a saltar de un pensamiento a otro",
-          scores: { pomodoro_adaptativo: 5, blurting: 3 }
-        },
-        {
-          texto: "Unos 40-50 minutos si estoy haciendo algo activo (escribir, esquemas, ejercicios)",
-          scores: { pomodoro_adaptativo: 3, dual_coding: 2, interleaving: 2 }
-        },
-        {
-          texto: "Aguanto bastante rato seguido, pero al día siguiente noto que retuve muy poco",
-          scores: { active_recall: 4, spaced_repetition: 4 }
-        },
-        {
-          texto: "Depende totalmente de si tengo presión o fecha límite cerca; sin presión me disperso",
-          scores: { blurting: 4, pomodoro_adaptativo: 4 }
-        }
+        { texto: "Unos 15-25 minutos; después mi mente empieza a saltar de un pensamiento a otro", scores: { pomodoro_adaptativo: 5, blurting: 3 } },
+        { texto: "Unos 40-50 minutos si estoy haciendo algo activo (escribir, esquemas, ejercicios)", scores: { pomodoro_adaptativo: 3, dual_coding: 2, interleaving: 2 } },
+        { texto: "Aguanto bastante rato seguido, pero al día siguiente noto que retuve muy poco", scores: { active_recall: 4, spaced_repetition: 4 } },
+        { texto: "Depende totalmente de si tengo presión o fecha límite cerca; sin presión me disperso", scores: { blurting: 4, pomodoro_adaptativo: 4 } }
       ]
     },
     {
@@ -2979,22 +3400,10 @@ function initSugerencias() {
       dimension: "Estructura mental",
       pregunta: "Cuando tienes delante mucha información desordenada, ¿qué hace tu mente de forma natural?",
       opciones: [
-        {
-          texto: "Necesita clasificarla en bloques, jerarquías, columnas o mapas con flechas",
-          scores: { dual_coding: 5, spaced_repetition: 1 }
-        },
-        {
-          texto: "Prefiere convertir cada punto en preguntas concretas para ir tachando lo que ya sé",
-          scores: { active_recall: 5, blurting: 2 }
-        },
-        {
-          texto: "Intenta resumir la idea central en 3 frases simples como si se lo contara a un amigo",
-          scores: { feynman: 5 }
-        },
-        {
-          texto: "Se lanza directamente a practicar y va ordenando las ideas sobre la marcha",
-          scores: { interleaving: 4, blurting: 3 }
-        }
+        { texto: "Necesita clasificarla en bloques, jerarquías, columnas o mapas con flechas", scores: { dual_coding: 5, spaced_repetition: 1 } },
+        { texto: "Prefiere convertir cada punto en preguntas concretas para ir tachando lo que ya sé", scores: { active_recall: 5, blurting: 2 } },
+        { texto: "Intenta resumir la idea central en 3 frases simples como si se lo contara a un amigo", scores: { feynman: 5 } },
+        { texto: "Se lanza directamente a practicar y va ordenando las ideas sobre la marcha", scores: { interleaving: 4, blurting: 3 } }
       ]
     },
     {
@@ -3002,22 +3411,10 @@ function initSugerencias() {
       dimension: "Aprendizaje por contraste",
       pregunta: "¿De qué manera aprendes más rápido cuando cometes un fallo?",
       opciones: [
-        {
-          texto: "Viendo en rojo exactamente qué me faltó y volviendo a ponerme a prueba al día siguiente",
-          scores: { blurting: 5, active_recall: 3, spaced_repetition: 2 }
-        },
-        {
-          texto: "Entendiendo en qué paso de mi razonamiento me equivoqué y por qué",
-          scores: { feynman: 4, interleaving: 4 }
-        },
-        {
-          texto: "Haciendo varios casos parecidos mezclados con otros distintos hasta no confundirlos",
-          scores: { interleaving: 5 }
-        },
-        {
-          texto: "Anotando ese fallo en una tarjeta para repasarlo varias veces durante las siguientes semanas",
-          scores: { spaced_repetition: 5, active_recall: 2 }
-        }
+        { texto: "Viendo en rojo exactamente qué me faltó y volviendo a ponerme a prueba al día siguiente", scores: { blurting: 5, active_recall: 3, spaced_repetition: 2 } },
+        { texto: "Entendiendo en qué paso de mi razonamiento me equivoqué y por qué", scores: { feynman: 4, interleaving: 4 } },
+        { texto: "Haciendo varios casos parecidos mezclados con otros distintos hasta no confundirlos", scores: { interleaving: 5 } },
+        { texto: "Anotando ese fallo en una tarjeta para repasarlo varias veces durante las siguientes semanas", scores: { spaced_repetition: 5, active_recall: 2 } }
       ]
     },
     {
@@ -3025,22 +3422,10 @@ function initSugerencias() {
       dimension: "Detección de hábitos ineficaces",
       pregunta: "Sé sincero: ¿cuál de estas situaciones describe mejor tu forma habitual de estudiar hasta hoy?",
       opciones: [
-        {
-          texto: "Subrayar con colores, releer los apuntes varias veces y esperar que se me quede",
-          scores: { active_recall: 5, blurting: 3 }
-        },
-        {
-          texto: "Pasar apuntes a limpio o hacer resúmenes muy largos que luego casi no da tiempo a repasar",
-          scores: { dual_coding: 4, feynman: 3, active_recall: 2 }
-        },
-        {
-          texto: "Estudiar solo los días previos pegándome sesiones maratonianas",
-          scores: { spaced_repetition: 4, pomodoro_adaptativo: 3, blurting: 3 }
-        },
-        {
-          texto: "Repetir ejercicios mecánicamente mirando el modelo resuelto al lado",
-          scores: { interleaving: 5, active_recall: 2 }
-        }
+        { texto: "Subrayar con colores, releer los apuntes varias veces y esperar que se me quede", scores: { active_recall: 5, blurting: 3 } },
+        { texto: "Pasar apuntes a limpio o hacer resúmenes muy largos que luego casi no da tiempo a repasar", scores: { dual_coding: 4, feynman: 3, active_recall: 2 } },
+        { texto: "Estudiar solo los días previos pegándome sesiones maratonianas", scores: { spaced_repetition: 4, pomodoro_adaptativo: 3, blurting: 3 } },
+        { texto: "Repetir ejercicios mecánicamente mirando el modelo resuelto al lado", scores: { interleaving: 5, active_recall: 2 } }
       ]
     },
     {
@@ -3048,22 +3433,10 @@ function initSugerencias() {
       dimension: "Memoria de trabajo",
       pregunta: "Si te dan 5 instrucciones o datos seguidos de palabra sin apuntarlos, ¿qué ocurre?",
       opciones: [
-        {
-          texto: "Se me olvidan los del medio si no los visualizo o los agrupo en una imagen mental",
-          scores: { dual_coding: 5 }
-        },
-        {
-          texto: "Los repito mentalmente o me los pregunto a mí mismo para que no se escapen",
-          scores: { active_recall: 4, spaced_repetition: 2 }
-        },
-        {
-          texto: "Busco la lógica que los une; si tienen sentido entre sí, los recuerdo todos",
-          scores: { feynman: 5 }
-        },
-        {
-          texto: "Necesito apuntarlos rápido y hacerlos de uno en uno para no saturarme",
-          scores: { pomodoro_adaptativo: 4, blurting: 2 }
-        }
+        { texto: "Se me olvidan los del medio si no los visualizo o los agrupo en una imagen mental", scores: { dual_coding: 5 } },
+        { texto: "Los repito mentalmente o me los pregunto a mí mismo para que no se escapen", scores: { active_recall: 4, spaced_repetition: 2 } },
+        { texto: "Busco la lógica que los une; si tienen sentido entre sí, los recuerdo todos", scores: { feynman: 5 } },
+        { texto: "Necesito apuntarlos rápido y hacerlos de uno en uno para no saturarme", scores: { pomodoro_adaptativo: 4, blurting: 2 } }
       ]
     },
     {
@@ -3071,22 +3444,10 @@ function initSugerencias() {
       dimension: "Flexibilidad cognitiva",
       pregunta: "Cuando un problema o pregunta mezcla tres conceptos distintos que estudiaste por separado, ¿cómo te sientes?",
       opciones: [
-        {
-          texto: "Me cuesta saber qué herramienta o enfoque toca usar primero",
-          scores: { interleaving: 5, dual_coding: 2 }
-        },
-        {
-          texto: "Me lío si los aprendí de memoria sin ver la conexión global entre ellos",
-          scores: { dual_coding: 4, feynman: 4 }
-        },
-        {
-          texto: "Me falta agilidad para recordar rápido las reglas de cada parte bajo presión",
-          scores: { active_recall: 4, blurting: 3 }
-        },
-        {
-          texto: "Lo saco bien si voy paso a paso sin agobiarme por el reloj",
-          scores: { pomodoro_adaptativo: 3, feynman: 2 }
-        }
+        { texto: "Me cuesta saber qué herramienta o enfoque toca usar primero", scores: { interleaving: 5, dual_coding: 2 } },
+        { texto: "Me lío si los aprendí de memoria sin ver la conexión global entre ellos", scores: { dual_coding: 4, feynman: 4 } },
+        { texto: "Me falta agilidad para recordar rápido las reglas de cada parte bajo presión", scores: { active_recall: 4, blurting: 3 } },
+        { texto: "Lo saco bien si voy paso a paso sin agobiarme por el reloj", scores: { pomodoro_adaptativo: 3, feynman: 2 } }
       ]
     },
     {
@@ -3094,22 +3455,10 @@ function initSugerencias() {
       dimension: "Ritmo cognitivo",
       pregunta: "¿Con qué ritmo de trabajo rinde mejor tu cerebro?",
       opciones: [
-        {
-          texto: "Sprints cortos e intensos: darlo todo 20-30 minutos y parar a respirar",
-          scores: { pomodoro_adaptativo: 5, blurting: 3 }
-        },
-        {
-          texto: "Ritmo rápido y dinámico: ponerme a prueba a contrarreloj para no aburrirme",
-          scores: { blurting: 5, active_recall: 2 }
-        },
-        {
-          texto: "Ritmo pausado y profundo: prefiero avanzar menos páginas pero entenderlo al 100%",
-          scores: { feynman: 5, dual_coding: 2 }
-        },
-        {
-          texto: "Constancia diaria en dosis pequeñas repartidas durante muchas semanas",
-          scores: { spaced_repetition: 5 }
-        }
+        { texto: "Sprints cortos e intensos: darlo todo 20-30 minutos y parar a respirar", scores: { pomodoro_adaptativo: 5, blurting: 3 } },
+        { texto: "Ritmo rápido y dinámico: ponerme a prueba a contrarreloj para no aburrirme", scores: { blurting: 5, active_recall: 2 } },
+        { texto: "Ritmo pausado y profundo: prefiero avanzar menos páginas pero entenderlo al 100%", scores: { feynman: 5, dual_coding: 2 } },
+        { texto: "Constancia diaria en dosis pequeñas repartidas durante muchas semanas", scores: { spaced_repetition: 5 } }
       ]
     },
     {
@@ -3117,22 +3466,10 @@ function initSugerencias() {
       dimension: "Procesamiento verbal",
       pregunta: "¿Qué pasa cuando intentas explicar en voz alta lo que acabas de estudiar?",
       opciones: [
-        {
-          texto: "Me doy cuenta al instante de qué partes no entendía realmente aunque creía que sí",
-          scores: { feynman: 5, active_recall: 2 }
-        },
-        {
-          texto: "Me resulta mucho más fácil si tengo delante un esquema o dibujo hecho por mí",
-          scores: { dual_coding: 5 }
-        },
-        {
-          texto: "Me cuesta arrancar si no me hacen preguntas concretas sobre cada apartado",
-          scores: { active_recall: 5 }
-        },
-        {
-          texto: "Prefiero escribirlo rápido en un folio que hablar solo",
-          scores: { blurting: 5 }
-        }
+        { texto: "Me doy cuenta al instante de qué partes no entendía realmente aunque creía que sí", scores: { feynman: 5, active_recall: 2 } },
+        { texto: "Me resulta mucho más fácil si tengo delante un esquema o dibujo hecho por mí", scores: { dual_coding: 5 } },
+        { texto: "Me cuesta arrancar si no me hacen preguntas concretas sobre cada apartado", scores: { active_recall: 5 } },
+        { texto: "Prefiero escribirlo rápido en un folio que hablar solo", scores: { blurting: 5 } }
       ]
     },
     {
@@ -3140,22 +3477,10 @@ function initSugerencias() {
       dimension: "Control inhibitorio",
       pregunta: "Cuando estás estudiando y te llega una notificación o te acuerdas de mirar algo en internet, ¿qué ocurre?",
       opciones: [
-        {
-          texto: "Caigo casi siempre y luego me cuesta 15 minutos volver a meterme en el tema",
-          scores: { pomodoro_adaptativo: 5 }
-        },
-        {
-          texto: "Me distraigo sobre todo cuando estoy leyendo pasivamente sin hacer nada con las manos",
-          scores: { blurting: 4, dual_coding: 3, active_recall: 2 }
-        },
-        {
-          texto: "Me distraigo cuando me atasco en algo que no entiendo y me frustro",
-          scores: { feynman: 4, pomodoro_adaptativo: 3 }
-        },
-        {
-          texto: "Controlo bastante bien las distracciones si tengo un plan claro de qué toca hoy",
-          scores: { spaced_repetition: 4, interleaving: 2 }
-        }
+        { texto: "Caigo casi siempre y luego me cuesta 15 minutos volver a meterme en el tema", scores: { pomodoro_adaptativo: 5 } },
+        { texto: "Me distraigo sobre todo cuando estoy leyendo pasivamente sin hacer nada con las manos", scores: { blurting: 4, dual_coding: 3, active_recall: 2 } },
+        { texto: "Me distraigo cuando me atasco en algo que no entiendo y me frustro", scores: { feynman: 4, pomodoro_adaptativo: 3 } },
+        { texto: "Controlo bastante bien las distracciones si tengo un plan claro de qué toca hoy", scores: { spaced_repetition: 4, interleaving: 2 } }
       ]
     },
     {
@@ -3163,22 +3488,10 @@ function initSugerencias() {
       dimension: "Autodiagnóstico",
       pregunta: "La noche antes de una prueba importante, ¿cómo sabes si de verdad estás preparado?",
       opciones: [
-        {
-          texto: "No lo sé con seguridad; cruzo los dedos esperando que caiga lo que más me suena",
-          scores: { active_recall: 4, blurting: 4 }
-        },
-        {
-          texto: "Lo sé si soy capaz de escribir o explicar todo el tema en un folio en blanco",
-          scores: { blurting: 4, feynman: 4 }
-        },
-        {
-          texto: "Lo sé si he resuelto ejercicios mezclados sin mirar las soluciones",
-          scores: { interleaving: 5 }
-        },
-        {
-          texto: "Lo sé si llevo días repasando mis tarjetas y ya casi no fallo ninguna",
-          scores: { spaced_repetition: 5, active_recall: 2 }
-        }
+        { texto: "No lo sé con seguridad; cruzo los dedos esperando que caiga lo que más me suena", scores: { active_recall: 4, blurting: 4 } },
+        { texto: "Lo sé si soy capaz de escribir o explicar todo el tema en un folio en blanco", scores: { blurting: 4, feynman: 4 } },
+        { texto: "Lo sé si he resuelto ejercicios mezclados sin mirar las soluciones", scores: { interleaving: 5 } },
+        { texto: "Lo sé si llevo días repasando mis tarjetas y ya casi no fallo ninguna", scores: { spaced_repetition: 5, active_recall: 2 } }
       ]
     },
     {
@@ -3186,22 +3499,10 @@ function initSugerencias() {
       dimension: "Gestión de saturación",
       pregunta: "Cuando tienes muchísimo temario acumulado y sientes agobio mental, ¿qué te ayuda más a desbloquearte?",
       opciones: [
-        {
-          texto: "Dividirlo en bloques de 25 minutos y centrarme solo en el bloque actual",
-          scores: { pomodoro_adaptativo: 5 }
-        },
-        {
-          texto: "Hacer un mapa general de una sola página para ver todo el bosque desde arriba",
-          scores: { dual_coding: 5 }
-        },
-        {
-          texto: "Hacer un test rápido de 10 minutos para ver qué sé ya y qué me falta de verdad",
-          scores: { blurting: 5, active_recall: 2 }
-        },
-        {
-          texto: "Organizar un calendario de repasos cortos repartidos por días",
-          scores: { spaced_repetition: 5 }
-        }
+        { texto: "Dividirlo en bloques de 25 minutos y centrarme solo en el bloque actual", scores: { pomodoro_adaptativo: 5 } },
+        { texto: "Hacer un mapa general de una sola página para ver todo el bosque desde arriba", scores: { dual_coding: 5 } },
+        { texto: "Hacer un test rápido de 10 minutos para ver qué sé ya y qué me falta de verdad", scores: { blurting: 5, active_recall: 2 } },
+        { texto: "Organizar un calendario de repasos cortos repartidos por días", scores: { spaced_repetition: 5 } }
       ]
     },
     {
@@ -3209,22 +3510,10 @@ function initSugerencias() {
       dimension: "Anclaje de memoria",
       pregunta: "Cuando intentas recordar un dato durante un examen, ¿qué imagen o pista busca tu mente?",
       opciones: [
-        {
-          texto: "En qué parte de la página, cuadro o esquema estaba dibujado",
-          scores: { dual_coding: 5 }
-        },
-        {
-          texto: "La pregunta exacta que me hice al estudiarlo y su respuesta corta",
-          scores: { active_recall: 5, spaced_repetition: 2 }
-        },
-        {
-          texto: "La explicación lógica o el ejemplo con el que lo entendí",
-          scores: { feynman: 5 }
-        },
-        {
-          texto: "Un ejercicio o caso práctico similar que ya había resuelto antes",
-          scores: { interleaving: 5 }
-        }
+        { texto: "En qué parte de la página, cuadro o esquema estaba dibujado", scores: { dual_coding: 5 } },
+        { texto: "La pregunta exacta que me hice al estudiarlo y su respuesta corta", scores: { active_recall: 5, spaced_repetition: 2 } },
+        { texto: "La explicación lógica o el ejemplo con el que lo entendí", scores: { feynman: 5 } },
+        { texto: "Un ejercicio o caso práctico similar que ya había resuelto antes", scores: { interleaving: 5 } }
       ]
     },
     {
@@ -3232,28 +3521,16 @@ function initSugerencias() {
       dimension: "Meta principal",
       pregunta: "Si pudieras mejorar una sola capacidad de tu mente a partir de hoy, ¿cuál elegirías?",
       opciones: [
-        {
-          texto: "No olvidar lo que estudio a las pocas semanas y retenerlo a largo plazo",
-          scores: { spaced_repetition: 5, active_recall: 3 }
-        },
-        {
-          texto: "Entender a fondo los conceptos difíciles sin quedarme en la superficie",
-          scores: { feynman: 5, dual_coding: 3 }
-        },
-        {
-          texto: "Dejar de procrastinar y aprovechar cada hora sentado con concentración real",
-          scores: { pomodoro_adaptativo: 5, blurting: 2 }
-        },
-        {
-          texto: "Tener agilidad mental para resolver problemas variados y sacar máxima nota",
-          scores: { interleaving: 4, active_recall: 4 }
-        }
+        { texto: "No olvidar lo que estudio a las pocas semanas y retenerlo a largo plazo", scores: { spaced_repetition: 5, active_recall: 3 } },
+        { texto: "Entender a fondo los conceptos difíciles sin quedarme en la superficie", scores: { feynman: 5, dual_coding: 3 } },
+        { texto: "Dejar de procrastinar y aprovechar cada hora sentado con concentración real", scores: { pomodoro_adaptativo: 5, blurting: 2 } },
+        { texto: "Tener agilidad mental para resolver problemas variados y sacar máxima nota", scores: { interleaving: 4, active_recall: 4 } }
       ]
     }
   ];
 
   // ------------------------------------------------------------------------
-  // DATOS DEL PUNTO 08 (INTACTO)
+  // DATOS DEL PUNTO 08 (TOP 10 MUSICAL + MAPA)
   // ------------------------------------------------------------------------
   const ZONAS_MUSICA_ES = [
     { ciudad: "Madrid", provincia: "Madrid", lat: 40.4168, lon: -3.7038, pesoBase: 0.2 },
@@ -3320,8 +3597,10 @@ function initSugerencias() {
   const inicial08 = cargarEstado08();
   const estadoNav0708 = {
     pasoActivo: null,
+    subvista07: "cuestionario", // "cuestionario" | "resultados" | "detalle"
     respuestas07: {},
-    metodoAmpliadoId: null,
+    avisoEnvio07: "",
+    metodoDetalleId: null,
     desplegableCatalogoAbierto: false,
     categoriaCatalogoActiva: "entender",
     canciones: inicial08.canciones,
@@ -3366,7 +3645,7 @@ function initSugerencias() {
       });
     });
 
-    const ranking = Object.values(METODOS_ESTUDIO)
+    return Object.values(METODOS_ESTUDIO)
       .map(m => {
         const pct =
           maximosRespondidos[m.id] > 0
@@ -3375,8 +3654,6 @@ function initSugerencias() {
         return { metodo: m, puntos: totales[m.id], afinidadPct: pct };
       })
       .sort((a, b) => b.afinidadPct - a.afinidadPct || b.puntos - a.puntos);
-
-    return ranking;
   }
 
   const reproductor = new Audio();
@@ -3600,17 +3877,21 @@ function initSugerencias() {
         color: #fef3c7;
         font-weight: 700;
       }
-      .metodo-hero-card {
-        padding: 1.35rem;
+      .metodo-top3-card {
+        padding: 1.25rem;
         border-radius: 18px;
-        background: linear-gradient(135deg, rgba(251, 191, 36, 0.13), rgba(190, 18, 60, 0.15));
-        border: 1px solid rgba(251, 191, 36, 0.55);
+        background: linear-gradient(155deg, rgba(251, 191, 36, 0.12), rgba(16, 12, 30, 0.94));
+        border: 1px solid rgba(251, 191, 36, 0.42);
         cursor: pointer;
-        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
       }
-      .metodo-hero-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 14px 32px rgba(251, 191, 36, 0.16);
+      .metodo-top3-card:hover {
+        transform: translateY(-4px);
+        border-color: #fbbf24;
+        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6), 0 0 22px rgba(251, 191, 36, 0.18);
       }
       .metodo-cat-tabs {
         display: flex;
@@ -3633,28 +3914,6 @@ function initSugerencias() {
         background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(159, 18, 57, 0.36));
         border-color: #fbbf24;
         color: #fef3c7;
-      }
-      .metodo-modal-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(5, 4, 12, 0.86);
-        backdrop-filter: blur(12px);
-        z-index: 99999;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1.2rem;
-      }
-      .metodo-modal-panel {
-        width: 100%;
-        max-width: 760px;
-        max-height: 88vh;
-        overflow-y: auto;
-        padding: 1.65rem;
-        border-radius: 20px;
-        background: #0f0c1d;
-        border: 1px solid rgba(251, 191, 36, 0.45);
-        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
       }
       .music-08-grid {
         display: grid;
@@ -3726,21 +3985,15 @@ function initSugerencias() {
       if (hijo.id === "unipath-vista-0708") return;
       hijo.style.display = ocultar ? "none" : "";
     });
-    const antiguo7 = document.getElementById("paso-7");
-    if (antiguo7 && antiguo7.id !== "unipath-vista-0708") {
-      antiguo7.style.display = "none";
-      antiguo7.classList.remove("active");
-    }
-    const antiguo8 = document.getElementById("paso-8");
-    if (antiguo8 && antiguo8.id !== "unipath-vista-0708") {
-      antiguo8.style.display = "none";
-      antiguo8.classList.remove("active");
-    }
+    const hub = document.getElementById("unipath-hub-inicio");
+    if (hub) hub.style.display = "none";
   }
 
   function activarPasoPropio(numPaso) {
-    limpiarBugPaso05();
     estadoNav0708.pasoActivo = numPaso;
+    if (numPaso === 7 && !estadoNav0708.subvista07) {
+      estadoNav0708.subvista07 = "cuestionario";
+    }
 
     const navLabel = document.getElementById("nav-current-label");
     if (navLabel) navLabel.textContent = `Paso 0${numPaso} de 08`;
@@ -3767,13 +4020,12 @@ function initSugerencias() {
     }
     vista.style.display = "block";
     renderVista0708();
-    vista.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   window.__abrirPaso0708Unipath = activarPasoPropio;
 
   function volverAFlujoNormal(pasoDestino) {
-    limpiarBugPaso05();
     estadoNav0708.pasoActivo = null;
     document
       .querySelectorAll(".nav-step-item.nav-0708-clean")
@@ -3810,7 +4062,6 @@ function initSugerencias() {
   }
 
   function insertarEnMenuLateral() {
-    limpiarBugPaso05();
     inyectarEstilosSidebar0708();
     actualizarTextoTotalPasos();
     interceptarBotonesExistentes0708();
@@ -3820,6 +4071,26 @@ function initSugerencias() {
         "aside a, aside button, nav a, nav button, [class*='nav'] a, [class*='nav'] button, [class*='step']"
       )
     ];
+
+    const paso01 = items.find(el => {
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      return /\b01\b/.test(txt);
+    });
+    if (paso01 && paso01.parentElement && !paso01.parentElement.querySelector("[data-step-inicio='0']")) {
+      const btnIni = document.createElement("button");
+      btnIni.type = "button";
+      btnIni.className = "nav-step-item nav-0708-clean";
+      btnIni.dataset.stepInicio = "0";
+      btnIni.innerHTML = `
+        <span style="display:flex; align-items:center; gap:0.75rem; min-width:0;">
+          <strong style="color:#fbbf24;">00</strong>
+          <span>Inicio</span>
+        </span>
+        <span class="nav-0708-tag">Menú</span>
+      `;
+      btnIni.onclick = () => abrirHubInicio();
+      paso01.parentElement.insertBefore(btnIni, paso01);
+    }
 
     const yaExiste07EnMenu = items.some(el => {
       if (el.classList.contains("nav-0708-clean")) return true;
@@ -3870,7 +4141,6 @@ function initSugerencias() {
 
     contenedorLista.querySelectorAll(":scope > :not(.nav-0708-clean)").forEach(el => {
       el.addEventListener("click", () => {
-        limpiarBugPaso05();
         const st = Number(el.dataset?.step);
         if (st === 7 || st === 8) return;
         if (estadoNav0708.pasoActivo !== null) {
@@ -3889,49 +4159,213 @@ function initSugerencias() {
   }
 
   // ------------------------------------------------------------------------
-  // RENDERIZADO DEL APARTADO 07: DIAGNÓSTICO COGNITIVO DE 18 PREGUNTAS
+  // RENDERIZADO DEL APARTADO 07:
+  // PANTALLA A: CUESTIONARIO LIMPIO (SIN RESULTADOS ARRIBA) + BOTÓN ENVIAR
+  // PANTALLA B: TOP 3 MEJORES MÉTODOS + EXPLICACIÓN + DESPLEGABLE RESTO POR TIPOS
+  // PANTALLA C: PANTALLA ANIMADA CON ESPECIFICACIONES COMPLETAS DEL MÉTODO
   // ------------------------------------------------------------------------
   function renderApartado07Html() {
     const respondidas = Object.keys(estadoNav0708.respuestas07).length;
     const totalPreg = PREGUNTAS_METODO_ESTUDIO.length;
     const pctProgreso = Math.round((respondidas / totalPreg) * 100);
-    const rankingMetodos = calcularDiagnosticoMetodoEstudio();
-    const ganador = rankingMetodos[0];
-    const segundo = rankingMetodos[1];
-    const tercero = rankingMetodos[2];
 
-    const catInfo =
-      CATEGORIAS_METODOS.find(c => c.id === estadoNav0708.categoriaCatalogoActiva) ||
-      CATEGORIAS_METODOS[0];
-    const metodosCategoria = Object.values(METODOS_ESTUDIO).filter(
-      m => m.categoria === catInfo.id
-    );
-    const metodoAmpliado = estadoNav0708.metodoAmpliadoId
-      ? METODOS_ESTUDIO[estadoNav0708.metodoAmpliadoId]
-      : null;
+    // PANTALLA C: DETALLE ANIMADO DEL MÉTODO SELECCIONADO
+    if (estadoNav0708.subvista07 === "detalle" && estadoNav0708.metodoDetalleId) {
+      const m = METODOS_ESTUDIO[estadoNav0708.metodoDetalleId];
+      if (!m) {
+        estadoNav0708.subvista07 = "resultados";
+        return renderApartado07Html();
+      }
+      const rankingMetodos = calcularDiagnosticoMetodoEstudio();
+      const match = rankingMetodos.find(r => r.metodo.id === m.id);
 
-    const nivelFiabilidad =
-      respondidas >= 15
-        ? "Fiabilidad Alta (Diagnóstico completo)"
-        : respondidas >= 8
-          ? "Fiabilidad Media (Sigue respondiendo para afinar)"
-          : "Fiabilidad Inicial (Responde al menos 8-12 preguntas)";
+      return `
+        <div class="metodo-detail-screen">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:1.1rem;">
+            <button type="button" id="btn-volver-resultados-07" class="btn btn-glass">← Volver a mi Top 3 y métodos</button>
+            <span class="pill-tag">${m.etiqueta}</span>
+          </div>
 
+          <div class="glass-card" style="border-color:rgba(251,191,36,0.45); background:linear-gradient(145deg, rgba(251,191,36,0.09), rgba(14,11,26,0.96));">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+              <div>
+                <span style="font-size:0.78rem; color:#fbbf24; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">
+                  ${m.rasgoMental}
+                </span>
+                <h2 style="margin-top:0.35rem; color:#fef3c7;">${m.nombre}</h2>
+              </div>
+              ${match && respondidas > 0 ? `<span class="pill-tag" style="font-size:0.85rem;">Afinidad con tu test: ${match.afinidadPct}%</span>` : ""}
+            </div>
+
+            <div class="diagnostico-box mt-1">
+              <strong>¿Por qué funciona para este perfil?</strong> ${m.porQueParaTi}
+            </div>
+
+            <h4 style="color:#fbbf24; margin-top:1.1rem;">Especificaciones y fundamento científico</h4>
+            <p style="font-size:0.88rem; color:#e2e8f0; line-height:1.6; margin-top:0.35rem;">
+              ${m.queEs}
+            </p>
+
+            <h4 style="color:#fbbf24; margin-top:1.1rem;">Perfil ideal</h4>
+            <p style="font-size:0.86rem; color:#cbd5e1; line-height:1.55; margin-top:0.3rem;">
+              ${m.idealPara}
+            </p>
+
+            <h4 style="color:#fbbf24; margin-top:1.1rem;">Protocolo paso a paso para aplicarlo hoy</h4>
+            <ol style="margin:0.5rem 0 0 1.25rem; color:#f8fafc; font-size:0.86rem; line-height:1.65;">
+              ${m.pasos.map(paso => `<li style="margin-bottom:0.45rem;">${paso}</li>`).join("")}
+            </ol>
+
+            <div style="margin-top:1.2rem; padding:0.8rem 1rem; border-radius:12px; background:rgba(244,63,94,0.1); border:1px solid rgba(251,113,133,0.38); font-size:0.83rem; color:#ffe4e6;">
+              <strong>Error habitual a evitar:</strong> ${m.evitar}
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1.1rem;">
+            <button type="button" id="btn-volver-resultados-07-bottom" class="btn btn-primary">← Volver a mi diagnóstico</button>
+            <button type="button" id="btn-ir-08-desde-detalle" class="btn btn-glass">Ir a 08 · Top 10 Musical →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // PANTALLA B: RESULTADOS TRAS ENVIAR (TOP 3 + EXPLICACIÓN + DESPLEGABLE POR TIPOS)
+    if (estadoNav0708.subvista07 === "resultados") {
+      const rankingMetodos = calcularDiagnosticoMetodoEstudio();
+      const top3 = rankingMetodos.slice(0, 3);
+      const idsTop3 = new Set(top3.map(item => item.metodo.id));
+
+      const catInfo =
+        CATEGORIAS_METODOS.find(c => c.id === estadoNav0708.categoriaCatalogoActiva) ||
+        CATEGORIAS_METODOS[0];
+      const restoMetodosCategoria = Object.values(METODOS_ESTUDIO).filter(
+        m => m.categoria === catInfo.id && !idsTop3.has(m.id)
+      );
+      const metodosMostrarCat = restoMetodosCategoria.length
+        ? restoMetodosCategoria
+        : Object.values(METODOS_ESTUDIO).filter(m => m.categoria === catInfo.id);
+
+      return `
+        <div class="metodo-detail-screen">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+            <div>
+              <span class="pill-tag">07 · Diagnóstico Cognitivo Completado (${respondidas}/${totalPreg})</span>
+              <h2 style="margin-top:0.45rem;">Tus 3 mejores métodos de estudio</h2>
+              <p class="muted-text mt-05" style="font-size:0.85rem; max-width:760px;">
+                Basado en cómo procesas, retienes y organizas la información. Haz clic en cualquiera de ellos para abrir su guía completa y protocolo de aplicación.
+              </p>
+            </div>
+            <button type="button" id="btn-repetir-cuestionario-07" class="btn btn-glass">← Repetir cuestionario</button>
+          </div>
+
+          <div class="grid-3 mt-1 mb-1">
+            ${top3
+              .map(
+                (item, idx) => `
+              <div class="metodo-top3-card" data-abrir-metodo="${item.metodo.id}">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                    <span class="pill-tag">#${idx + 1} · ${item.afinidadPct}% encaje</span>
+                    <span style="font-size:0.72rem; color:#fbbf24; font-weight:700;">${idx === 0 ? "Principal" : idx === 1 ? "Apoyo clave" : "Complemento"}</span>
+                  </div>
+                  <h3 style="margin-top:0.65rem; color:#fef3c7; font-size:1.08rem;">${item.metodo.nombre}</h3>
+                  <span style="display:block; font-size:0.75rem; color:#fbbf24; margin-top:0.2rem;">${item.metodo.rasgoMental}</span>
+                  <div class="criterio-track" style="margin:0.65rem 0;">
+                    <div class="criterio-fill ${idx === 0 ? "criterio-fill-high" : "criterio-fill-mid"}" style="width:${item.afinidadPct}%;"></div>
+                  </div>
+                  <div class="diagnostico-box" style="margin-top:0.65rem;">
+                    <strong>Por qué encaja contigo:</strong> ${item.metodo.porQueParaTi}
+                  </div>
+                </div>
+                <button type="button" class="btn ${idx === 0 ? "btn-primary" : "btn-glass"} btn-full mt-05" data-abrir-metodo="${item.metodo.id}">
+                  Ver especificaciones →
+                </button>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+
+          <div class="glass-card mt-1 mb-1" style="border-color:rgba(251,191,36,0.32);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap;">
+              <div>
+                <strong style="color:#fef3c7; font-size:0.92rem;">Resto de métodos separados por tipos</strong>
+                <p class="muted-text" style="font-size:0.78rem; margin-top:0.15rem;">
+                  Despliega el menú para explorar el resto de metodologías científicas según tu objetivo y ver sus especificaciones.
+                </p>
+              </div>
+              <button type="button" id="btn-toggle-catalogo-metodos" class="btn ${estadoNav0708.desplegableCatalogoAbierto ? "btn-primary" : "btn-glass"}">
+                ${estadoNav0708.desplegableCatalogoAbierto ? "Ocultar resto de métodos ▲" : "Desplegar resto de métodos por tipo ▼"}
+              </button>
+            </div>
+
+            ${
+              estadoNav0708.desplegableCatalogoAbierto
+                ? `
+              <div style="margin-top:0.95rem; padding-top:0.95rem; border-top:1px solid rgba(255,255,255,0.08);">
+                <div class="metodo-cat-tabs">
+                  ${CATEGORIAS_METODOS.map(
+                    cat => `
+                    <button type="button" class="metodo-cat-btn ${cat.id === catInfo.id ? "active" : ""}" data-cat-metodo="${cat.id}">
+                      ${cat.titulo}
+                    </button>
+                  `
+                  ).join("")}
+                </div>
+                <p class="muted-text mt-05" style="font-size:0.79rem;">${catInfo.subtitulo}</p>
+                <div class="grid-3 mt-05">
+                  ${metodosMostrarCat
+                    .map(m => {
+                      const match = rankingMetodos.find(r => r.metodo.id === m.id);
+                      return `
+                        <div class="glass-card spotlight-card" style="cursor:pointer;" data-abrir-metodo="${m.id}">
+                          <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                              <span class="pill-tag-muted" style="font-size:0.68rem;">${m.etiqueta}</span>
+                              ${match ? `<strong style="font-size:0.74rem; color:#fbbf24;">${match.afinidadPct}%</strong>` : ""}
+                            </div>
+                            <h4 style="margin-top:0.5rem;">${m.nombre}</h4>
+                            <p class="muted-text mt-05" style="font-size:0.79rem;">${m.resumenCorto}</p>
+                          </div>
+                          <button type="button" class="btn btn-glass btn-full mt-05" data-abrir-metodo="${m.id}">
+                            Ver especificaciones →
+                          </button>
+                        </div>
+                      `;
+                    })
+                    .join("")}
+                </div>
+              </div>
+            `
+                : ""
+            }
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1rem;">
+            <button type="button" id="btn-volver-inicio-07" class="btn btn-glass">← Volver al inicio</button>
+            <button type="button" id="btn-ir-08-desde-07" class="btn btn-primary">Ir a 08 · Música y Ranking →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // PANTALLA A: CUESTIONARIO DE 18 PREGUNTAS (LIMPIO, SIN RESULTADOS ARRIBA)
     return `
       <div>
         <div style="display: flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:0.6rem;">
           <div>
-            <span class="pill-tag">07 · Perfilado Cognitivo y Método de Estudio</span>
+            <button type="button" id="btn-volver-inicio-07" class="btn btn-glass" style="padding:0.38rem 0.85rem; font-size:0.8rem; margin-bottom:0.65rem;">← Volver al inicio</button>
+            <span class="pill-tag" style="display:inline-block;">07 · Cuestionario de Método de Estudio</span>
             <h2 style="margin-top:0.45rem;">Descubre cómo funciona tu mente al aprender</h2>
             <p class="muted-text mt-05" style="font-size:0.85rem; max-width:780px;">
-              Cuestionario psicoeducativo de <strong>18 preguntas</strong> centrado en tu memoria, atención, canal de procesamiento y respuesta ante el bloqueo. Sin importar qué estudies, detecta la metodología respaldada por evidencia científica que mejor encaja contigo.
+              Responde estas <strong>18 preguntas</strong> sobre tu atención, memoria y forma de procesar información. Al terminar, pulsa <strong>Enviar cuestionario</strong> para recibir tu Top 3 personalizado.
             </p>
           </div>
           <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
             <span class="pill-tag-muted">${respondidas} / ${totalPreg} respondidas (${pctProgreso}%)</span>
             ${
               respondidas > 0
-                ? `<button type="button" id="btn-reiniciar-07" class="btn btn-glass" style="padding:0.35rem 0.75rem; font-size:0.78rem;">Reiniciar test</button>`
+                ? `<button type="button" id="btn-reiniciar-07" class="btn btn-glass" style="padding:0.35rem 0.75rem; font-size:0.78rem;">Limpiar</button>`
                 : ""
             }
           </div>
@@ -3941,128 +4375,16 @@ function initSugerencias() {
           <div class="q07-progress-fill" style="width:${pctProgreso}%;"></div>
         </div>
 
-        ${
-          respondidas >= 6 && ganador
-            ? `
-          <div class="metodo-hero-card mb-1" data-abrir-metodo="${ganador.metodo.id}">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.8rem; flex-wrap:wrap;">
-              <div>
-                <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
-                  <span class="pill-tag">Método Principal · ${ganador.afinidadPct}% de encaje</span>
-                  <span class="pill-tag-muted">${nivelFiabilidad}</span>
-                </div>
-                <h3 style="margin-top:0.55rem; color:#fef3c7;">${ganador.metodo.nombre}</h3>
-                <span style="font-size:0.77rem; color:#fbbf24; font-weight:700;">
-                  Perfil detectado: ${ganador.metodo.rasgoMental} · ${ganador.metodo.etiqueta}
-                </span>
-              </div>
-              <button type="button" class="btn btn-primary" data-abrir-metodo="${ganador.metodo.id}">
-                Ampliar método completo →
-              </button>
-            </div>
-            <p style="margin-top:0.65rem; font-size:0.86rem; color:#f8fafc; line-height:1.48;">
-              ${ganador.metodo.resumenCorto}
-            </p>
-            <div class="criterio-mini-grid" style="margin-top:0.85rem; margin-bottom:0.2rem;">
-              <div class="criterio-row">
-                <div class="criterio-row-top"><span>1º ${ganador.metodo.nombre}</span><strong>${ganador.afinidadPct}%</strong></div>
-                <div class="criterio-track"><div class="criterio-fill criterio-fill-high" style="width:${ganador.afinidadPct}%;"></div></div>
-              </div>
-              ${
-                segundo
-                  ? `
-                <div class="criterio-row">
-                  <div class="criterio-row-top"><span>2º Apoyo recomendado: ${segundo.metodo.nombre}</span><strong>${segundo.afinidadPct}%</strong></div>
-                  <div class="criterio-track"><div class="criterio-fill criterio-fill-mid" style="width:${segundo.afinidadPct}%;"></div></div>
-                </div>
-              `
-                  : ""
-              }
-              ${
-                tercero
-                  ? `
-                <div class="criterio-row">
-                  <div class="criterio-row-top"><span>3º Complemento: ${tercero.metodo.nombre}</span><strong>${tercero.afinidadPct}%</strong></div>
-                  <div class="criterio-track"><div class="criterio-fill" style="width:${tercero.afinidadPct}%;"></div></div>
-                </div>
-              `
-                  : ""
-              }
-            </div>
-          </div>
-        `
-            : `
-          <div class="diagnostico-box mb-1">
-            Responde al menos <strong>6 preguntas</strong> (recomendado completar las <strong>18</strong> para máxima precisión) para desbloquear tu perfil cognitivo y tu método óptimo.
-          </div>
-        `
-        }
-
-        <div class="glass-card mb-1" style="border-color:rgba(251,191,36,0.32);">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap;">
-            <div>
-              <strong style="color:#fef3c7; font-size:0.9rem;">Explorar todos los métodos de estudio por categoría</strong>
-              <p class="muted-text" style="font-size:0.78rem; margin-top:0.15rem;">
-                Despliega el menú para navegar entre métodos según lo que necesites: entender a fondo, memorizar, practicar o controlar el tiempo.
-              </p>
-            </div>
-            <button type="button" id="btn-toggle-catalogo-metodos" class="btn ${estadoNav0708.desplegableCatalogoAbierto ? "btn-primary" : "btn-glass"}">
-              ${estadoNav0708.desplegableCatalogoAbierto ? "Ocultar menú de métodos ▲" : "Ver todos los métodos por tipo ▼"}
-            </button>
-          </div>
-
-          ${
-            estadoNav0708.desplegableCatalogoAbierto
-              ? `
-            <div style="margin-top:0.9rem; padding-top:0.9rem; border-top:1px solid rgba(255,255,255,0.08);">
-              <div class="metodo-cat-tabs">
-                ${CATEGORIAS_METODOS.map(
-                  cat => `
-                  <button type="button" class="metodo-cat-btn ${cat.id === catInfo.id ? "active" : ""}" data-cat-metodo="${cat.id}">
-                    ${cat.titulo}
-                  </button>
-                `
-                ).join("")}
-              </div>
-              <p class="muted-text mt-05" style="font-size:0.79rem;">${catInfo.subtitulo}</p>
-              <div class="grid-3 mt-05">
-                ${metodosCategoria
-                  .map(m => {
-                    const match = rankingMetodos.find(r => r.metodo.id === m.id);
-                    return `
-                      <div class="glass-card spotlight-card" style="cursor:pointer;" data-abrir-metodo="${m.id}">
-                        <div>
-                          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
-                            <span class="pill-tag-muted" style="font-size:0.68rem;">${m.etiqueta}</span>
-                            ${respondidas > 0 && match ? `<strong style="font-size:0.74rem; color:#fbbf24;">${match.afinidadPct}%</strong>` : ""}
-                          </div>
-                          <h4 style="margin-top:0.5rem;">${m.nombre}</h4>
-                          <p class="muted-text mt-05" style="font-size:0.79rem;">${m.resumenCorto}</p>
-                        </div>
-                        <button type="button" class="btn btn-glass btn-full mt-05" data-abrir-metodo="${m.id}">
-                          Ampliar explicación →
-                        </button>
-                      </div>
-                    `;
-                  })
-                  .join("")}
-              </div>
-            </div>
-          `
-              : ""
-          }
-        </div>
-
         ${PREGUNTAS_METODO_ESTUDIO.map((p, idx) => {
           const sel = estadoNav0708.respuestas07[p.id];
           const yaContestada = typeof sel === "number";
           return `
-            <div class="q07-box ${yaContestada ? "answered" : ""}">
+            <div class="q07-box ${yaContestada ? "answered" : ""}" id="box-${p.id}">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
                 <span style="font-size:0.74rem; font-weight:800; color:#fbbf24; text-transform:uppercase; letter-spacing:0.05em;">
                   Pregunta ${idx + 1} de ${totalPreg} · ${p.dimension}
                 </span>
-                ${yaContestada ? `<span style="font-size:0.72rem; color:#34d399; font-weight:700;">✓ Registrada</span>` : ""}
+                ${yaContestada ? `<span style="font-size:0.72rem; color:#34d399; font-weight:700;">✓ Respondida</span>` : ""}
               </div>
               <h4 style="margin-top:0.35rem; font-size:0.95rem;">${p.pregunta}</h4>
               <div>
@@ -4080,53 +4402,26 @@ function initSugerencias() {
           `;
         }).join("")}
 
-        <div style="display: flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1rem;">
-          <button type="button" id="btn-volver-06" class="btn btn-glass">Volver a 06 · Sugerencias y Guía</button>
-          <button type="button" id="btn-ir-08-desde-07" class="btn btn-primary">Ir a 08. Música y Ranking →</button>
-        </div>
-
         ${
-          metodoAmpliado
-            ? `
-          <div class="metodo-modal-backdrop" id="modal-metodo-backdrop">
-            <div class="metodo-modal-panel">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.8rem;">
-                <div>
-                  <span class="pill-tag">${metodoAmpliado.etiqueta}</span>
-                  <h2 style="margin-top:0.5rem; color:#fef3c7;">${metodoAmpliado.nombre}</h2>
-                  <span style="font-size:0.78rem; color:#fbbf24; font-weight:600;">${metodoAmpliado.rasgoMental}</span>
-                </div>
-                <button type="button" id="btn-cerrar-modal-metodo" class="btn btn-glass" style="padding:0.4rem 0.85rem;">✕ Cerrar</button>
-              </div>
-
-              <div class="diagnostico-box mt-1">
-                <strong>Perfil ideal:</strong> ${metodoAmpliado.idealPara}
-              </div>
-
-              <h4 style="color:#fbbf24; margin-top:1rem;">¿En qué consiste y por qué funciona en tu cerebro?</h4>
-              <p style="font-size:0.86rem; color:#e2e8f0; line-height:1.55; margin-top:0.35rem;">
-                ${metodoAmpliado.queEs}
-              </p>
-
-              <h4 style="color:#fbbf24; margin-top:1.1rem;">Cómo aplicarlo paso a paso hoy mismo</h4>
-              <ol style="margin:0.45rem 0 0 1.2rem; color:#f8fafc; font-size:0.85rem; line-height:1.6;">
-                ${metodoAmpliado.pasos.map(paso => `<li style="margin-bottom:0.4rem;">${paso}</li>`).join("")}
-              </ol>
-
-              <div style="margin-top:1.1rem; padding:0.75rem 0.9rem; border-radius:12px; background:rgba(244,63,94,0.1); border:1px solid rgba(251,113,133,0.35); font-size:0.82rem; color:#ffe4e6;">
-                <strong>Error habitual a evitar:</strong> ${metodoAmpliado.evitar}
-              </div>
-            </div>
-          </div>
-        `
+          estadoNav0708.avisoEnvio07
+            ? `<div class="status-alert warn mt-1">${estadoNav0708.avisoEnvio07}</div>`
             : ""
         }
+
+        <div style="display: flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1.15rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.08);">
+          <span class="muted-text" style="font-size:0.82rem;">
+            ${respondidas === totalPreg ? "¡Todas las preguntas completadas! Listo para analizar." : `Has respondido ${respondidas} de ${totalPreg} preguntas.`}
+          </span>
+          <button type="button" id="btn-enviar-cuestionario-07" class="btn btn-primary" style="padding:0.75rem 1.4rem; font-size:0.92rem;">
+            Enviar cuestionario y ver mi Top 3 →
+          </button>
+        </div>
       </div>
     `;
   }
 
   // ------------------------------------------------------------------------
-  // FUNCIONES DEL PUNTO 08 (INTACTAS)
+  // FUNCIONES DEL PUNTO 08 (TOP 10 MUSICAL + MAPA)
   // ------------------------------------------------------------------------
   async function reproducirOAlternarCancion(cancion) {
     if (!cancion) return;
@@ -4324,7 +4619,8 @@ function initSugerencias() {
       <div>
         <div style="display: flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1.1rem;">
           <div>
-            <span class="pill-tag">08 · Top 10 Musical y Mapa por Votaciones</span>
+            <button type="button" id="btn-volver-inicio-08" class="btn btn-glass" style="padding:0.38rem 0.85rem; font-size:0.8rem; margin-bottom:0.65rem;">← Volver al inicio</button>
+            <span class="pill-tag" style="display:inline-block;">08 · Top 10 Musical y Mapa por Votaciones</span>
             <h2 style="margin-top:0.45rem;">Top 10 por votos · 1 voto al día · Mapa de votaciones por zona</h2>
             <p class="muted-text mt-05" style="font-size:0.85rem; max-width:760px;">
               Haz clic en cualquier canción para desplegar su <strong>mapa por votaciones</strong> y haz clic en cualquier zona para leer lo que ha puesto Anónimo. Solo entran las <strong>10 más votadas</strong> y cada persona tiene <strong>1 voto diario</strong> (${hoy}).
@@ -4439,15 +4735,15 @@ function initSugerencias() {
                   ? `
                 <div style="display: flex; justify-content:space-between; align-items:center; gap:0.6rem; margin-top:0.35rem; flex-wrap:wrap;">
                   <div>
-                    <strong style="font-size:0.86rem; display:block;">${pistaActiva.titulo}</strong>
-                    <span style="font-size:0.74rem; color:#cbd5e1;">${pistaActiva.artista} · ${estadoNav0708.reproduciendo ? "Reproduciendo" : "Pausada"}</span>
+                    <strong style="font-size:0.86rem; color:#fef3c7;">${pistaActiva.titulo}</strong>
+                    <span style="display:block; font-size:0.75rem; color:#cbd5e1;">${pistaActiva.artista}</span>
                   </div>
-                  <button type="button" id="btn-08-dock-play" class="btn btn-primary" style="padding:0.38rem 0.75rem; font-size:0.76rem;">
-                    ${estadoNav0708.reproduciendo ? "Pausar" : "Reproducir"}
+                  <button type="button" id="btn-08-player-toggle" class="btn btn-primary" style="padding:0.4rem 0.85rem; font-size:0.78rem;">
+                    ${estadoNav0708.reproduciendo ? "Pausar" : "Reanudar"}
                   </button>
                 </div>
               `
-                  : `<p class="muted-text mt-05" style="font-size:0.78rem; margin-bottom:0;">Pulsa Preview en cualquier canción para escuchar su fragmento.</p>`
+                  : `<p class="muted-text mt-05" style="font-size:0.78rem;">Pulsa "Preview" en cualquier tema para escucharlo aquí.</p>`
               }
             </div>
           </div>
@@ -4456,23 +4752,23 @@ function initSugerencias() {
         ${
           cancionMapa
             ? `
-          <div class="glass-card mt-1" id="panel-mapa-cancion-08" style="border-color:rgba(251,191,36,0.45);">
-            <div style="display: flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+          <div class="glass-card mt-1" style="border-color:rgba(251,191,36,0.4);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.8rem; flex-wrap:wrap;">
               <div>
-                <span class="pill-tag">Mapa por Votaciones · ${cancionMapa.votos} votos totales</span>
-                <h4 style="margin-top:0.4rem;">Votaciones por zona · ${cancionMapa.titulo} (${cancionMapa.artista})</h4>
+                <span class="pill-tag">Mapa de votaciones por zona</span>
+                <h3 style="margin-top:0.4rem;">${cancionMapa.titulo} — ${cancionMapa.artista} (${cancionMapa.votos} votos totales)</h3>
+                <p style="font-size:0.82rem; color:#fef3c7; margin-top:0.25rem;" id="nota-anonimo-zona-08">
+                  ${estadoNav0708.mensajeZonaClic || `${formatearTextoAnonimo(cancionMapa.motivo)} · Haz clic en una zona del mapa`}
+                </p>
               </div>
               <div style="display: flex; gap:0.4rem; flex-wrap:wrap;">
                 ${zonasTop
                   .map(
                     z =>
-                      `<span class="pill-tag-muted">${z.ciudad.split("/")[0].trim()}: ${z.votosZona} votos</span>`
+                      `<span class="pill-tag-muted" style="font-size:0.72rem;">${z.ciudad.split("/")[0].trim()}: ${z.votosZona} votos</span>`
                   )
                   .join("")}
               </div>
-            </div>
-            <div class="diagnostico-box mt-05" id="nota-anonimo-zona-08">
-              ${estadoNav0708.mensajeZonaClic || formatearTextoAnonimo(cancionMapa.motivo)}
             </div>
             <div id="mapa-calor-cancion-08"></div>
           </div>
@@ -4480,8 +4776,9 @@ function initSugerencias() {
             : ""
         }
 
-        <div style="margin-top:1.15rem;">
-          <button type="button" id="btn-volver-07" class="btn btn-glass">Ir a 07. Método de Estudio</button>
+        <div style="display: flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1.1rem;">
+          <button type="button" id="btn-volver-inicio-08-bottom" class="btn btn-glass">← Volver al inicio</button>
+          <button type="button" id="btn-volver-07-desde-08" class="btn btn-glass">← Volver a 07 · Método de Estudio</button>
         </div>
       </div>
     `;
@@ -4491,31 +4788,75 @@ function initSugerencias() {
     const vista = document.getElementById("unipath-vista-0708");
     if (!vista || estadoNav0708.pasoActivo === null) return;
 
-    vista.innerHTML =
-      estadoNav0708.pasoActivo === 7 ? renderApartado07Html() : renderApartado08Html();
-
     if (estadoNav0708.pasoActivo === 7) {
+      vista.innerHTML = renderApartado07Html();
+
+      const btnVolverInicio07 = document.getElementById("btn-volver-inicio-07");
+      if (btnVolverInicio07) btnVolverInicio07.onclick = () => abrirHubInicio();
+
+      // Eventos Pantalla A (Cuestionario)
       vista.querySelectorAll(".q07-choice").forEach(btn => {
         btn.onclick = () => {
           estadoNav0708.respuestas07[btn.dataset.qid] = Number(btn.dataset.oidx);
+          estadoNav0708.avisoEnvio07 = "";
           renderVista0708();
         };
       });
 
-      document.getElementById("btn-reiniciar-07")?.addEventListener("click", () => {
-        estadoNav0708.respuestas07 = {};
-        estadoNav0708.metodoAmpliadoId = null;
-        renderVista0708();
-      });
+      const btnReiniciar = document.getElementById("btn-reiniciar-07");
+      if (btnReiniciar) {
+        btnReiniciar.onclick = () => {
+          estadoNav0708.respuestas07 = {};
+          estadoNav0708.avisoEnvio07 = "";
+          renderVista0708();
+        };
+      }
 
-      document.getElementById("btn-toggle-catalogo-metodos")?.addEventListener("click", () => {
-        estadoNav0708.desplegableCatalogoAbierto = !estadoNav0708.desplegableCatalogoAbierto;
-        renderVista0708();
-      });
+      const btnEnviar = document.getElementById("btn-enviar-cuestionario-07");
+      if (btnEnviar) {
+        btnEnviar.onclick = () => {
+          const contestadas = Object.keys(estadoNav0708.respuestas07).length;
+          if (contestadas < PREGUNTAS_METODO_ESTUDIO.length) {
+            const primeraSinResponder = PREGUNTAS_METODO_ESTUDIO.find(
+              p => typeof estadoNav0708.respuestas07[p.id] !== "number"
+            );
+            estadoNav0708.avisoEnvio07 = `Te faltan ${PREGUNTAS_METODO_ESTUDIO.length - contestadas} preguntas por responder antes de enviar el cuestionario.`;
+            renderVista0708();
+            if (primeraSinResponder) {
+              document
+                .getElementById(`box-${primeraSinResponder.id}`)
+                ?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            return;
+          }
+          estadoNav0708.avisoEnvio07 = "";
+          estadoNav0708.subvista07 = "resultados";
+          renderVista0708();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+      }
 
-      vista.querySelectorAll("[data-cat-metodo]").forEach(btn => {
-        btn.onclick = () => {
-          estadoNav0708.categoriaCatalogoActiva = btn.dataset.catMetodo;
+      // Eventos Pantalla B (Resultados Top 3 + Desplegable por tipos)
+      const btnRepetir = document.getElementById("btn-repetir-cuestionario-07");
+      if (btnRepetir) {
+        btnRepetir.onclick = () => {
+          estadoNav0708.subvista07 = "cuestionario";
+          renderVista0708();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+      }
+
+      const btnToggleCat = document.getElementById("btn-toggle-catalogo-metodos");
+      if (btnToggleCat) {
+        btnToggleCat.onclick = () => {
+          estadoNav0708.desplegableCatalogoAbierto = !estadoNav0708.desplegableCatalogoAbierto;
+          renderVista0708();
+        };
+      }
+
+      vista.querySelectorAll("[data-cat-metodo]").forEach(btnCat => {
+        btnCat.onclick = () => {
+          estadoNav0708.categoriaCatalogoActiva = btnCat.dataset.catMetodo;
           renderVista0708();
         };
       });
@@ -4523,81 +4864,78 @@ function initSugerencias() {
       vista.querySelectorAll("[data-abrir-metodo]").forEach(el => {
         el.onclick = e => {
           e.stopPropagation();
-          estadoNav0708.metodoAmpliadoId = el.dataset.abrirMetodo;
+          const mId = el.dataset.abrirMetodo;
+          if (!mId) return;
+          estadoNav0708.metodoDetalleId = mId;
+          estadoNav0708.subvista07 = "detalle";
           renderVista0708();
+          window.scrollTo({ top: 0, behavior: "smooth" });
         };
       });
 
-      document.getElementById("btn-cerrar-modal-metodo")?.addEventListener("click", () => {
-        estadoNav0708.metodoAmpliadoId = null;
-        renderVista0708();
-      });
+      const btnIr08 = document.getElementById("btn-ir-08-desde-07");
+      if (btnIr08) btnIr08.onclick = () => activarPasoPropio(8);
 
-      document.getElementById("modal-metodo-backdrop")?.addEventListener("click", e => {
-        if (e.target.id === "modal-metodo-backdrop") {
-          estadoNav0708.metodoAmpliadoId = null;
-          renderVista0708();
+      // Eventos Pantalla C (Detalle animado del método)
+      const btnVolverResTop = document.getElementById("btn-volver-resultados-07");
+      const btnVolverResBot = document.getElementById("btn-volver-resultados-07-bottom");
+      [btnVolverResTop, btnVolverResBot].forEach(b => {
+        if (b) {
+          b.onclick = () => {
+            estadoNav0708.subvista07 = "resultados";
+            renderVista0708();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          };
         }
       });
 
-      document
-        .getElementById("btn-ir-08-desde-07")
-        ?.addEventListener("click", () => activarPasoPropio(8));
-      document
-        .getElementById("btn-volver-06")
-        ?.addEventListener("click", () => volverAFlujoNormal(6));
-    } else {
+      const btnIr08Detalle = document.getElementById("btn-ir-08-desde-detalle");
+      if (btnIr08Detalle) btnIr08Detalle.onclick = () => activarPasoPropio(8);
+    } else if (estadoNav0708.pasoActivo === 8) {
+      vista.innerHTML = renderApartado08Html();
+
+      const btnIniTop = document.getElementById("btn-volver-inicio-08");
+      const btnIniBot = document.getElementById("btn-volver-inicio-08-bottom");
+      if (btnIniTop) btnIniTop.onclick = () => abrirHubInicio();
+      if (btnIniBot) btnIniBot.onclick = () => abrirHubInicio();
+
       const selProv = document.getElementById("sel-08-provincia");
-      const inpMot = document.getElementById("inp-08-motivo");
-      const inpBus = document.getElementById("inp-08-buscar");
-      const btnBus = document.getElementById("btn-08-buscar");
+      const inpMotivo = document.getElementById("inp-08-motivo");
+      const inpBuscar = document.getElementById("inp-08-buscar");
+      const btnBuscar = document.getElementById("btn-08-buscar");
 
-      if (selProv) {
-        selProv.onchange = e => {
-          estadoNav0708.provinciaAporte = e.target.value;
+      if (selProv) selProv.onchange = () => { estadoNav0708.provinciaAporte = selProv.value; };
+      if (inpMotivo) inpMotivo.oninput = () => { estadoNav0708.motivoAporte = inpMotivo.value; };
+      if (inpBuscar) {
+        inpBuscar.oninput = () => { estadoNav0708.busquedaQuery = inpBuscar.value; };
+        inpBuscar.onkeydown = e => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            buscarEnCatalogo(inpBuscar.value);
+          }
         };
       }
-      if (inpMot) {
-        inpMot.oninput = e => {
-          estadoNav0708.motivoAporte = e.target.value;
-        };
-      }
-      if (inpBus) {
-        inpBus.oninput = e => {
-          estadoNav0708.busquedaQuery = e.target.value;
-        };
-        inpBus.onkeydown = e => {
-          if (e.key === "Enter") buscarEnCatalogo(estadoNav0708.busquedaQuery);
-        };
-      }
-      if (btnBus) {
-        btnBus.onclick = () => buscarEnCatalogo(estadoNav0708.busquedaQuery);
+      if (btnBuscar) {
+        btnBuscar.onclick = () => buscarEnCatalogo(inpBuscar ? inpBuscar.value : "");
       }
 
-      vista.querySelectorAll(".rank-song-card[data-sel-mapa]").forEach(card => {
+      vista.querySelectorAll("[data-sel-mapa]").forEach(card => {
         card.onclick = e => {
           if (e.target.closest("button")) return;
-          const item = estadoNav0708.canciones.find(c => c.id === card.dataset.selMapa);
-          if (item) {
-            estadoNav0708.cancionMapaSeleccionada = item;
-            estadoNav0708.mensajeZonaClic = formatearTextoAnonimo(item.motivo);
+          const c = estadoNav0708.canciones.find(x => x.id === card.dataset.selMapa);
+          if (c) {
+            estadoNav0708.cancionMapaSeleccionada = c;
+            estadoNav0708.mensajeZonaClic = "";
             renderVista0708();
-            document
-              .getElementById("panel-mapa-cancion-08")
-              ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
           }
         };
       });
 
-      vista.querySelectorAll(".rank-song-card[data-sel-busq]").forEach(card => {
-        card.onclick = e => {
-          if (e.target.closest("button")) return;
-          const item = estadoNav0708.resultadosBuscador.find(c => c.id === card.dataset.selBusq);
-          if (item) {
-            estadoNav0708.cancionMapaSeleccionada = item;
-            estadoNav0708.mensajeZonaClic = formatearTextoAnonimo(item.motivo);
-            renderVista0708();
-          }
+      vista.querySelectorAll(".btn-08-preview").forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          const c = estadoNav0708.canciones.find(x => x.id === btn.dataset.cid);
+          if (c) reproducirOAlternarCancion(c);
         };
       });
 
@@ -4608,65 +4946,71 @@ function initSugerencias() {
         };
       });
 
-      vista.querySelectorAll(".btn-08-preview").forEach(btn => {
-        btn.onclick = e => {
-          e.stopPropagation();
-          const item = estadoNav0708.canciones.find(c => c.id === btn.dataset.cid);
-          reproducirOAlternarCancion(item);
+      vista.querySelectorAll("[data-sel-busq]").forEach(card => {
+        card.onclick = e => {
+          if (e.target.closest("button")) return;
+          const r = estadoNav0708.resultadosBuscador.find(x => x.id === card.dataset.selBusq);
+          if (r) {
+            estadoNav0708.cancionMapaSeleccionada = r;
+            estadoNav0708.mensajeZonaClic = "";
+            renderVista0708();
+          }
         };
       });
 
       vista.querySelectorAll(".btn-08-res-play").forEach(btn => {
         btn.onclick = e => {
           e.stopPropagation();
-          const item = estadoNav0708.resultadosBuscador.find(c => c.id === btn.dataset.rid);
-          reproducirOAlternarCancion(item);
+          const r = estadoNav0708.resultadosBuscador.find(x => x.id === btn.dataset.rid);
+          if (r) reproducirOAlternarCancion(r);
         };
       });
 
       vista.querySelectorAll(".btn-08-res-add").forEach(btn => {
         btn.onclick = e => {
           e.stopPropagation();
-          const item = estadoNav0708.resultadosBuscador.find(c => c.id === btn.dataset.rid);
-          if (item) votarDesdeBuscadorDiario(item);
+          const r = estadoNav0708.resultadosBuscador.find(x => x.id === btn.dataset.rid);
+          if (r) votarDesdeBuscadorDiario(r);
         };
       });
 
-      document.getElementById("btn-08-dock-play")?.addEventListener("click", () => {
-        const actual =
-          estadoNav0708.canciones.find(c => c.id === estadoNav0708.pistaActualId) ||
-          estadoNav0708.resultadosBuscador.find(c => c.id === estadoNav0708.pistaActualId);
-        if (actual) reproducirOAlternarCancion(actual);
-      });
+      const btnPlayer = document.getElementById("btn-08-player-toggle");
+      if (btnPlayer) {
+        btnPlayer.onclick = () => {
+          const pista =
+            estadoNav0708.canciones.find(c => c.id === estadoNav0708.pistaActualId) ||
+            estadoNav0708.resultadosBuscador.find(c => c.id === estadoNav0708.pistaActualId);
+          if (pista) reproducirOAlternarCancion(pista);
+        };
+      }
 
-      document
-        .getElementById("btn-volver-07")
-        ?.addEventListener("click", () => activarPasoPropio(7));
+      const btnVolver07 = document.getElementById("btn-volver-07-desde-08");
+      if (btnVolver07) btnVolver07.onclick = () => activarPasoPropio(7);
 
-      const activaMapa =
-        estadoNav0708.cancionMapaSeleccionada ||
-        [...estadoNav0708.canciones].sort((a, b) => (b.votos || 0) - (a.votos || 0))[0];
-      if (activaMapa) montarMapaVotacionesCancion(activaMapa);
+      const top10Actual = [...estadoNav0708.canciones]
+        .sort((a, b) => (b.votos || 0) - (a.votos || 0))
+        .slice(0, TOP_LIMITE);
+      const cancionParaMapa = estadoNav0708.cancionMapaSeleccionada || top10Actual[0];
+      if (cancionParaMapa) {
+        setTimeout(() => montarMapaVotacionesCancion(cancionParaMapa), 40);
+      }
     }
   }
 
-  let timerObs = null;
-  const observarMenu = () => {
-    limpiarBugPaso05();
+  function arrancarExtension0708() {
     insertarEnMenuLateral();
+    window.addEventListener("resize", revisarAnchoEtiquetas0708);
     const obs = new MutationObserver(() => {
-      clearTimeout(timerObs);
-      timerObs = setTimeout(() => {
-        insertarEnMenuLateral();
-      }, 80);
+      insertarEnMenuLateral();
     });
     obs.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener("resize", revisarAnchoEtiquetas0708);
-  };
+    setTimeout(insertarEnMenuLateral, 450);
+    setTimeout(insertarEnMenuLateral, 1300);
+  }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", observarMenu);
+    document.addEventListener("DOMContentLoaded", arrancarExtension0708);
   } else {
-    observarMenu();
+    arrancarExtension0708();
   }
 })();
