@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>html { background: #140e1d; color: #F8FAFC; font-family: sans-serif; }</style>
-    <link rel="stylesheet" href="./style.css?v=8">
+    <link rel="stylesheet" href="./style.css?v=9">
 </head>
 <body>
     <!-- 1. ESCENA INMERSIVA A PANTALLA COMPLETA AL ELEGIR MODALIDAD -->
@@ -18,19 +18,20 @@
         <div class="immersive-content-box" id="modality-scene-content"></div>
     </div>
 
-    <!-- 2. PANEL LATERAL VERTICAL CON TIRADOR VISUAL DE CRISTAL -->
-    <aside class="left-edge-hover-dock" id="left-edge-dock" aria-label="Menú lateral de navegación">
-        <button type="button" class="dock-visual-handle" id="btn-dock-touch" aria-label="Abrir menú de pasos">
-            <span class="handle-pulse-dot"></span>
-            <span class="handle-icon">☰</span>
-            <span class="handle-text">MENÚ</span>
-            <span class="handle-arrow">›</span>
+    <!-- 2. BARRA LATERAL ARQUITECTÓNICA DE NAVEGACIÓN -->
+    <aside class="left-edge-hover-dock" id="left-edge-dock" aria-label="Navegación del itinerario">
+        <button type="button" class="dock-visual-handle" id="btn-dock-touch" aria-label="Expandir o contraer navegación">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <line x1="4" y1="7" x2="20" y2="7"></line>
+                <line x1="4" y1="12" x2="15" y2="12"></line>
+                <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
         </button>
 
         <nav class="full-height-glass-sidebar" id="nav-dropdown-list">
             <div class="sidebar-top-brand">
-                <span class="sidebar-logo-dot"></span>
-                <div>
+                <div class="sidebar-monogram">U</div>
+                <div class="sidebar-brand-copy">
                     <div class="sidebar-brand-title">UNIPATH</div>
                     <div class="sidebar-brand-sub" id="nav-current-label">Paso 01 de 06</div>
                 </div>
@@ -39,32 +40,32 @@
             <div class="sidebar-section-label">Itinerario EBAU</div>
 
             <div class="sidebar-steps-list">
-                <button class="nav-drop-item active" data-step="1">
+                <button class="nav-drop-item active" data-step="1" title="01 · Bachillerato">
                     <span class="step-num">01</span>
                     <span class="step-name">Bachillerato</span>
                     <span class="step-state">Actual</span>
                 </button>
-                <button class="nav-drop-item" data-step="2" disabled>
+                <button class="nav-drop-item" data-step="2" disabled title="02 · Destino">
                     <span class="step-num">02</span>
                     <span class="step-name">Destino</span>
                     <span class="step-state">Bloqueado</span>
                 </button>
-                <button class="nav-drop-item" data-step="3" disabled>
+                <button class="nav-drop-item" data-step="3" disabled title="03 · Expediente">
                     <span class="step-num">03</span>
                     <span class="step-name">Expediente</span>
                     <span class="step-state">Bloqueado</span>
                 </button>
-                <button class="nav-drop-item" data-step="4" disabled>
+                <button class="nav-drop-item" data-step="4" disabled title="04 · Ponderaciones">
                     <span class="step-num">04</span>
                     <span class="step-name">Ponderaciones</span>
                     <span class="step-state">Bloqueado</span>
                 </button>
-                <button class="nav-drop-item" data-step="5" disabled>
+                <button class="nav-drop-item" data-step="5" disabled title="05 · Mapa y Comparador">
                     <span class="step-num">05</span>
                     <span class="step-name">Mapa y Comparador</span>
                     <span class="step-state">Bloqueado</span>
                 </button>
-                <button class="nav-drop-item done" data-step="6">
+                <button class="nav-drop-item done" data-step="6" title="06 · Sugerencias y Guía">
                     <span class="step-num">06</span>
                     <span class="step-name">Sugerencias y Guía</span>
                     <span class="step-state">Abierto</span>
@@ -73,11 +74,10 @@
 
             <div class="sidebar-footer-info">
                 <div class="sidebar-metric-mini">
-                    <span>Media Bachillerato</span>
+                    <span>Media Bach.</span>
                     <strong id="sidebar-nmb-val">8.000 / 10</strong>
                 </div>
-                <button type="button" class="btn btn-glass btn-full" id="btn-reset-progreso" style="padding:0.45rem;font-size:0.75rem;margin-bottom:0.45rem;">Reiniciar expediente</button>
-                <p class="sidebar-hint">Sal del panel para ocultarlo.</p>
+                <button type="button" class="btn-sidebar-reset" id="btn-reset-progreso">Reiniciar expediente</button>
             </div>
         </nav>
     </aside>
