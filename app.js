@@ -3563,3 +3563,104 @@ function initSugerencias() {
         arrancar();
     }
 })();
+// ==========================================================================
+// MOVER BARRAS DE AFINIDAD Y PORCENTAJES AL CAMBIAR LA NOTA (AL FINAL)
+// ==========================================================================
+(function moverBarrasAfinidadPublica() {
+    function esPublica(fila) {
+        if (!fila) return false;
+        if (typeof esUniversidadPublica === "function") {
+            return Boolean(esUniversidadPublica(fila.tipo_universidad));
+        }
+        const tipo = String(fila.tipo_universidad || fila.tipo || "").toLowerCase();
+        if (tipo.includes("priv")) return false;
+        if (tipo.includes("púb") || tipo.includes("pub")) return true;
+        const uni = String(fila.universidad || "").toLowerCase();
+        return !uni.includes("privada") && !uni.includes("ceu") && !uni.includes("ie ") && !uni.includes("cunef") && !uni.includes("deusto") && !uni.includes("mondragon") && !uni.includes("navarra");
+    }
+
+    function calcularAfinidad(notaUsuario, cortePublico) {
+        const nota = Number(notaUsuario);
+        if (Number.isNaN(nota)) return 50;
+        const corte = Number(cortePublico);
+        // Si no hay corte público válido, compara contra una referencia base de 8.00 sobre 14
+        const ref = (!Number.isNaN(corte) && corte >= 5 && corte <= 14) ? corte : 8.0;
+        const diff = nota - ref;
+        const pct = 65 + diff * 18;
+        return Math.max(5, Math.min(100, Math.round(pct)));
+    }
+
+    function refrescarBarrasAfinidad(notaActual) {
+        const nota = parseFloat(notaActual);
+        if (Number.isNaN(nota)) return;
+
+        const datos = Array.isArray(window.DATOS_CORTES) ? window.DATOS_CORTES : [];
+        const cortesPub = datos
+            .filter(d => esPublica(d) && Number(d.nota_corte) > 0)
+            .map(d => Number(d.nota_corte));
+
+        const corteMedioPub = cortesPub.length
+            ? cortesPub.reduce((a, b) => a + b, 0) / cortesPub.length
+            : 8.5;
+
+        // Busca barras/progresos relacionados con afinidad, encaje o progreso
+        const candidatosBarra = [...document.querySelectorAll(
+            '[class*="afinidad"], [id*="afinidad"], [data-afinidad], [class*="affinity"], [class*="progress-bar"], [class*="barra"], progress, [role="progressbar"]'
+        )].filter(el => {
+            if (el.matches('input[type="range"]')) return false;
+            const desc = `${el.id || ""} ${el.className || ""} ${el.dataset?.afinidad || ""} ${el.parentElement?.textContent || ""}`.toLowerCase();
+            return /afinidad|affinity|encaje|compatibilidad|match|viabilidad/.test(desc);
+        });
+
+        candidatosBarra.forEach((el, idx) => {
+            const corteItem = cortesPub.length ? cortesPub[idx % cortesPub.length] : corteMedioPub;
+            const pct = calcularAfinidad(nota, corteItem);
+
+            if (el.tagName === "PROGRESS") {
+                el.max = 100;
+                el.value = pct;
+            } else {
+                el.style.width = `${pct}%`;
+                el.setAttribute("aria-valuenow", String(pct));
+                el.dataset.afinidadActual = String(pct);
+            }
+
+            // Si tiene texto de porcentaje dentro o justo al lado, lo actualiza
+            const fila = el.closest("div, li, tr, article, .card, .glass-card") || el.parentElement;
+            if (fila) {
+                fila.querySelectorAll("span, strong, small, b").forEach(txtEl => {
+                    if (txtEl === el || txtEl.children.length > 0) return;
+                    const t = (txtEl.textContent || "").trim();
+                    if (/^\d{1,3}(\.\d+)?\s*%$/.test(t) || /afinidad.*\d{1,3}\s*%/i.test(t)) {
+                        txtEl.textContent = /afinidad/i.test(t)
+                            ? t.replace(/\d{1,3}(\.\d+)?\s*%/, `${pct}%`)
+                            : `${pct}%`;
+                    }
+                });
+            }
+        });
+    }
+
+    function engancharEventosNota() {
+        const sliders = [...document.querySelectorAll('input[type="range"]')].filter(el => {
+            const ctx = `${el.id || ""} ${el.name || ""} ${el.className || ""} ${el.parentElement?.textContent || ""}`.toLowerCase();
+            return /nota|corte|selectividad|ebau|evau|admision|admisión|pondera|expediente/.test(ctx);
+        });
+
+        sliders.forEach(slider => {
+            if (slider.dataset.afinidadSyncBound === "1") return;
+            slider.dataset.afinidadSyncBound = "1";
+
+            const alMover = () => refrescarBarrasAfinidad(slider.value);
+            slider.addEventListener("input", alMover);
+            slider.addEventListener("change", alMover);
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", engancharEventosNota);
+    } else {
+        engancharEventosNota();
+    }
+    new MutationObserver(engancharEventosNota).observe(document.body, { childList: true, subtree: true });
+})();
