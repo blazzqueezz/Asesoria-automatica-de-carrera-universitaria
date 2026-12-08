@@ -3433,3 +3433,36 @@ function initSugerencias() {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", observarMenu);
     else observarMenu();
 })();
+// ==========================================================================
+// AJUSTE QUIRÚRGICO DE ETIQUETAS 07/08 EN ANCHO ESTRECHO (SIN TOCAR SIDEBAR)
+// ==========================================================================
+(function ajusteQuirurgico0708() {
+    function revisarAncho() {
+        if (!document.getElementById("unipath-0708-narrow-css")) {
+            const st = document.createElement("style");
+            st.id = "unipath-0708-narrow-css";
+            st.textContent = `
+                @media (max-width: 768px) {
+                    .nav-step-item.nav-0708-clean .nav-0708-tag {
+                        display: none !important;
+                    }
+                }
+            `;
+            document.head.appendChild(st);
+        }
+
+        document.querySelectorAll(".nav-step-item.nav-0708-clean").forEach(btn => {
+            const host = btn.closest("aside, nav, [class*='sidebar']");
+            const estrecho = host ? host.getBoundingClientRect().width < 115 : false;
+            const tag = btn.querySelector(".nav-0708-tag");
+            if (tag) tag.style.display = estrecho ? "none" : "";
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", revisarAncho);
+    } else {
+        revisarAncho();
+    }
+    window.addEventListener("resize", revisarAncho);
+})();
