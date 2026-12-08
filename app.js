@@ -248,70 +248,74 @@
     }
 
     /* ======================================================================
-       PORTAL VISUAL DE INICIO (HUB ELEGANTE CON FOTOGRAFÍA EDITORIAL)
+       ZONA DE INICIO VISUAL (TRAS ANIMACIÓN DEL MONSTRUO)
        ====================================================================== */
     #unipath-hub-inicio {
-      padding: 1.5rem 0.5rem 2.2rem;
-      animation: unipathFadeSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 1.4rem 0.5rem 2.6rem;
+      animation: unipathFadeSlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .hub-hero-header {
       position: relative;
-      padding: 2rem 2.1rem;
-      border-radius: 22px;
+      padding: 2.15rem 2.3rem;
+      border-radius: 24px;
       background:
-        radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.16), transparent 45%),
-        radial-gradient(circle at 12% 85%, rgba(190, 18, 60, 0.18), transparent 48%),
-        rgba(14, 11, 24, 0.92);
+        radial-gradient(circle at 86% 16%, rgba(251, 191, 36, 0.16), transparent 45%),
+        radial-gradient(circle at 12% 88%, rgba(190, 18, 60, 0.18), transparent 48%),
+        rgba(13, 10, 23, 0.94);
       border: 1px solid rgba(251, 191, 36, 0.28);
-      margin-bottom: 1.4rem;
+      margin-bottom: 1.45rem;
       overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
     .hub-hero-kicker {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.3rem 0.85rem;
+      padding: 0.32rem 0.9rem;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #fbbf24;
       background: rgba(251, 191, 36, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      border: 1px solid rgba(251, 191, 36, 0.36);
     }
     .hub-grid-principal {
       display: grid;
       grid-template-columns: repeat(12, 1fr);
-      gap: 1.15rem;
+      gap: 1.2rem;
     }
     .hub-card {
       position: relative;
-      border-radius: 20px;
+      border-radius: 22px;
       overflow: hidden;
-      min-height: 270px;
+      min-height: 275px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: #0c0918;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: #0b0916;
       cursor: pointer;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.32s ease;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.34s ease;
     }
     .hub-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(251, 191, 36, 0.65);
-      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.68), 0 0 28px rgba(251, 191, 36, 0.14);
+      transform: translateY(-5px);
+      border-color: rgba(251, 191, 36, 0.7);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.72), 0 0 30px rgba(251, 191, 36, 0.16);
     }
-    .hub-card-featured { grid-column: span 7; min-height: 315px; }
-    .hub-card-secondary { grid-column: span 5; min-height: 315px; }
-    .hub-card-third { grid-column: span 4; min-height: 265px; }
+    .hub-card-featured { grid-column: span 7; min-height: 325px; }
+    .hub-card-secondary { grid-column: span 5; min-height: 325px; }
+    .hub-card-third { grid-column: span 4; min-height: 270px; }
     @media (max-width: 980px) {
-      .hub-card-featured, .hub-card-secondary { grid-column: span 12; min-height: 265px; }
+      .hub-card-featured, .hub-card-secondary { grid-column: span 12; min-height: 270px; }
       .hub-card-third { grid-column: span 6; }
     }
     @media (max-width: 640px) {
-      .hub-card-third { grid-column: span 12; min-height: 235px; }
+      .hub-card-third { grid-column: span 12; min-height: 240px; }
     }
     .hub-card-bg {
       position: absolute;
@@ -320,26 +324,26 @@
       height: 100%;
       object-fit: cover;
       filter: brightness(0.62) contrast(1.06) saturate(1.05);
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
     }
     .hub-card:hover .hub-card-bg {
-      transform: scale(1.05);
-      filter: brightness(0.72) contrast(1.08) saturate(1.1);
+      transform: scale(1.06);
+      filter: brightness(0.74) contrast(1.08) saturate(1.1);
     }
     .hub-card-gradient {
       position: absolute;
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(9, 8, 17, 0.12) 0%,
-        rgba(9, 8, 17, 0.62) 48%,
-        rgba(9, 8, 17, 0.96) 100%
+        rgba(9, 8, 17, 0.08) 0%,
+        rgba(9, 8, 17, 0.58) 46%,
+        rgba(9, 8, 17, 0.97) 100%
       );
     }
     .hub-card-content {
       position: relative;
       z-index: 2;
-      padding: 1.45rem 1.5rem;
+      padding: 1.55rem 1.6rem;
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
@@ -352,24 +356,24 @@
       color: #fbbf24;
     }
     .hub-card-title {
-      font-size: 1.24rem;
+      font-size: 1.28rem;
       font-weight: 800;
       color: #ffffff;
       line-height: 1.22;
       margin: 0;
     }
     .hub-card-desc {
-      font-size: 0.83rem;
+      font-size: 0.84rem;
       color: #cbd5e1;
-      line-height: 1.45;
+      line-height: 1.46;
       margin: 0;
     }
     .hub-card-cta {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      margin-top: 0.45rem;
-      font-size: 0.82rem;
+      margin-top: 0.48rem;
+      font-size: 0.83rem;
       font-weight: 700;
       color: #fef3c7;
     }
@@ -389,15 +393,15 @@
       margin-bottom: 1rem;
     }
     @keyframes unipathFadeSlideIn {
-      from { opacity: 0; transform: translateY(14px); }
+      from { opacity: 0; transform: translateY(16px); }
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes metodoDetailEntrance {
-      0% { opacity: 0; transform: translateY(22px) scale(0.975); filter: blur(4px); }
+      0% { opacity: 0; transform: translateY(26px) scale(0.97); filter: blur(5px); }
       100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     }
     .metodo-detail-screen {
-      animation: metodoDetailEntrance 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: metodoDetailEntrance 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
   `;
   document.head.appendChild(style);
@@ -549,6 +553,7 @@ const CLAVE_FAV_LS = "unipath-favoritos-v16";
 const state = {
   pasoActual: 0,
   pasoMaximoDesbloqueado: 1,
+  hubInicialMostrado: false,
   modalidad: null,
   destino: "Todas",
   estrategiaAsesoria: "equilibrado",
@@ -634,6 +639,7 @@ function cargarProgresoInicial() {
   const gradoUrl = params.get("grado");
 
   if (modUrl && MODALIDADES[modUrl]) {
+    state.hubInicialMostrado = true;
     state.modalidad = modUrl;
     state.pasoMaximoDesbloqueado = 4;
     if (!isNaN(nmbUrl) && nmbUrl >= 5 && nmbUrl <= 10) {
@@ -643,7 +649,7 @@ function cargarProgresoInicial() {
       state.eleccionesB1.forEach(e => (e.nota = nmbUrl));
     }
     if (gradoUrl) state.gradoElegido = gradoUrl;
-    setTimeout(() => irAPaso(4), 150);
+    setTimeout(() => irAPaso(4, true), 150);
     return;
   }
 
@@ -660,17 +666,13 @@ function cargarProgresoInicial() {
 // ==========================================================================
 // PORTAL VISUAL DE INICIO (TRAS LA ANIMACIÓN DEL MONSTRUO)
 // ==========================================================================
-function abrirHubInicio(subvistaMapaInicial = null) {
-  if (subvistaMapaInicial) {
-    state.modoMapaPaso5 = subvistaMapaInicial;
-    irAPaso(5);
-    return;
-  }
+function abrirHubInicio() {
+  state.hubInicialMostrado = true;
+  state.pasoActual = 0;
 
   const vistaCustom0708 = document.getElementById("unipath-vista-0708");
   if (vistaCustom0708) vistaCustom0708.style.display = "none";
 
-  state.pasoActual = 0;
   if (dock) dock.classList.remove("open");
 
   const navLabel = $("nav-current-label");
@@ -684,13 +686,14 @@ function abrirHubInicio(subvistaMapaInicial = null) {
       btn.disabled = false;
       btn.classList.add("done");
       if (stateTag) stateTag.textContent = "Abierto";
-      btn.onclick = () => irAPaso(p);
+      btn.onclick = () => irAPaso(p, true);
     }
   });
   document.querySelectorAll(".nav-step-item.nav-0708-clean").forEach(b => b.classList.remove("is-active"));
 
-  document.querySelectorAll(".slide-panel").forEach(sec => {
-    sec.style.display = "none";
+  // Ocultar todos los paneles paso-1..paso-8
+  document.querySelectorAll(".slide-panel, [id^='paso-']").forEach(sec => {
+    sec.style.setProperty("display", "none", "important");
     sec.classList.remove("active", "anim-next", "anim-prev");
   });
 
@@ -712,8 +715,8 @@ function abrirHubInicio(subvistaMapaInicial = null) {
     ? `
       <div class="asesoria-toolbar" style="margin-bottom:1.25rem;">
         <div>
-          <strong style="color:#fef3c7; font-size:0.88rem;">Expediente guardado · ${guardado.modalidad}</strong>
-          <span class="muted-text" style="display:block; font-size:0.78rem;">Nota Media de Bachillerato: <strong>${Number(guardado.nmb || 8).toFixed(3)} / 10</strong></span>
+          <strong style="color:#fef3c7; font-size:0.9rem;">Expediente guardado · ${guardado.modalidad}</strong>
+          <span class="muted-text" style="display:block; font-size:0.79rem;">Nota Media de Bachillerato: <strong>${Number(guardado.nmb || 8).toFixed(3)} / 10</strong></span>
         </div>
         <button type="button" class="btn btn-primary" id="hub-btn-continuar-exp">Continuar mi simulación →</button>
       </div>
@@ -722,12 +725,12 @@ function abrirHubInicio(subvistaMapaInicial = null) {
 
   hub.innerHTML = `
     <div class="hub-hero-header">
-      <span class="hub-hero-kicker">UNIPATH · Orientación Universitaria y Vida Campus</span>
-      <h1 style="margin-top:0.75rem; font-size:clamp(1.55rem, 2.8vw, 2.25rem); line-height:1.16;">
-        Elige por dónde empezar hoy
+      <span class="hub-hero-kicker">UNIPATH · Portal Principal</span>
+      <h1 style="margin-top:0.75rem; font-size:clamp(1.6rem, 2.9vw, 2.3rem); line-height:1.16;">
+        ¿Qué quieres explorar hoy?
       </h1>
-      <p class="muted-text mt-05" style="max-width:680px; font-size:0.9rem;">
-        Calcula tu nota real de acceso y tus grados con mayor afinidad, explora universidades y zonas de ambiente universitario en España, descubre tu método de estudio ideal o vota el Top 10 musical.
+      <p class="muted-text mt-05" style="max-width:690px; font-size:0.92rem;">
+        Elige un bloque para empezar: busca tu grado ideal con tus notas de Batxi y Selectividad, explora mapas de universidades y fiesta, haz el test de métodos de estudio, vota en el Top 10 musical o deja tu sugerencia.
       </p>
     </div>
 
@@ -741,9 +744,9 @@ function abrirHubInicio(subvistaMapaInicial = null) {
           <span class="hub-card-num">01 · Orientación Académica Completa</span>
           <h3 class="hub-card-title">Busca tu grado ideal</h3>
           <p class="hub-card-desc">
-            Configura tu modalidad de Bachillerato, introduce tus notas reales, simula tu EBAU con ponderaciones oficiales y descubre los grados y campus con mayor afinidad.
+            Entra al recorrido completo de Bachillerato, Selectividad, grados con más afinidad según tus notas y mapa de campus.
           </p>
-          <span class="hub-card-cta">Iniciar simulador y afinidad →</span>
+          <span class="hub-card-cta">Empezar proceso de grado →</span>
         </div>
       </article>
 
@@ -754,9 +757,9 @@ function abrirHubInicio(subvistaMapaInicial = null) {
           <span class="hub-card-num">02 · Territorio y Vida Campus</span>
           <h3 class="hub-card-title">Mapas de universidad y de fiesta</h3>
           <p class="hub-card-desc">
-            Explora todas las facultades públicas y privadas de España junto con las principales zonas universitarias, barrios de tapeo y ambiente nocturno por ciudad.
+            Consulta el mapa oficial de facultades públicas y privadas junto con el mapa de barrios universitarios y zonas de fiesta.
           </p>
-          <span class="hub-card-cta">Explorar mapas interactivos →</span>
+          <span class="hub-card-cta">Abrir mapas interactivos →</span>
         </div>
       </article>
 
@@ -767,9 +770,9 @@ function abrirHubInicio(subvistaMapaInicial = null) {
           <span class="hub-card-num">03 · Diagnóstico Cognitivo</span>
           <h3 class="hub-card-title">Cuestionario de métodos de estudio</h3>
           <p class="hub-card-desc">
-            18 preguntas sobre tu atención y memoria para obtener tu Top 3 de técnicas científicas personalizadas.
+            Responde el cuestionario y descubre tu Top 3 personalizado con explicación y guía detallada de cada técnica.
           </p>
-          <span class="hub-card-cta">Hacer test de estudio →</span>
+          <span class="hub-card-cta">Hacer cuestionario →</span>
         </div>
       </article>
 
@@ -777,10 +780,10 @@ function abrirHubInicio(subvistaMapaInicial = null) {
         <img class="hub-card-bg" src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1000&q=85" alt="Música y ranking">
         <div class="hub-card-gradient"></div>
         <div class="hub-card-content">
-          <span class="hub-card-num">04 · Comunidad y Sonido</span>
+          <span class="hub-card-num">04 · Spotify y Comunidad</span>
           <h3 class="hub-card-title">Top 10 Musical y Mapa</h3>
           <p class="hub-card-desc">
-            Escucha previews, deja tu voto diario y descubre qué canciones suenan en cada provincia.
+            Escucha previews, emite tu voto diario y mira qué canciones suenan más en cada provincia.
           </p>
           <span class="hub-card-cta">Entrar al ranking musical →</span>
         </div>
@@ -791,17 +794,17 @@ function abrirHubInicio(subvistaMapaInicial = null) {
         <div class="hub-card-gradient"></div>
         <div class="hub-card-content">
           <span class="hub-card-num">05 · Mejora Continua</span>
-          <h3 class="hub-card-title">Buzón de sugerencias</h3>
+          <h3 class="hub-card-title">Sugerencias</h3>
           <p class="hub-card-desc">
-            Propón nuevas funciones, grados o ciudades para seguir mejorando UNIPATH.
+            Envía ideas de nuevos grados, funciones o mejoras directamente al equipo de UNIPATH.
           </p>
-          <span class="hub-card-cta">Enviar sugerencia →</span>
+          <span class="hub-card-cta">Abrir buzón de sugerencias →</span>
         </div>
       </article>
     </div>
   `;
 
-  hub.style.display = "block";
+  hub.style.setProperty("display", "block", "important");
   window.scrollTo({ top: 0, behavior: "smooth" });
 
   const btnCont = $("hub-btn-continuar-exp");
@@ -809,21 +812,80 @@ function abrirHubInicio(subvistaMapaInicial = null) {
     btnCont.onclick = () => {
       Object.assign(state, guardado);
       const pasoDestino = Math.min(4, Math.max(2, state.pasoMaximoDesbloqueado || 2));
-      irAPaso(pasoDestino);
+      irAPaso(pasoDestino, true);
     };
   }
 
-  $("hub-go-grado").onclick = () => irAPaso(1);
+  $("hub-go-grado").onclick = () => irAPaso(1, true);
   $("hub-go-mapas").onclick = () => {
     state.modoMapaPaso5 = "universidades";
-    irAPaso(5);
+    irAPaso(5, true);
   };
-  $("hub-go-metodos").onclick = () => irAPaso(7);
-  $("hub-go-musica").onclick = () => irAPaso(8);
-  $("hub-go-sugerencias").onclick = () => irAPaso(6);
+  $("hub-go-metodos").onclick = () => irAPaso(7, true);
+  $("hub-go-musica").onclick = () => irAPaso(8, true);
+  $("hub-go-sugerencias").onclick = () => irAPaso(6, true);
 }
 
 window.__abrirHubInicioUnipath = abrirHubInicio;
+
+// ==========================================================================
+// VIGILANTE DE LA ANIMACIÓN DEL MONSTRUO (GARANTIZA IR AL INICIO AL ACABAR)
+// ==========================================================================
+(function vigilarFinIntroMonstruo() {
+  let introYaProcesada = false;
+
+  const detectarOverlayIntro = () =>
+    document.querySelector(
+      "#intro-overlay, #monster-intro, .intro-overlay, .monster-overlay, [id*='monstruo'], [class*='monstruo'], [id*='intro-screen']"
+    );
+
+  const forzarEntradaAlHub = () => {
+    if (introYaProcesada) return;
+    introYaProcesada = true;
+    abrirHubInicio();
+  };
+
+  const revisarEstadoIntro = () => {
+    const overlay = detectarOverlayIntro();
+    if (!overlay) return;
+
+    const estilo = window.getComputedStyle(overlay);
+    const oculto =
+      overlay.classList.contains("hidden") ||
+      overlay.style.display === "none" ||
+      estilo.display === "none" ||
+      estilo.visibility === "hidden" ||
+      parseFloat(estilo.opacity || "1") === 0;
+
+    if (oculto) {
+      forzarEntradaAlHub();
+      return;
+    }
+
+    // Si hay botón de entrar/saltar dentro de la intro del monstruo, enlazarlo también
+    overlay.querySelectorAll("button, a").forEach(btn => {
+      if (btn.dataset.hubBound === "1") return;
+      btn.dataset.hubBound = "1";
+      btn.addEventListener("click", () => {
+        setTimeout(forzarEntradaAlHub, 120);
+      });
+    });
+  };
+
+  const obsIntro = new MutationObserver(() => {
+    revisarEstadoIntro();
+  });
+
+  if (document.body) {
+    obsIntro.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class", "style", "hidden"]
+    });
+    revisarEstadoIntro();
+  }
+})();
 
 // ==========================================================================
 // 2. ESCENA INMERSIVA REAL
@@ -926,14 +988,22 @@ if (btnResetProgreso) {
 // ==========================================================================
 // 3. NAVEGACIÓN Y PANEL LATERAL VERTICAL
 // ==========================================================================
-function irAPaso(nuevoPaso) {
+function irAPaso(nuevoPaso, explicitoUsuario = false) {
+  // Si un script externo (ej. fin de intro del monstruo) llama a irAPaso(1) automáticamente
+  // antes de que el usuario haya pasado por el Hub de Inicio, redirigimos al Hub.
+  if (nuevoPaso === 1 && !explicitoUsuario && !state.hubInicialMostrado) {
+    abrirHubInicio();
+    return;
+  }
+
   if (nuevoPaso === 0) {
     abrirHubInicio();
     return;
   }
 
+  state.hubInicialMostrado = true;
   const hub = $("unipath-hub-inicio");
-  if (hub) hub.style.display = "none";
+  if (hub) hub.style.setProperty("display", "none", "important");
 
   if (nuevoPaso === 7 || nuevoPaso === 8) {
     if (typeof window.__abrirPaso0708Unipath === "function") {
@@ -972,12 +1042,12 @@ function irAPaso(nuevoPaso) {
       btn.disabled = false;
       btn.classList.add("done");
       if (stateTag) stateTag.textContent = "Abierto";
-      btn.onclick = () => irAPaso(p);
+      btn.onclick = () => irAPaso(p, true);
     } else if (p <= state.pasoMaximoDesbloqueado) {
       btn.disabled = false;
       btn.classList.add("done");
       if (stateTag) stateTag.textContent = "Listo";
-      btn.onclick = () => irAPaso(p);
+      btn.onclick = () => irAPaso(p, true);
     } else {
       btn.disabled = true;
       btn.onclick = null;
@@ -985,13 +1055,14 @@ function irAPaso(nuevoPaso) {
     }
   });
 
-  document.querySelectorAll(".slide-panel").forEach(sec => {
-    sec.style.display = "";
+  document.querySelectorAll(".slide-panel, [id^='paso-']").forEach(sec => {
+    sec.style.setProperty("display", "none", "important");
     sec.classList.remove("active", "anim-next", "anim-prev");
   });
 
   const panelDestino = $(`paso-${nuevoPaso}`);
   if (!panelDestino) return;
+  panelDestino.style.removeProperty("display");
   void panelDestino.offsetWidth;
   panelDestino.classList.add("active", direccion);
 
@@ -1033,7 +1104,7 @@ function renderPaso1() {
     `;
     card.querySelector("button").onclick = () => {
       elegirModalidad(nombre);
-      lanzarTransicionModalidad(nombre, () => irAPaso(2));
+      lanzarTransicionModalidad(nombre, () => irAPaso(2, true));
     };
     grid.appendChild(card);
   });
@@ -1079,7 +1150,7 @@ function renderPaso2() {
   if (btnEsp) {
     btnEsp.onclick = () => {
       cambiarDestino("Todas");
-      irAPaso(3);
+      irAPaso(3, true);
     };
   }
 
@@ -1140,7 +1211,7 @@ function renderPaso2() {
       `;
       card.querySelector("button").onclick = () => {
         cambiarDestino(prov);
-        irAPaso(3);
+        irAPaso(3, true);
       };
       grid.appendChild(card);
     });
@@ -1332,7 +1403,7 @@ function renderPaso3() {
   if (btnPond) {
     btnPond.onclick = () => {
       state.verCatalogo = false;
-      irAPaso(4);
+      irAPaso(4, true);
     };
   }
 }
@@ -2388,7 +2459,7 @@ function renderSimuladorGradoActivo() {
     btnMapa.textContent = `Ver ${campusGrado.length} campus en el mapa →`;
     btnMapa.onclick = () => {
       state.modoMapaPaso5 = "universidades";
-      irAPaso(5);
+      irAPaso(5, true);
     };
   }
 }
@@ -3983,13 +4054,14 @@ function initSugerencias() {
     if (!cont) return;
     Array.from(cont.children).forEach(hijo => {
       if (hijo.id === "unipath-vista-0708") return;
-      hijo.style.display = ocultar ? "none" : "";
+      hijo.style.setProperty("display", ocultar ? "none" : "", ocultar ? "important" : "");
     });
     const hub = document.getElementById("unipath-hub-inicio");
-    if (hub) hub.style.display = "none";
+    if (hub) hub.style.setProperty("display", "none", "important");
   }
 
   function activarPasoPropio(numPaso) {
+    state.hubInicialMostrado = true;
     estadoNav0708.pasoActivo = numPaso;
     if (numPaso === 7 && !estadoNav0708.subvista07) {
       estadoNav0708.subvista07 = "cuestionario";
@@ -4018,25 +4090,12 @@ function initSugerencias() {
       vista.className = "glass-card";
       encontrarContenedorPrincipal().appendChild(vista);
     }
-    vista.style.display = "block";
+    vista.style.setProperty("display", "block", "important");
     renderVista0708();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   window.__abrirPaso0708Unipath = activarPasoPropio;
-
-  function volverAFlujoNormal(pasoDestino) {
-    estadoNav0708.pasoActivo = null;
-    document
-      .querySelectorAll(".nav-step-item.nav-0708-clean")
-      .forEach(item => item.classList.remove("is-active"));
-    const vista = document.getElementById("unipath-vista-0708");
-    if (vista) vista.style.display = "none";
-    ocultarVistasPrincipales(false);
-    if (typeof irAPaso === "function" && typeof pasoDestino === "number") {
-      irAPaso(pasoDestino);
-    }
-  }
 
   function interceptarBotonesExistentes0708() {
     document.querySelectorAll("[data-step='7'], [data-step='8']").forEach(btn => {
@@ -4252,7 +4311,7 @@ function initSugerencias() {
               <span class="pill-tag">07 · Diagnóstico Cognitivo Completado (${respondidas}/${totalPreg})</span>
               <h2 style="margin-top:0.45rem;">Tus 3 mejores métodos de estudio</h2>
               <p class="muted-text mt-05" style="font-size:0.85rem; max-width:760px;">
-                Basado en cómo procesas, retienes y organizas la información. Haz clic en cualquiera de ellos para abrir su guía completa y protocolo de aplicación.
+                Basado en cómo procesas, retienes y organizas la información. Haz clic en cualquiera de ellos para abrir su guía completa con especificaciones y protocolo paso a paso.
               </p>
             </div>
             <button type="button" id="btn-repetir-cuestionario-07" class="btn btn-glass">← Repetir cuestionario</button>
@@ -4695,57 +4754,60 @@ function initSugerencias() {
               <input type="search" id="inp-08-buscar" value="${estadoNav0708.busquedaQuery.replace(/"/g, "&quot;")}" placeholder="Escribe canción o artista...">
               <button type="button" id="btn-08-buscar" class="btn btn-primary" style="white-space:nowrap;">Buscar</button>
             </div>
-            ${estadoNav0708.buscando ? `<p class="muted-text mt-05" style="font-size:0.8em;">Buscando temas...</p>` : ""}
-            ${estadoNav0708.mensajeMusica ? `<p class="mt-05" style="font-size:0.8em; color:#fbbf24;">${estadoNav0708.mensajeMusica}</p>` : ""}
+            ${estadoNav0708.buscando ? `<p class="muted-text mt-05" style="font-size:0.8rem;">Buscando en catálogo...</p>` : ""}
+            ${estadoNav0708.mensajeMusica ? `<div class="status-alert warn mt-05">${estadoNav0708.mensajeMusica}</div>` : ""}
 
-            <div class="mt-05">
-              ${estadoNav0708.resultadosBuscador
-                .map(r => {
-                  const sonando =
-                    estadoNav0708.pistaActualId === r.id && estadoNav0708.reproduciendo;
-                  return `
-                    <div class="rank-song-card ${sonando ? "is-playing" : ""}" style="padding:0.6rem 0.75rem;" data-sel-busq="${r.id}">
-                      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;">
-                        <div style="display: flex; align-items:center; gap:0.6rem; min-width:0;">
-                          ${
-                            r.portada
-                              ? `<img src="${r.portada}" alt="" style="width:40px; height:40px; border-radius:8px; object-fit:cover; flex-shrink:0;">`
-                              : `<div style="width:40px; height:40px; border-radius:8px; background:rgba(251,191,36,0.14); display:flex; align-items:center; justify-content:center; color:#fbbf24; font-weight:800; flex-shrink:0;">♪</div>`
-                          }
-                          <div style="min-width:0;">
-                            <strong style="display:block; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r.titulo}</strong>
-                            <span style="font-size:0.73rem; color:#94a3b8;">${r.artista}</span>
-                          </div>
+            ${
+              pistaActiva
+                ? `
+              <div style="margin-top:0.8rem; padding:0.75rem; border-radius:12px; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.35);">
+                <div style="display: flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                  <div>
+                    <strong style="font-size:0.83rem; color:#fef3c7;">${pistaActiva.titulo}</strong>
+                    <span style="display:block; font-size:0.74rem; color:#94a3b8;">${pistaActiva.artista} · Preview</span>
+                  </div>
+                  <button type="button" id="btn-08-toggle-player" class="btn btn-primary" style="padding:0.35rem 0.75rem; font-size:0.76rem;">
+                    ${estadoNav0708.reproduciendo ? "Pausar" : "Reproducir"}
+                  </button>
+                </div>
+              </div>
+            `
+                : ""
+            }
+
+            ${
+              estadoNav0708.resultadosBuscador.length
+                ? `
+              <div style="margin-top:0.75rem;">
+                ${estadoNav0708.resultadosBuscador
+                  .map((r, i) => {
+                    const sonando =
+                      estadoNav0708.pistaActualId === r.id && estadoNav0708.reproduciendo;
+                    return `
+                    <div class="rank-song-card ${sonando ? "is-playing" : ""}" style="cursor:default;">
+                      <div style="display: flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                        <div style="min-width:0;">
+                          <strong style="display:block; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r.titulo}</strong>
+                          <span style="font-size:0.74rem; color:#94a3b8;">${r.artista}</span>
                         </div>
                         <div style="display: flex; gap:0.35rem; flex-shrink:0;">
-                          <button type="button" class="btn btn-glass btn-08-res-play" data-rid="${r.id}" style="padding:0.34rem 0.58rem; font-size:0.74rem;">${sonando ? "❚❚" : "►"}</button>
-                          <button type="button" class="btn btn-primary btn-08-res-add" data-rid="${r.id}" ${yaVotoHoy ? "disabled" : ""} style="padding:0.34rem 0.62rem; font-size:0.74rem; ${yaVotoHoy ? "opacity:0.5;cursor:not-allowed;" : ""}">${yaVotoHoy ? "Votado hoy" : "+ Votar"}</button>
+                          <button type="button" class="btn btn-glass btn-08-res-play" data-ridx="${i}" style="padding:0.32rem 0.6rem; font-size:0.73rem;">
+                            ${sonando ? "Pausa" : "Preview"}
+                          </button>
+                          <button type="button" class="btn btn-primary btn-08-res-votar" data-ridx="${i}" ${yaVotoHoy ? "disabled" : ""}
+                            style="padding:0.32rem 0.65rem; font-size:0.73rem; ${yaVotoHoy ? "opacity:0.5;cursor:not-allowed;" : ""}">
+                            ${yaVotoHoy ? "Ya votaste hoy" : "Votar hoy"}
+                          </button>
                         </div>
                       </div>
                     </div>
                   `;
-                })
-                .join("")}
-            </div>
-
-            <div class="glass-card mt-1" style="padding:0.85rem 1rem; background:rgba(10,8,20,0.88); border-color:rgba(251,191,36,0.4);">
-              <span style="font-size:0.7rem; font-weight:800; color:#fbbf24; text-transform:uppercase; letter-spacing:0.06em;">Reproductor de Preview</span>
-              ${
-                pistaActiva
-                  ? `
-                <div style="display: flex; justify-content:space-between; align-items:center; gap:0.6rem; margin-top:0.35rem; flex-wrap:wrap;">
-                  <div>
-                    <strong style="font-size:0.86rem; color:#fef3c7;">${pistaActiva.titulo}</strong>
-                    <span style="display:block; font-size:0.75rem; color:#cbd5e1;">${pistaActiva.artista}</span>
-                  </div>
-                  <button type="button" id="btn-08-player-toggle" class="btn btn-primary" style="padding:0.4rem 0.85rem; font-size:0.78rem;">
-                    ${estadoNav0708.reproduciendo ? "Pausar" : "Reanudar"}
-                  </button>
-                </div>
-              `
-                  : `<p class="muted-text mt-05" style="font-size:0.78rem;">Pulsa "Preview" en cualquier tema para escucharlo aquí.</p>`
-              }
-            </div>
+                  })
+                  .join("")}
+              </div>
+            `
+                : ""
+            }
           </div>
         </div>
 
@@ -4753,12 +4815,12 @@ function initSugerencias() {
           cancionMapa
             ? `
           <div class="glass-card mt-1" style="border-color:rgba(251,191,36,0.4);">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.8rem; flex-wrap:wrap;">
+            <div style="display: flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; flex-wrap:wrap;">
               <div>
-                <span class="pill-tag">Mapa de votaciones por zona</span>
-                <h3 style="margin-top:0.4rem;">${cancionMapa.titulo} — ${cancionMapa.artista} (${cancionMapa.votos} votos totales)</h3>
-                <p style="font-size:0.82rem; color:#fef3c7; margin-top:0.25rem;" id="nota-anonimo-zona-08">
-                  ${estadoNav0708.mensajeZonaClic || `${formatearTextoAnonimo(cancionMapa.motivo)} · Haz clic en una zona del mapa`}
+                <span class="pill-tag">Mapa de votaciones por zonas · ${cancionMapa.votos} votos totales</span>
+                <h4 style="margin-top:0.4rem;">"${cancionMapa.titulo}" — ${cancionMapa.artista}</h4>
+                <p id="nota-anonimo-zona-08" class="muted-text mt-05" style="font-size:0.82rem; color:#fef3c7;">
+                  ${estadoNav0708.mensajeZonaClic || `${formatearTextoAnonimo(cancionMapa.motivo)} (pulsa una zona del mapa para ver su detalle)`}
                 </p>
               </div>
               <div style="display: flex; gap:0.4rem; flex-wrap:wrap;">
@@ -4777,8 +4839,8 @@ function initSugerencias() {
         }
 
         <div style="display: flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1.1rem;">
-          <button type="button" id="btn-volver-inicio-08-bottom" class="btn btn-glass">← Volver al inicio</button>
-          <button type="button" id="btn-volver-07-desde-08" class="btn btn-glass">← Volver a 07 · Método de Estudio</button>
+          <button type="button" id="btn-ir-07-desde-08" class="btn btn-glass">← Volver a 07 · Método de Estudio</button>
+          <button type="button" id="btn-volver-inicio-08-bottom" class="btn btn-primary">Volver al inicio</button>
         </div>
       </div>
     `;
@@ -4791,8 +4853,8 @@ function initSugerencias() {
     if (estadoNav0708.pasoActivo === 7) {
       vista.innerHTML = renderApartado07Html();
 
-      const btnVolverInicio07 = document.getElementById("btn-volver-inicio-07");
-      if (btnVolverInicio07) btnVolverInicio07.onclick = () => abrirHubInicio();
+      const btnHome = document.getElementById("btn-volver-inicio-07");
+      if (btnHome) btnHome.onclick = () => abrirHubInicio();
 
       // Eventos Pantalla A (Cuestionario)
       vista.querySelectorAll(".q07-choice").forEach(btn => {
@@ -4803,30 +4865,28 @@ function initSugerencias() {
         };
       });
 
-      const btnReiniciar = document.getElementById("btn-reiniciar-07");
-      if (btnReiniciar) {
-        btnReiniciar.onclick = () => {
+      const btnReset07 = document.getElementById("btn-reiniciar-07");
+      if (btnReset07) {
+        btnReset07.onclick = () => {
           estadoNav0708.respuestas07 = {};
           estadoNav0708.avisoEnvio07 = "";
           renderVista0708();
         };
       }
 
-      const btnEnviar = document.getElementById("btn-enviar-cuestionario-07");
-      if (btnEnviar) {
-        btnEnviar.onclick = () => {
-          const contestadas = Object.keys(estadoNav0708.respuestas07).length;
-          if (contestadas < PREGUNTAS_METODO_ESTUDIO.length) {
-            const primeraSinResponder = PREGUNTAS_METODO_ESTUDIO.find(
-              p => typeof estadoNav0708.respuestas07[p.id] !== "number"
-            );
-            estadoNav0708.avisoEnvio07 = `Te faltan ${PREGUNTAS_METODO_ESTUDIO.length - contestadas} preguntas por responder antes de enviar el cuestionario.`;
+      const btnEnviar07 = document.getElementById("btn-enviar-cuestionario-07");
+      if (btnEnviar07) {
+        btnEnviar07.onclick = () => {
+          const faltan = PREGUNTAS_METODO_ESTUDIO.filter(
+            p => typeof estadoNav0708.respuestas07[p.id] !== "number"
+          );
+          if (faltan.length > 0) {
+            estadoNav0708.avisoEnvio07 = `Te faltan ${faltan.length} preguntas por responder (primera pendiente: Pregunta ${PREGUNTAS_METODO_ESTUDIO.indexOf(faltan[0]) + 1}). Respóndelas todas para enviar el cuestionario.`;
             renderVista0708();
-            if (primeraSinResponder) {
-              document
-                .getElementById(`box-${primeraSinResponder.id}`)
-                ?.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
+            document.getElementById(`box-${faltan[0].id}`)?.scrollIntoView({
+              behavior: "smooth",
+              block: "center"
+            });
             return;
           }
           estadoNav0708.avisoEnvio07 = "";
@@ -4836,7 +4896,7 @@ function initSugerencias() {
         };
       }
 
-      // Eventos Pantalla B (Resultados Top 3 + Desplegable por tipos)
+      // Eventos Pantalla B (Resultados Top 3 + Desplegable)
       const btnRepetir = document.getElementById("btn-repetir-cuestionario-07");
       if (btnRepetir) {
         btnRepetir.onclick = () => {
@@ -4854,9 +4914,9 @@ function initSugerencias() {
         };
       }
 
-      vista.querySelectorAll("[data-cat-metodo]").forEach(btnCat => {
-        btnCat.onclick = () => {
-          estadoNav0708.categoriaCatalogoActiva = btnCat.dataset.catMetodo;
+      vista.querySelectorAll("[data-cat-metodo]").forEach(btn => {
+        btn.onclick = () => {
+          estadoNav0708.categoriaCatalogoActiva = btn.dataset.catMetodo;
           renderVista0708();
         };
       });
@@ -4864,62 +4924,49 @@ function initSugerencias() {
       vista.querySelectorAll("[data-abrir-metodo]").forEach(el => {
         el.onclick = e => {
           e.stopPropagation();
-          const mId = el.dataset.abrirMetodo;
-          if (!mId) return;
-          estadoNav0708.metodoDetalleId = mId;
+          estadoNav0708.metodoDetalleId = el.dataset.abrirMetodo;
           estadoNav0708.subvista07 = "detalle";
           renderVista0708();
           window.scrollTo({ top: 0, behavior: "smooth" });
         };
       });
 
-      const btnIr08 = document.getElementById("btn-ir-08-desde-07");
+      // Eventos Pantalla C (Detalle animado)
+      const volverARes = () => {
+        estadoNav0708.subvista07 = "resultados";
+        renderVista0708();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      const btnVolverRes1 = document.getElementById("btn-volver-resultados-07");
+      const btnVolverRes2 = document.getElementById("btn-volver-resultados-07-bottom");
+      if (btnVolverRes1) btnVolverRes1.onclick = volverARes;
+      if (btnVolverRes2) btnVolverRes2.onclick = volverARes;
+
+      const btnIr08 = document.getElementById("btn-ir-08-desde-07") || document.getElementById("btn-ir-08-desde-detalle");
       if (btnIr08) btnIr08.onclick = () => activarPasoPropio(8);
-
-      // Eventos Pantalla C (Detalle animado del método)
-      const btnVolverResTop = document.getElementById("btn-volver-resultados-07");
-      const btnVolverResBot = document.getElementById("btn-volver-resultados-07-bottom");
-      [btnVolverResTop, btnVolverResBot].forEach(b => {
-        if (b) {
-          b.onclick = () => {
-            estadoNav0708.subvista07 = "resultados";
-            renderVista0708();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          };
-        }
-      });
-
-      const btnIr08Detalle = document.getElementById("btn-ir-08-desde-detalle");
-      if (btnIr08Detalle) btnIr08Detalle.onclick = () => activarPasoPropio(8);
     } else if (estadoNav0708.pasoActivo === 8) {
       vista.innerHTML = renderApartado08Html();
 
-      const btnIniTop = document.getElementById("btn-volver-inicio-08");
-      const btnIniBot = document.getElementById("btn-volver-inicio-08-bottom");
-      if (btnIniTop) btnIniTop.onclick = () => abrirHubInicio();
-      if (btnIniBot) btnIniBot.onclick = () => abrirHubInicio();
+      const btnHome08 = document.getElementById("btn-volver-inicio-08");
+      const btnHome08Bottom = document.getElementById("btn-volver-inicio-08-bottom");
+      if (btnHome08) btnHome08.onclick = () => abrirHubInicio();
+      if (btnHome08Bottom) btnHome08Bottom.onclick = () => abrirHubInicio();
 
       const selProv = document.getElementById("sel-08-provincia");
-      const inpMotivo = document.getElementById("inp-08-motivo");
-      const inpBuscar = document.getElementById("inp-08-buscar");
-      const btnBuscar = document.getElementById("btn-08-buscar");
-
-      if (selProv) selProv.onchange = () => { estadoNav0708.provinciaAporte = selProv.value; };
-      if (inpMotivo) inpMotivo.oninput = () => { estadoNav0708.motivoAporte = inpMotivo.value; };
-      if (inpBuscar) {
-        inpBuscar.oninput = () => { estadoNav0708.busquedaQuery = inpBuscar.value; };
-        inpBuscar.onkeydown = e => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            buscarEnCatalogo(inpBuscar.value);
-          }
+      if (selProv) {
+        selProv.onchange = () => {
+          estadoNav0708.provinciaAporte = selProv.value;
         };
       }
-      if (btnBuscar) {
-        btnBuscar.onclick = () => buscarEnCatalogo(inpBuscar ? inpBuscar.value : "");
+
+      const inpMotivo = document.getElementById("inp-08-motivo");
+      if (inpMotivo) {
+        inpMotivo.oninput = () => {
+          estadoNav0708.motivoAporte = inpMotivo.value;
+        };
       }
 
-      vista.querySelectorAll("[data-sel-mapa]").forEach(card => {
+      vista.querySelectorAll(".rank-song-card[data-sel-mapa]").forEach(card => {
         card.onclick = e => {
           if (e.target.closest("button")) return;
           const c = estadoNav0708.canciones.find(x => x.id === card.dataset.selMapa);
@@ -4946,71 +4993,67 @@ function initSugerencias() {
         };
       });
 
-      vista.querySelectorAll("[data-sel-busq]").forEach(card => {
-        card.onclick = e => {
-          if (e.target.closest("button")) return;
-          const r = estadoNav0708.resultadosBuscador.find(x => x.id === card.dataset.selBusq);
-          if (r) {
-            estadoNav0708.cancionMapaSeleccionada = r;
-            estadoNav0708.mensajeZonaClic = "";
-            renderVista0708();
-          }
+      const inpBusq = document.getElementById("inp-08-buscar");
+      const btnBusq = document.getElementById("btn-08-buscar");
+      if (inpBusq) {
+        inpBusq.oninput = () => {
+          estadoNav0708.busquedaQuery = inpBusq.value;
         };
-      });
-
-      vista.querySelectorAll(".btn-08-res-play").forEach(btn => {
-        btn.onclick = e => {
-          e.stopPropagation();
-          const r = estadoNav0708.resultadosBuscador.find(x => x.id === btn.dataset.rid);
-          if (r) reproducirOAlternarCancion(r);
+        inpBusq.onkeydown = e => {
+          if (e.key === "Enter") buscarEnCatalogo(inpBusq.value);
         };
-      });
+      }
+      if (btnBusq) btnBusq.onclick = () => buscarEnCatalogo(estadoNav0708.busquedaQuery);
 
-      vista.querySelectorAll(".btn-08-res-add").forEach(btn => {
-        btn.onclick = e => {
-          e.stopPropagation();
-          const r = estadoNav0708.resultadosBuscador.find(x => x.id === btn.dataset.rid);
-          if (r) votarDesdeBuscadorDiario(r);
-        };
-      });
-
-      const btnPlayer = document.getElementById("btn-08-player-toggle");
+      const btnPlayer = document.getElementById("btn-08-toggle-player");
       if (btnPlayer) {
         btnPlayer.onclick = () => {
-          const pista =
+          const actual =
             estadoNav0708.canciones.find(c => c.id === estadoNav0708.pistaActualId) ||
             estadoNav0708.resultadosBuscador.find(c => c.id === estadoNav0708.pistaActualId);
-          if (pista) reproducirOAlternarCancion(pista);
+          if (actual) reproducirOAlternarCancion(actual);
         };
       }
 
-      const btnVolver07 = document.getElementById("btn-volver-07-desde-08");
-      if (btnVolver07) btnVolver07.onclick = () => activarPasoPropio(7);
+      vista.querySelectorAll(".btn-08-res-play").forEach(btn => {
+        btn.onclick = () => {
+          const it = estadoNav0708.resultadosBuscador[Number(btn.dataset.ridx)];
+          if (it) reproducirOAlternarCancion(it);
+        };
+      });
+
+      vista.querySelectorAll(".btn-08-res-votar").forEach(btn => {
+        btn.onclick = () => {
+          const it = estadoNav0708.resultadosBuscador[Number(btn.dataset.ridx)];
+          if (it) votarDesdeBuscadorDiario(it);
+        };
+      });
+
+      const btnIr07 = document.getElementById("btn-ir-07-desde-08");
+      if (btnIr07) btnIr07.onclick = () => activarPasoPropio(7);
 
       const top10Actual = [...estadoNav0708.canciones]
         .sort((a, b) => (b.votos || 0) - (a.votos || 0))
         .slice(0, TOP_LIMITE);
-      const cancionParaMapa = estadoNav0708.cancionMapaSeleccionada || top10Actual[0];
-      if (cancionParaMapa) {
-        setTimeout(() => montarMapaVotacionesCancion(cancionParaMapa), 40);
+      const cancionMapa = estadoNav0708.cancionMapaSeleccionada || top10Actual[0] || null;
+      if (cancionMapa) {
+        setTimeout(() => montarMapaVotacionesCancion(cancionMapa), 60);
       }
     }
   }
 
-  function arrancarExtension0708() {
+  function arrancarMenu0708() {
     insertarEnMenuLateral();
     window.addEventListener("resize", revisarAnchoEtiquetas0708);
     const obs = new MutationObserver(() => {
       insertarEnMenuLateral();
     });
-    obs.observe(document.body, { childList: true, subtree: true });
-    setTimeout(insertarEnMenuLateral, 450);
-    setTimeout(insertarEnMenuLateral, 1300);
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", arrancarExtension0708);
+    document.addEventListener("DOMContentLoaded", arrancarMenu0708);
   } else {
-    arrancarExtension0708();
+    arrancarMenu0708();
   }
 })();
