@@ -3664,3 +3664,164 @@ function initSugerencias() {
     }
     new MutationObserver(engancharEventosNota).observe(document.body, { childList: true, subtree: true });
 })();
+// ==========================================================================
+// RECALCULO REAL DE BACHILLERATO + PONDERACIONES Y BARRAS (AL FINAL DE app.js)
+// ==========================================================================
+(function recalcularBachYPonderaciones() {
+    function esPublica(fila) {
+        if (!fila) return false;
+        if (typeof esUniversidadPublica === "function") {
+            return Boolean(esUniversidadPublica(fila.tipo_universidad));
+        }
+        const tipo = String(fila.tipo_universidad || fila.tipo || "").toLowerCase();
+        if (tipo.includes("priv")) return false;
+        if (tipo.includes("púb") || tipo.includes("pub")) return true;
+        const uni = String(fila.universidad || "").toLowerCase();
+        return !uni.includes("privada") && !uni.includes("ceu") && !uni.includes("ie ") && !uni.includes("cunef") && !uni.includes("deusto") && !uni.includes("mondragon") && !uni.includes("navarra");
+    }
+
+    function leerNumeroControl(el) {
+        if (!el) return NaN;
+        if (el.tagName === "SELECT") {
+            const opt = el.options[el.selectedIndex];
+            const raw = (opt?.dataset?.pond ?? opt?.dataset?.valor ?? opt?.value ?? "").toString().replace(",", ".");
+            const n = parseFloat(raw);
+            return Number.isNaN(n) ? 0 : n;
+        }
+        const raw = (el.value ?? "").toString().replace(",", ".");
+        const n = parseFloat(raw);
+        return Number.isNaN(n) ? NaN : n;
+    }
+
+    function calcularNotaAdmisionActual() {
+        // Busca controles de Bachillerato, fase general y ponderaciones (0.1 / 0.2 / notas específicas)
+        const inputs = [...document.querySelectorAll('input[type="range"], input[type="number"], select')];
+
+        let bach = NaN;
+        let general = NaN;
+        let sumaPonderaciones = 0;
+        let tienePonderaciones = false;
+
+        inputs.forEach(el => {
+            const ctx = `${el.id || ""} ${el.name || ""} ${el.className || ""} ${el.dataset?.tipo || ""} ${el.parentElement?.textContent || ""}`.toLowerCase();
+            const val = leerNumeroControl(el);
+            if (Number.isNaN(val)) return;
+
+            if (/bach|bachillerato|expediente|nmb|selectividad|ebau|evau|nota/.test(ctx) && !/pond|especif|0[.,][12]/.test(ctx)) {
+                if (Number.isNaN(bach)) bach = val;
+            } else if (/general|fase/.test(ctx) && !/pond|especif/.test(ctx)) {
+                if (Number.isNaN(general)) general = val;
+            } else if (/pond|especif|asignatura|materia/.test(ctx)) {
+                tienePonderaciones = true;
+                sumaPonderaciones += val;
+            }
+        });
+
+        // Si el control principal ya es una nota de admisión directa (p. ej. > 10 o etiquetada como admisión)
+        if (!Number.isNaN(bach) && bach > 10 && !tienePonderaciones) {
+            return { notaFinal: Math.min(14, Math.max(0, bach)), bach, general, sumaPonderaciones };
+        }
+
+        const b = Number.isNaN(bach) ? 0 : bach;
+        const g = Number.isNaN(general) ? b : general;
+
+        // Fórmula estándar EBAU/PAU: 0.6 * Bach + 0.2 * Fase General + Ponderaciones (si hay ponderaciones explícitas)
+        const baseEbau = (0.6 * b) + (0.2 * g);
+        const notaFinal = tienePonderaciones ? (baseEbau + sumaPonderaciones) : b;
+
+        return {
+            notaFinal: Math.max(0, Math.min(14, Number(notaFinal.toFixed(3)))),
+            bach: b,
+            general: g,
+            sumaPonderaciones: Number(sumaPonderaciones.toFixed(2))
+        };
+    }
+
+    function actualizarTodoConNota() {
+        const calc = calcularNotaAdmisionActual();
+        const nota = calc.notaFinal;
+
+        // 1. Actualiza textos visibles de nota total / admisión / ponderaciones
+        document.querySelectorAll("[data-nota-admision], [data-nota-total], .nota-admision, .nota-total, .total-nota, output").forEach(el => {
+            if (el.children.length > 0) return;
+            const ctx = `${el.id || ""} ${el.className || ""} ${el.parentElement?.textContent || ""}`.toLowerCase();
+            if (/admision|admisión|total|corte|nota|selectividad|ebau|evau/.test(ctx)) {
+                el.textContent = nota.toFixed(2);
+            }
+        });
+
+        // 2. Actualiza todas las barras / indicadores de afinidad o encaje sobre cortes públicos
+        const datos = Array.isArray(window.DATOS_CORTES) ? window.DATOS_CORTES : [];
+        const cortesPub = datos
+            .filter(d => esPublica(d) && Number(d.nota_corte) > 0)
+            .map(d => Number(d.nota_corte));
+
+        const corteRefBase = cortesPub.length
+            ? cortesPub.reduce((a, b) => a + b, 0) / cortesPub.length
+            : 8.5;
+
+        const barras = [...document.querySelectorAll(
+            '[class*="afinidad"], [id*="afinidad"], [data-afinidad], [class*="affinity"], [class*="progress"], [class*="barra"], [role="progressbar"], progress'
+        )].filter(el => {
+            if (el.matches('input[type="range"]')) return false;
+            const desc = `${el.id || ""} ${el.className || ""} ${el.dataset?.afinidad || ""} ${el.parentElement?.textContent || ""}`.toLowerCase();
+            return /afinidad|affinity|encaje|compatibilidad|match|viabilidad|nota/.test(desc);
+        });
+
+        barras.forEach((bar, i) => {
+            const attrCorte = parseFloat(bar.dataset?.corte || bar.closest("[data-corte]")?.dataset?.corte || "");
+            const corteItem = (!Number.isNaN(attrCorte) && attrCorte >= 5 && attrCorte <= 14)
+                ? attrCorte
+                : (cortesPub.length ? cortesPub[i % cortesPub.length] : corteRefBase);
+
+            const pct = Math.max(5, Math.min(100, Math.round(65 + (nota - corteItem) * 18)));
+
+            if (bar.tagName === "PROGRESS") {
+                bar.max = 100;
+                bar.value = pct;
+            } else {
+                bar.style.width = `${pct}%`;
+                bar.setAttribute("aria-valuenow", String(pct));
+                bar.dataset.afinidadPct = String(pct);
+            }
+
+            const cont = bar.closest("div, li, tr, article, .card, .glass-card") || bar.parentElement;
+            if (cont) {
+                cont.querySelectorAll("span, strong, small, b").forEach(t => {
+                    if (t === bar || t.children.length > 0) return;
+                    const txt = (t.textContent || "").trim();
+                    if (/^\d{1,3}(\.\d+)?\s*%$/.test(txt)) {
+                        t.textContent = `${pct}%`;
+                    }
+                });
+            }
+        });
+    }
+
+    function engancharControles() {
+        const controles = document.querySelectorAll('input[type="range"], input[type="number"], select');
+        controles.forEach(el => {
+            if (el.dataset.bachPondBound === "1") return;
+            const ctx = `${el.id || ""} ${el.name || ""} ${el.className || ""} ${el.parentElement?.textContent || ""}`.toLowerCase();
+            if (/bach|bachillerato|pond|especif|general|fase|nota|corte|selectividad|ebau|evau|asignatura|materia/.test(ctx)) {
+                el.dataset.bachPondBound = "1";
+                el.addEventListener("input", actualizarTodoConNota);
+                el.addEventListener("change", actualizarTodoConNota);
+            }
+        });
+    }
+
+    const iniciar = () => {
+        engancharControles();
+        actualizarTodoConNota();
+        new MutationObserver(() => {
+            engancharControles();
+        }).observe(document.body, { childList: true, subtree: true });
+    };
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", iniciar);
+    } else {
+        iniciar();
+    }
+})();
