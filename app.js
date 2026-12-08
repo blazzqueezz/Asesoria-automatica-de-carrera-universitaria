@@ -1,8 +1,4 @@
-Aquí tienes el fallo detectado y arreglado en el código completo: el problema era que, si en tu index.html ya existía un botón o sección previa de la parte 07 (con las 2 preguntas antiguas del HTML o de un bloque antiguo), el script anterior dejaba activo el contenedor viejo de index.html o no sobrescribía ningún #paso-7 / [data-step="7"] ya existente en el DOM.
-En esta versión heblindado dos frentes para que siempre carguen las 18 preguntas cognitivas sin asignaturas concretas:
- * Intercepta tanto el botón nuevo 07 como cualquier botón preexistente ([data-step="7"] o enlace/botón que ponga 07 / Método de Estudio) y oculta cualquier contenedor antiguo #paso-7 si lo hubiera en el HTML.
- * Mantiene las 18 preguntas detalladas sobre el funcionamiento mental (memoria de trabajo, curva de olvido, canal visual/verbal/práctico, tolerancia a la abstracción, fatiga atencional, bloqueo, metacognición y gestión de saturación) con barra de progreso, diagnóstico de perfil mental y top 3 métodos recomendados.
-Copia y pega este app.js entero:
+
 // ==========================================================================
 // INYECCIÓN DE ESTILOS PROFESIONALES (ASESORÍA + AUTOCOMPLETADO + MAPA)
 // ==========================================================================
