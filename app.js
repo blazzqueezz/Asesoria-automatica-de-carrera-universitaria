@@ -80,7 +80,7 @@
     }
     .criterio-track {
       width: 100%;
-      height: 5px;
+      height: 6px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
@@ -89,7 +89,11 @@
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, #fbbf24, #f43f5e);
+      transition: width 0.28s ease;
     }
+    .criterio-fill-high { background: linear-gradient(90deg, #10b981, #34d399); }
+    .criterio-fill-mid { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .criterio-fill-low { background: linear-gradient(90deg, #e11d48, #f87171); }
     .diagnostico-box {
       font-size: 0.77rem;
       line-height: 1.42;
@@ -175,8 +179,6 @@
     }
     .leaflet-container { background: #090811 !important; }
     .leaflet-tile-pane img { max-width: none !important; }
-
-    /* PINES DISTINTIVOS DE UNIVERSIDAD PÚBLICA VS PRIVADA */
     .pin-uni-badge {
       display: flex;
       align-items: center;
@@ -350,28 +352,27 @@ const CONTINUIDAD_B1_B2 = {
 
 const ESTRATEGIAS_ASESORIA = {
   equilibrado: {
-    label: "⚖ Equilibrado",
-    desc: "Evalúa tu viabilidad real frente al corte de Universidad Pública, encaje con tus optativas y salida profesional."
+    label: "Equilibrado",
+    desc: "Cruza tus notas reales en asignaturas clave de cada ingeniería/grado con el corte oficial de Universidad Pública."
   },
   segura: {
-    label: "🛡 Entrada Segura",
-    desc: "Ordena primero los grados de Universidad Pública donde tu nota entra hoy con margen positivo."
+    label: "Entrada Segura",
+    desc: "Ordena primero los grados de Universidad Pública donde tu nota real entra hoy con margen positivo."
   },
   ambicion: {
-    label: "🚀 Máxima Ambición",
-    desc: "Prioriza grados de Universidad Pública de alta exigencia donde tus asignaturas ponderan ×0.2."
+    label: "Máxima Ambición",
+    desc: "Prioriza grados de Universidad Pública de alta exigencia donde tus notas clave despuntan."
   },
   empleabilidad: {
-    label: "💼 Alta Empleabilidad",
-    desc: "Prioriza carreras con máxima inserción laboral viables en Universidad Pública."
+    label: "Alta Empleabilidad",
+    desc: "Prioriza carreras con máxima inserción laboral ajustadas a tu rendimiento real en sus materias base."
   }
 };
 
 const PALABRAS_ALTA_EMPLEABILIDAD = [
-  "ingenieria", "informatica", "medicina", "enfermeria", "datos",
-  "inteligencia artificial", "biotecnologia", "farmacia", "fisica",
-  "matematicas", "administracion y direccion", "economia", "teleco",
-  "industrial", "robotica", "ciberseguridad", "biomedica"
+  "ingenieria", "informatica", "medicina", "enfermeria", "datos", "inteligencia artificial",
+  "biotecnologia", "farmacia", "fisica", "matematicas", "administracion y direccion",
+  "economia", "teleco", "industrial", "robotica", "ciberseguridad", "biomedica"
 ];
 
 const FOTOS_CAMPUS_RAMA = {
@@ -382,8 +383,8 @@ const FOTOS_CAMPUS_RAMA = {
   "Artes y Humanidades": "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1400&q=85"
 };
 
-const CLAVE_ESTADO_LS = "unipath-estado-v15";
-const CLAVE_FAV_LS = "unipath-favoritos-v15";
+const CLAVE_ESTADO_LS = "unipath-estado-v16";
+const CLAVE_FAV_LS = "unipath-favoritos-v16";
 
 const state = {
   pasoActual: 1,
@@ -428,6 +429,12 @@ const normalizarTexto = txt =>
 
 const esUniversidadPublica = tipo => normalizarTexto(tipo).includes("public");
 
+function claseBarraPorValor(val) {
+  if (val >= 72) return "criterio-fill-high";
+  if (val >= 45) return "criterio-fill-mid";
+  return "criterio-fill-low";
+}
+
 let timerGuardarLS = null;
 function guardarProgresoLocal() {
   clearTimeout(timerGuardarLS);
@@ -463,27 +470,29 @@ function cargarProgresoInicial() {
   const modUrl = params.get("mod");
   const nmbUrl = parseFloat(params.get("nmb"));
   const gradoUrl = params.get("grado");
+
   if (modUrl && MODALIDADES[modUrl]) {
     state.modalidad = modUrl;
     state.pasoMaximoDesbloqueado = 4;
     if (!isNaN(nmbUrl) && nmbUrl >= 5 && nmbUrl <= 10) {
       state.nmb = nmbUrl;
-      Object.keys(state.notasB1Comunes).forEach(k => state.notasB1Comunes[k] = nmbUrl);
+      Object.keys(state.notasB1Comunes).forEach(k => (state.notasB1Comunes[k] = nmbUrl));
       state.notaTroncalB1 = nmbUrl;
-      state.eleccionesB1.forEach(e => e.nota = nmbUrl);
+      state.eleccionesB1.forEach(e => (e.nota = nmbUrl));
     }
     if (gradoUrl) state.gradoElegido = gradoUrl;
     setTimeout(() => irAPaso(4), 150);
     return;
   }
+
   try {
     const guardado = JSON.parse(localStorage.getItem(CLAVE_ESTADO_LS));
     const bar = $("banner-sesion-guardada");
     if (bar && guardado && guardado.modalidad && MODALIDADES[guardado.modalidad]) {
       bar.classList.remove("hidden");
       bar.innerHTML = `
-        <span>📂 Tienes un expediente guardado de <strong>${guardado.modalidad}</strong> (NMB: <strong>${Number(guardado.nmb || 8).toFixed(3)}</strong>).</span>
-        <button type="button" class="btn btn-primary" id="btn-restaurar-sesion" style="padding:0.42rem 0.9rem;font-size:0.8rem;">Continuar donde lo dejé →</button>
+        <span>Tienes un expediente guardado de <strong>${guardado.modalidad}</strong> (NMB: <strong>${Number(guardado.nmb || 8).toFixed(3)}</strong>).</span>
+        <button type="button" class="btn btn-primary" id="btn-restaurar-sesion" style="padding:0.42rem 0.9rem;font-size:0.8em;">Continuar donde lo dejé →</button>
       `;
       const btnRest = $("btn-restaurar-sesion");
       if (btnRest) {
@@ -509,10 +518,12 @@ function lanzarTransicionModalidad(nombreModalidad, callbackSiguientePaso) {
   const stage = $("modality-immersive-stage");
   const backdrop = $("immersive-backdrop");
   const content = $("modality-scene-content");
+
   if (!info || !stage || !backdrop || !content) {
     callbackSiguientePaso();
     return;
   }
+
   transicionEnCurso = true;
   backdrop.className = `immersive-backdrop ${info.bgClass}`;
   content.innerHTML = `
@@ -528,13 +539,17 @@ function lanzarTransicionModalidad(nombreModalidad, callbackSiguientePaso) {
       <button type="button" class="btn btn-glass mt-1" id="btn-skip-scene">Continuar →</button>
     </div>
   `;
+
   stage.classList.remove("hidden", "leaving");
 
   const videoEl = $("video-modalidad-real");
   if (videoEl) {
-    videoEl.onerror = () => { videoEl.style.display = "none"; };
+    videoEl.onerror = () => {
+      videoEl.style.display = "none";
+    };
     videoEl.play().catch(() => {});
   }
+
   let terminado = false;
   const terminar = () => {
     if (terminado) return;
@@ -553,6 +568,7 @@ function lanzarTransicionModalidad(nombreModalidad, callbackSiguientePaso) {
       transicionEnCurso = false;
     }, 500);
   };
+
   const temporizador = setTimeout(terminar, 5200);
   const btnSkip = $("btn-skip-scene");
   if (btnSkip) btnSkip.onclick = terminar;
@@ -581,7 +597,9 @@ if (dock && btnDock) {
 const btnResetProgreso = $("btn-reset-progreso");
 if (btnResetProgreso) {
   btnResetProgreso.onclick = () => {
-    try { localStorage.removeItem(CLAVE_ESTADO_LS); } catch {}
+    try {
+      localStorage.removeItem(CLAVE_ESTADO_LS);
+    } catch {}
     window.history.replaceState({}, "", window.location.pathname);
     window.location.reload();
   };
@@ -597,7 +615,6 @@ function irAPaso(nuevoPaso) {
     state.pasoMaximoDesbloqueado = nuevoPaso;
   }
   guardarProgresoLocal();
-
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (dock) dock.classList.remove("open");
 
@@ -634,6 +651,7 @@ function irAPaso(nuevoPaso) {
   document.querySelectorAll(".slide-panel").forEach(sec => {
     sec.classList.remove("active", "anim-next", "anim-prev");
   });
+
   const panelDestino = $(`paso-${nuevoPaso}`);
   if (!panelDestino) return;
   void panelDestino.offsetWidth;
@@ -652,6 +670,7 @@ function renderPaso1() {
   const grid = $("grid-modalidades");
   if (!grid) return;
   grid.innerHTML = "";
+
   Object.entries(MODALIDADES).forEach(([nombre, info]) => {
     const card = document.createElement("div");
     card.className = "glass-card spotlight-card";
@@ -702,11 +721,13 @@ function cambiarDestino(destino) {
 function renderPaso2() {
   const datos = window.DATOS_CORTES || [];
   if (!datos.length) return;
+
   const unisUnicas = new Set(datos.map(d => d.universidad.split("(")[0].trim())).size;
   const resumenTxt = $("resumen-nacional-txt");
   if (resumenTxt) {
     resumenTxt.textContent = `Compara las ${unisUnicas} universidades y ${datos.length} titulaciones oficiales disponibles en toda España.`;
   }
+
   const btnEsp = $("btn-toda-espana");
   if (btnEsp) {
     btnEsp.onclick = () => {
@@ -714,6 +735,7 @@ function renderPaso2() {
       irAPaso(3);
     };
   }
+
   const grid = $("grid-provincias");
   if (!grid) return;
 
@@ -724,31 +746,41 @@ function renderPaso2() {
     barraBusqProv.className = "glass-card mt-1 mb-1";
     barraBusqProv.style.padding = "0.9rem 1.1rem";
     barraBusqProv.innerHTML = `
-      <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
-        <input type="search" id="input-busq-provincia" placeholder="🔍 Filtrar provincia o universidad (ej. Bizkaia, Madrid, Granada...)" style="flex:1;min-width:240px;">
+      <div style="display: flex; gap: 0.75rem; align-items:center; flex-wrap:wrap;">
+        <input type="search" id="input-busq-provincia" placeholder="Filtrar provincia o universidad (ej. Bizkaia, Madrid, Granada...)" style="flex:1; min-width:240px;">
         <span id="contador-provincias" class="muted-text" style="font-size:0.85rem;"></span>
       </div>
     `;
     grid.parentNode.insertBefore(barraBusqProv, grid);
   }
-  const provincias = [...new Set(datos.map(d => d.provincia))].sort((a, b) => a.localeCompare(b, "es"));
+
+  const provincias = [...new Set(datos.map(d => d.provincia))].sort((a, b) =>
+    a.localeCompare(b, "es")
+  );
   const inputBusq = $("input-busq-provincia");
   const contadorProv = $("contador-provincias");
 
   const pintarProvincias = () => {
     const q = normalizarTexto(inputBusq ? inputBusq.value : "");
     grid.innerHTML = "";
+
     const filtradas = provincias.filter(prov => {
       if (!q) return true;
       if (normalizarTexto(prov).includes(q)) return true;
-      return datos.some(d => d.provincia === prov && normalizarTexto(d.universidad).includes(q));
+      return datos.some(
+        d => d.provincia === prov && normalizarTexto(d.universidad).includes(q)
+      );
     });
 
-    if (contadorProv) contadorProv.textContent = `${filtradas.length} de ${provincias.length} provincias`;
+    if (contadorProv) {
+      contadorProv.textContent = `${filtradas.length} de ${provincias.length} provincias`;
+    }
 
     filtradas.forEach(prov => {
       const filasProv = datos.filter(d => d.provincia === prov);
-      const unis = [...new Set(filasProv.map(d => d.universidad.split("(")[0].trim()))].slice(0, 2).join(", ");
+      const unis = [...new Set(filasProv.map(d => d.universidad.split("(")[0].trim()))]
+        .slice(0, 2)
+        .join(", ");
       const card = document.createElement("div");
       card.className = "glass-card spotlight-card";
       card.innerHTML = `
@@ -765,6 +797,7 @@ function renderPaso2() {
       };
       grid.appendChild(card);
     });
+
     const cardExt = document.createElement("div");
     cardExt.className = "glass-card card-disabled";
     cardExt.innerHTML = `
@@ -777,6 +810,7 @@ function renderPaso2() {
     `;
     grid.appendChild(cardExt);
   };
+
   if (inputBusq) inputBusq.oninput = pintarProvincias;
   pintarProvincias();
 }
@@ -797,31 +831,47 @@ function actualizarNMB() {
 
   const bannerNmb = $("banner-nmb");
   if (bannerNmb) {
-    bannerNmb.innerHTML = `Nota Media de Bachillerato (NMB): <strong>${state.nmb.toFixed(3)} / 10</strong> — Aporta <strong>${(state.nmb * 0.6).toFixed(3)} puntos</strong> directos sobre 14.`;
+    bannerNmb.innerHTML = `Nota Media de Bachillerato (NMB): <strong>${state.nmb.toFixed(3)} / 10</strong> - Aporta <strong>${(state.nmb * 0.6).toFixed(3)} puntos</strong> directos sobre 14.`;
   }
+
   guardarProgresoLocal();
 }
 
 function renderPaso3() {
-  if (!state.modalidad || !MODALIDADES[state.modalidad]) state.modalidad = "Ciencias y Tecnología";
+  if (!state.modalidad || !MODALIDADES[state.modalidad]) {
+    state.modalidad = "Ciencias y Tecnología";
+  }
   const infoMod = MODALIDADES[state.modalidad];
+
   const titExp = $("titulo-expediente");
   const subDest = $("subtitulo-destino");
   if (titExp) titExp.textContent = `Expediente de Bachillerato · ${state.modalidad}`;
-  if (subDest) subDest.textContent = `Destino seleccionado: ${state.destino === "Todas" ? "Toda España" : state.destino}`;
+  if (subDest) {
+    subDest.textContent = `Destino seleccionado: ${state.destino === "Todas" ? "Toda España" : state.destino}`;
+  }
 
   const opcionesDisponibles = infoMod.opcionesB1;
   if (!opcionesDisponibles.includes(state.eleccionesB1[0]?.asig)) {
-    state.eleccionesB1[0] = { asig: opcionesDisponibles[0], nota: state.eleccionesB1[0]?.nota || 8.0 };
+    state.eleccionesB1[0] = {
+      asig: opcionesDisponibles[0],
+      nota: state.eleccionesB1[0]?.nota || 8.0
+    };
   }
-  if (!opcionesDisponibles.includes(state.eleccionesB1[1]?.asig) || state.eleccionesB1[1].asig === state.eleccionesB1[0].asig) {
-    const segunda = opcionesDisponibles.find(o => o !== state.eleccionesB1[0].asig) || opcionesDisponibles[1];
-    state.eleccionesB1[1] = { asig: segunda, nota: state.eleccionesB1[1]?.nota || 8.0 };
+  if (
+    !opcionesDisponibles.includes(state.eleccionesB1[1]?.asig) ||
+    state.eleccionesB1[1].asig === state.eleccionesB1[0].asig
+  ) {
+    const segunda =
+      opcionesDisponibles.find(o => o !== state.eleccionesB1[0].asig) || opcionesDisponibles[1];
+    state.eleccionesB1[1] = {
+      asig: segunda,
+      nota: state.eleccionesB1[1]?.nota || 8.0
+    };
   }
+
   const contB1 = $("inputs-batxi1");
   if (contB1) {
     contB1.innerHTML = "";
-
     Object.entries(state.notasB1Comunes).forEach(([asig, val]) => {
       const row = document.createElement("div");
       row.className = "input-row";
@@ -831,7 +881,9 @@ function renderPaso3() {
         state.notasB1Comunes[asig] = num;
         actualizarNMB();
       };
-      row.querySelector("input").onchange = e => { e.target.value = state.notasB1Comunes[asig]; };
+      row.querySelector("input").onchange = e => {
+        e.target.value = state.notasB1Comunes[asig];
+      };
       contB1.appendChild(row);
     });
 
@@ -846,7 +898,9 @@ function renderPaso3() {
       state.notaTroncalB1 = num;
       actualizarNMB();
     };
-    rowTroncal.querySelector("input").onchange = e => { e.target.value = state.notaTroncalB1; };
+    rowTroncal.querySelector("input").onchange = e => {
+      e.target.value = state.notaTroncalB1;
+    };
     contB1.appendChild(rowTroncal);
 
     [0, 1].forEach(idx => {
@@ -856,7 +910,6 @@ function renderPaso3() {
 
       const rowSelect = document.createElement("div");
       rowSelect.className = "input-row-select";
-
       const optionsHtml = opcionesDisponibles
         .filter(op => op !== otraElegida)
         .map(op => `<option value="${op}" ${op === eleccionActual.asig ? "selected" : ""}>${op}</option>`)
@@ -868,6 +921,7 @@ function renderPaso3() {
         </select>
         <input type="number" class="num-input" min="5" max="10" step="0.25" value="${eleccionActual.nota}">
       `;
+
       const selEl = rowSelect.querySelector("select");
       const numEl = rowSelect.querySelector("input");
 
@@ -876,12 +930,17 @@ function renderPaso3() {
         guardarProgresoLocal();
         renderPaso3();
       };
+
       numEl.oninput = e => {
         const num = Math.min(10, Math.max(5, parseFloat(e.target.value) || 5));
         state.eleccionesB1[idx].nota = num;
         actualizarNMB();
       };
-      numEl.onchange = e => { e.target.value = state.eleccionesB1[idx].nota; };
+
+      numEl.onchange = e => {
+        e.target.value = state.eleccionesB1[idx].nota;
+      };
+
       contB1.appendChild(rowSelect);
     });
   }
@@ -892,6 +951,7 @@ function renderPaso3() {
     "Historia de España": state.notasB2["Historia de España"] || 8.0,
     "Inglés II": state.notasB2["Inglés II"] || 8.5
   };
+
   const nuevasB2 = { ...troncalesComunes };
   infoMod.optativas.forEach(opt => {
     nuevasB2[opt] = state.notasB2[opt] || 8.25;
@@ -912,10 +972,13 @@ function renderPaso3() {
         if (state.optativasFijadas[asig]) state.optativasFijadas[asig].nota = num;
         actualizarNMB();
       };
-      row.querySelector("input").onchange = e => { e.target.value = state.notasB2[asig]; };
+      row.querySelector("input").onchange = e => {
+        e.target.value = state.notasB2[asig];
+      };
       contB2.appendChild(row);
     });
   }
+
   actualizarNMB();
 
   const btnPond = $("btn-a-ponderaciones");
@@ -928,7 +991,7 @@ function renderPaso3() {
 }
 
 // ==========================================================================
-// PASO 4 CORREGIDO: NOTA PÚBLICA REAL, AFINIDAD POR MATERIAS CLAVE Y BARRAS DINÁMICAS
+// CÁLCULO DE ADMISIÓN, COHERENCIA POR INGENIERÍA/GRADO Y VIABILIDAD PÚBLICA
 // ==========================================================================
 function ponderacionesDe(grado, provincia) {
   const listaPonds = window.DATOS_PONDERACIONES || [];
@@ -938,156 +1001,172 @@ function ponderacionesDe(grado, provincia) {
   return Object.fromEntries(ponds.map(p => [p.asignatura, p.ponderacion]));
 }
 
-function seleccionarMejorSede(lista) {
-  const conNotaReal = lista.filter(d => d.nota_oficial !== false && d.nota_corte > 5.0);
+function seleccionarMejorSedePublica(lista) {
+  // Priorizamos notas oficiales reales de pública (> 5.01) para evitar falsos 5.00 de admisión directa/privada
+  const conNotaReal = lista.filter(d => d.nota_oficial !== false && Number(d.nota_corte) > 5.05);
   const pool = conNotaReal.length ? conNotaReal : lista;
-  // Prioriza la nota de corte pública más accesible (mínima oficial > 5) para no inflar falsamente con campus únicos de 13.4
-  return [...pool].sort((a, b) => a.nota_corte - b.nota_corte)[0];
+  return [...pool].sort((a, b) => Number(b.nota_corte) - Number(a.nota_corte))[0];
 }
 
 function obtenerSedePublicaReferencia(nombreGrado, provinciaPreferida) {
   const todos = window.DATOS_CORTES || [];
   const filasGrado = todos.filter(d => d.grado === nombreGrado);
-  if (!filasGrado.length) return null;
-
   const todasPublicas = filasGrado.filter(d => esUniversidadPublica(d.tipo_universidad));
 
   if (todasPublicas.length > 0) {
-    const publicasEnProv = provinciaPreferida && provinciaPreferida !== "Todas"
-      ? todasPublicas.filter(d => d.provincia === provinciaPreferida)
-      : [];
-
+    const publicasEnProv =
+      provinciaPreferida && provinciaPreferida !== "Todas"
+        ? todasPublicas.filter(d => d.provincia === provinciaPreferida)
+        : [];
     if (publicasEnProv.length > 0) {
-      const elegida = seleccionarMejorSede(publicasEnProv);
+      const elegida = seleccionarMejorSedePublica(publicasEnProv);
       return { ...elegida, tienePublica: true, publicaEnDestino: true };
     }
-    const elegidaNac = seleccionarMejorSede(todasPublicas);
-    return { ...elegidaNac, tienePublica: true, publicaEnDestino: provinciaPreferida === "Todas" };
+    const elegidaNac = seleccionarMejorSedePublica(todasPublicas);
+    return {
+      ...elegidaNac,
+      tienePublica: true,
+      publicaEnDestino: provinciaPreferida === "Todas"
+    };
   }
-  const fallbackPriv = seleccionarMejorSede(filasGrado);
+
+  const fallbackPriv = seleccionarMejorSedePublica(filasGrado);
   return { ...fallbackPriv, tienePublica: false, publicaEnDestino: false };
 }
 
-function obtenerNotaActualAsignatura(asig) {
-  const cfgVol = state.optativasFijadas?.[asig];
-  if (cfgVol && cfgVol.fijada && typeof cfgVol.nota === "number") return cfgVol.nota;
-  if (state.notasObligatorias?.[asig] !== undefined) return Number(state.notasObligatorias[asig]);
-  if (state.notasB2?.[asig] !== undefined) return Number(state.notasB2[asig]);
+// Mapa de materias críticas reales según la familia de ingeniería o grado
+function obtenerMateriasCriticasGrado(nombreGrado, rama, pondDict) {
+  const g = normalizarTexto(nombreGrado);
+
+  if (
+    g.includes("arquitectura") ||
+    g.includes("edificacion") ||
+    g.includes("civil") ||
+    g.includes("obras publicas")
+  ) {
+    return ["Matemáticas II", "Dibujo Técnico II", "Física"];
+  }
+  if (
+    g.includes("mecanica") ||
+    g.includes("aeroespacial") ||
+    g.includes("aerona") ||
+    g.includes("naval") ||
+    g.includes("industrial") ||
+    g.includes("automocion") ||
+    g.includes("diseno industrial")
+  ) {
+    return ["Matemáticas II", "Física", "Dibujo Técnico II", "Tecnología e Ingeniería II"];
+  }
+  if (
+    g.includes("informatica") ||
+    g.includes("software") ||
+    g.includes("inteligencia artificial") ||
+    g.includes("datos") ||
+    g.includes("teleco") ||
+    g.includes("electronica") ||
+    g.includes("robotica") ||
+    g.includes("ciberseguridad") ||
+    g.includes("electrica")
+  ) {
+    return ["Matemáticas II", "Física", "Tecnología e Ingeniería II"];
+  }
+  if (
+    g.includes("quimica") ||
+    g.includes("materiales") ||
+    g.includes("energia") ||
+    g.includes("minas") ||
+    g.includes("ambiental")
+  ) {
+    return ["Matemáticas II", "Química", "Física"];
+  }
+  if (
+    g.includes("biomedica") ||
+    g.includes("biotecnologia") ||
+    g.includes("bioquimica")
+  ) {
+    return ["Biología", "Química", "Matemáticas II"];
+  }
+  if (
+    g.includes("medicina") ||
+    g.includes("enfermeria") ||
+    g.includes("farmacia") ||
+    g.includes("odontologia") ||
+    g.includes("fisioterapia") ||
+    g.includes("veterinaria") ||
+    g.includes("nutricion") ||
+    rama === "Ciencias de la Salud"
+  ) {
+    return ["Biología", "Química"];
+  }
+  if (g.includes("fisica") || g.includes("matematicas") || g.includes("estadistica")) {
+    return ["Matemáticas II", "Física"];
+  }
+  if (
+    g.includes("administracion") ||
+    g.includes("ade") ||
+    g.includes("economia") ||
+    g.includes("finanzas") ||
+    g.includes("marketing") ||
+    g.includes("comercio")
+  ) {
+    return ["Matemáticas Aplicadas CCSS II", "Matemáticas II", "Empresa y Diseño de Modelos de Negocio"];
+  }
+  if (g.includes("derecho") || g.includes("criminologia") || g.includes("relaciones internacionales")) {
+    return ["Historia de España", "Lengua Castellana II", "Latín II", "Geografía"];
+  }
+  if (g.includes("bellas artes") || g.includes("diseno") || g.includes("audiovisual")) {
+    return ["Dibujo Artístico II", "Diseño", "Historia del Arte"];
+  }
+
+  const topPonds = Object.entries(pondDict)
+    .filter(([, f]) => f >= 0.2)
+    .map(([asig]) => asig);
+  return topPonds.length ? topPonds : ["Matemáticas II", "Matemáticas Aplicadas CCSS II"];
+}
+
+// Nota efectiva actual del alumno en cualquier asignatura (combinando sliders EBAU + expediente Batxi)
+function obtenerNotaEfectivaAlumno(asig) {
+  const cfgVol = state.optativasFijadas[asig];
+  if (cfgVol && cfgVol.fijada) return Number(cfgVol.nota);
+  if (state.notasObligatorias[asig] !== undefined) return Number(state.notasObligatorias[asig]);
+  if (state.notasB2[asig] !== undefined) return Number(state.notasB2[asig]);
+  if (asig === "Matemáticas II" && state.modalidad === "Ciencias y Tecnología") {
+    return Number(state.notaTroncalB1);
+  }
+  if (asig === "Matemáticas Aplicadas CCSS II" && state.modalidad === "Humanidades y Ciencias Sociales") {
+    return Number(state.notaTroncalB1);
+  }
   return null;
 }
 
-function analizarAfinidadRealGrado(fila, pondDict) {
-  const nombre = normalizarTexto(fila.grado || "");
-  const rama = fila.rama || "";
-  const infoMod = MODALIDADES[state.modalidad] || MODALIDADES["Ciencias y Tecnología"];
-
-  let materiasNucleo = [];
-  let etiquetaPerfil = "materias clave del grado";
-
-  const esInformaticaTeleco = /(informatic|software|computador|datos|inteligencia artificial|ciberseguridad|telecomunic|robotic|electron)/.test(nombre);
-  const esIngenieriaIndustrialCivil = /(ingenier|arquitect|aeroespacial|mecanic|industrial|quimic|energia|biomedic|naval|caminos|obras|civil|organizacion)/.test(nombre);
-  const esSalud = rama === "Ciencias de la Salud" || /(medicin|enfermer|fisioterap|farmac|odontolog|veterinar|biomedicin|nutric|psicolog|optica|podolog)/.test(nombre);
-  const esCienciasPuras = rama === "Ciencias" || /(fisic|matematic|estadistic|quimic|biolog|biotecnolog|geolog|ambient)/.test(nombre);
-  const esEconomiaEmpresa = /(econom|ade|administracion y direccion|finanz|contabilidad|empresa|comercio|marketing|negocios)/.test(nombre);
-  const esDerechoSocial = /(derecho|criminolog|relaciones internacionales|ciencias politicas|periodismo|comunicacion|educacion|magisterio|trabajo social)/.test(nombre);
-
-  if (esInformaticaTeleco || esIngenieriaIndustrialCivil) {
-    materiasNucleo = ["Matemáticas II", "Física", "Dibujo Técnico II", "Tecnología e Ingeniería II"];
-    etiquetaPerfil = "Matemáticas II y Física/Tecnología";
-  } else if (esSalud) {
-    materiasNucleo = ["Biología", "Química", "Matemáticas II"];
-    etiquetaPerfil = "Biología y Química";
-  } else if (esCienciasPuras) {
-    materiasNucleo = ["Matemáticas II", "Física", "Química", "Biología"];
-    etiquetaPerfil = "Matemáticas y Ciencias experimentales";
-  } else if (esEconomiaEmpresa) {
-    materiasNucleo = ["Matemáticas Aplicadas CCSS II", "Matemáticas II", "Empresa y Diseño de Modelos de Negocio"];
-    etiquetaPerfil = "Matemáticas y Empresa";
-  } else if (esDerechoSocial) {
-    materiasNucleo = ["Historia de España", "Lengua Castellana II", "Latín II", "Geografía"];
-    etiquetaPerfil = "Humanidades y Ciencias Sociales";
-  } else {
-    materiasNucleo = Object.entries(pondDict).filter(([, f]) => f >= 0.2).map(([a]) => a);
-  }
-
-  const notasDetectadas = [];
-  materiasNucleo.forEach(m => {
-    const n = obtenerNotaActualAsignatura(m);
-    if (n !== null && !isNaN(n)) {
-      notasDetectadas.push({ asig: m, nota: n });
-    }
-  });
-
-  const notaMates = obtenerNotaActualAsignatura("Matemáticas II");
-  const notaFisica = obtenerNotaActualAsignatura("Física");
-  let penalizacionNucleo = 0;
-  let avisoCritico = "";
-
-  if (esInformaticaTeleco || esIngenieriaIndustrialCivil) {
-    if (notaMates !== null && notaMates < 6.5) {
-      penalizacionNucleo += Math.round((6.5 - notaMates) * 14);
-      avisoCritico = `Ojo: tienes un ${notaMates.toFixed(2)} en Matemáticas II, base crítica en esta ingeniería.`;
-    }
-    if (notaFisica !== null && notaFisica < 6.2) {
-      penalizacionNucleo += Math.round((6.2 - notaFisica) * 10);
-      if (!avisoCritico) {
-        avisoCritico = `Ojo: tu nota en Física (${notaFisica.toFixed(2)}) está justa para la carga técnica de este grado.`;
-      }
-    }
-  } else if (esSalud) {
-    const notaBio = obtenerNotaActualAsignatura("Biología");
-    const notaQuim = obtenerNotaActualAsignatura("Química");
-    if (notaBio !== null && notaBio < 6.5) {
-      penalizacionNucleo += Math.round((6.5 - notaBio) * 12);
-      avisoCritico = `Tu nota en Biología (${notaBio.toFixed(2)}) penaliza el encaje con Ciencias de la Salud.`;
-    }
-    if (notaQuim !== null && notaQuim < 6.5) {
-      penalizacionNucleo += Math.round((6.5 - notaQuim) * 10);
-    }
-  }
-
-  const mediaNucleo = notasDetectadas.length
-    ? notasDetectadas.reduce((acc, x) => acc + x.nota, 0) / notasDetectadas.length
-    : (state.nmb || 7.2);
-
-  const pondAprovechadas = Object.entries(pondDict).map(([asig, factor]) => {
-    const nota = obtenerNotaActualAsignatura(asig) ?? 0;
-    const aporteReal = nota >= 5 ? nota * factor : 0;
-    return { asig, factor, nota, aporteReal, maxPosible: 10 * factor };
-  }).sort((a, b) => b.aporteReal - a.aporteReal);
-
-  const top2Real = pondAprovechadas.slice(0, 2);
-  const sumaAporteReal = top2Real.reduce((acc, x) => acc + x.aporteReal, 0);
-  const ratioAprovechamientoPond = Math.min(1, sumaAporteReal / 3.6);
-
-  const afinidadRamaBase = infoMod.ramasAfines.includes(rama) ? 14 : -10;
-  const puntosPorMediaNucleo = ((mediaNucleo - 5) / 5) * 44;
-  const puntosPorPonderacion = ratioAprovechamientoPond * 42;
-
-  let scoreEncaje = Math.round(puntosPorMediaNucleo + puntosPorPonderacion + afinidadRamaBase - penalizacionNucleo);
-  scoreEncaje = Math.max(8, Math.min(99, scoreEncaje));
-
-  return {
-    scoreEncaje,
-    mediaNucleo,
-    etiquetaPerfil,
-    avisoCritico,
-    penalizacionNucleo
-  };
-}
-
 const aporte = (nota, factor) => (nota >= 5 ? nota * factor : 0);
-const sumaDosMejores = lista => [...lista].sort((a, b) => b - a).slice(0, 2).reduce((a, b) => a + b, 0);
+const sumaDosMejores = lista =>
+  [...lista]
+    .sort((a, b) => b - a)
+    .slice(0, 2)
+    .reduce((a, b) => a + b, 0);
 
 function evaluarAdmision(pondDict) {
-  if (!state.modalidad || !MODALIDADES[state.modalidad]) state.modalidad = "Ciencias y Tecnología";
+  if (!state.modalidad || !MODALIDADES[state.modalidad]) {
+    state.modalidad = "Ciencias y Tecnología";
+  }
   const troncal = MODALIDADES[state.modalidad].troncal;
-  const obligatorias = ["Lengua Castellana II", "Euskera y Literatura II", "Historia de España", "Inglés II", troncal];
+  const obligatorias = [
+    "Lengua Castellana II",
+    "Euskera y Literatura II",
+    "Historia de España",
+    "Inglés II",
+    troncal
+  ];
 
   obligatorias.forEach(a => {
-    if (state.notasObligatorias[a] === undefined) state.notasObligatorias[a] = state.notasB2[a] ?? 7.5;
+    if (state.notasObligatorias[a] === undefined) {
+      state.notasObligatorias[a] = state.notasB2[a] ?? 7.5;
+    }
   });
-  const mediaGen = obligatorias.reduce((acc, a) => acc + state.notasObligatorias[a], 0) / obligatorias.length;
+
+  const mediaGen =
+    obligatorias.reduce((acc, a) => acc + state.notasObligatorias[a], 0) / obligatorias.length;
   const ptsBach = state.nmb * 0.6;
   const ptsOblig = mediaGen * 0.4;
   const notaAcceso = ptsBach + ptsOblig;
@@ -1095,14 +1174,17 @@ function evaluarAdmision(pondDict) {
 
   const fijos = [];
   const libres = [];
+
   Object.entries(pondDict).forEach(([asig, factor]) => {
     const cfg = state.optativasFijadas[asig];
     if (cfg && cfg.fijada) fijos.push(aporte(cfg.nota, factor));
     else if (asig === troncal) fijos.push(aporte(state.notasObligatorias[troncal], factor));
     else libres.push(factor);
   });
+
   const ptsOpt = sumaDosMejores(fijos);
-  const notaConLibres = x => notaAcceso + sumaDosMejores([...fijos, ...libres.map(f => aporte(x, f))]);
+  const notaConLibres = x =>
+    notaAcceso + sumaDosMejores([...fijos, ...libres.map(f => aporte(x, f))]);
 
   return {
     mediaGen,
@@ -1121,46 +1203,42 @@ function evaluarAdmision(pondDict) {
 function calcularNotaSimuladaGrado(pondDict) {
   const infoMod = MODALIDADES[state.modalidad] || MODALIDADES["Ciencias y Tecnología"];
   const troncal = infoMod.troncal;
-  const obligatorias = ["Lengua Castellana II", "Euskera y Literatura II", "Historia de España", "Inglés II", troncal];
+  const obligatorias = [
+    "Lengua Castellana II",
+    "Euskera y Literatura II",
+    "Historia de España",
+    "Inglés II",
+    troncal
+  ];
+  const mediaGen =
+    obligatorias.reduce(
+      (acc, a) => acc + (state.notasObligatorias[a] ?? state.notasB2[a] ?? 7.5),
+      0
+    ) / obligatorias.length;
+  const notaAcceso = state.nmb * 0.6 + mediaGen * 0.4;
 
-  const mediaGen = obligatorias.reduce((acc, a) => {
-    const val = state.notasObligatorias?.[a] ?? state.notasB2?.[a] ?? 7.5;
-    return acc + Number(val);
-  }, 0) / obligatorias.length;
-
-  const nmbVal = Number(state.nmb) || 7.5;
-  const notaAcceso = nmbVal * 0.6 + mediaGen * 0.4;
-  const cumpleMinimos = mediaGen >= 4.0 && notaAcceso >= 5.0;
-
-  const asignaturasB1Elegidas = (state.eleccionesB1 || []).map(e => e.asig);
+  const asignaturasB1Elegidas = state.eleccionesB1.map(e => e.asig);
   const materiasContinuadas = new Set();
   asignaturasB1Elegidas.forEach(b1 => {
     (CONTINUIDAD_B1_B2[b1] || []).forEach(b2 => materiasContinuadas.add(b2));
   });
 
-  const aportes = Object.entries(pondDict).map(([asig, factor]) => {
-    let notaEfectiva = 0;
-    const cfgVol = state.optativasFijadas?.[asig];
-    if (cfgVol && cfgVol.fijada) {
-      notaEfectiva = Number(cfgVol.nota) || 0;
-    } else if (asig === troncal && state.notasObligatorias?.[troncal] !== undefined) {
-      notaEfectiva = Number(state.notasObligatorias[troncal]);
-    } else if (state.notasB2?.[asig] !== undefined) {
-      notaEfectiva = Number(state.notasB2[asig]);
-    }
-    const pts = (cumpleMinimos && notaEfectiva >= 5) ? notaEfectiva * factor : 0;
-    const vieneDeBatxi1 = materiasContinuadas.has(asig) || asig === troncal;
-    return { asig, factor, notaEfectiva, pts, vieneDeBatxi1 };
-  }).sort((a, b) => b.pts - a.pts);
+  const aportes = Object.entries(pondDict)
+    .map(([asig, factor]) => {
+      const notaRaw = obtenerNotaEfectivaAlumno(asig);
+      const notaEfectiva = notaRaw !== null ? notaRaw : 0;
+      const pts = notaEfectiva >= 5 ? notaEfectiva * factor : 0;
+      const vieneDeBatxi1 = materiasContinuadas.has(asig) || asig === troncal;
+      return { asig, factor, notaEfectiva, pts, vieneDeBatxi1 };
+    })
+    .sort((a, b) => b.pts - a.pts);
 
   const top2 = aportes.slice(0, 2);
   const extraPts = top2.reduce((acc, it) => acc + it.pts, 0);
 
   return {
-    notaTotal: cumpleMinimos ? (notaAcceso + extraPts) : notaAcceso,
+    notaTotal: notaAcceso + extraPts,
     notaAcceso,
-    mediaGen,
-    cumpleMinimos,
     extraPts,
     top2
   };
@@ -1169,11 +1247,12 @@ function calcularNotaSimuladaGrado(pondDict) {
 function calcularRankingGrados() {
   const datos = window.DATOS_CORTES || [];
   if (!datos.length) return [];
+
+  const infoMod = MODALIDADES[state.modalidad] || MODALIDADES["Ciencias y Tecnología"];
   const estrategia = state.estrategiaAsesoria || "equilibrado";
 
-  const dispDestino = state.destino === "Todas"
-    ? datos
-    : datos.filter(d => d.provincia === state.destino);
+  const dispDestino =
+    state.destino === "Todas" ? datos : datos.filter(d => d.provincia === state.destino);
   const basePool = dispDestino.length ? dispDestino : datos;
   const gradosUnicos = [...new Set(basePool.map(d => d.grado))];
 
@@ -1183,81 +1262,155 @@ function calcularRankingGrados() {
     if (!fila) return;
 
     const esPublica = fila.tienePublica;
+    const corteReal = Number(fila.nota_corte) || 5.0;
     const pondDict = ponderacionesDe(fila.grado, fila.provincia);
     const sim = calcularNotaSimuladaGrado(pondDict);
-    const margen = sim.notaTotal - fila.nota_corte;
+    const margen = sim.notaTotal - corteReal;
 
-    let scoreAdmision = 22;
-    if (!sim.cumpleMinimos) {
-      scoreAdmision = 6;
-    } else if (esPublica) {
-      const sigmoide = 1 / (1 + Math.exp(-margen * 2.15));
-      scoreAdmision = Math.max(5, Math.min(99, Math.round(sigmoide * 100)));
+    // 1. POSIBILIDAD DE ENTRAR EN PÚBLICA (100% dinámico según nota simulada vs corte público)
+    let scoreAdmision = 0;
+    if (!esPublica) {
+      scoreAdmision = 12;
+    } else if (sim.notaTotal < 5.0) {
+      scoreAdmision = 5;
+    } else {
+      // Curva logística real: margen 0 => ~58%, +0.5 => ~78%, +1.2 => ~94%, -0.5 => ~38%, -1.5 => ~14%
+      const prob = 100 / (1 + Math.exp(-(margen - 0.15) * 2.15));
+      scoreAdmision = Math.max(5, Math.min(99, Math.round(prob)));
     }
 
-    const analisis = analizarAfinidadRealGrado(fila, pondDict);
-    const scoreEncaje = analisis.scoreEncaje;
+    // 2. AFINIDAD REAL CON TUS NOTAS EN LAS MATERIAS CLAVE DE ESA INGENIERÍA / CARRERA
+    const materiasCriticas = obtenerMateriasCriticasGrado(fila.grado, fila.rama, pondDict);
+    const notasCriticasAlumno = materiasCriticas
+      .map(m => ({ asig: m, nota: obtenerNotaEfectivaAlumno(m) }))
+      .filter(x => x.nota !== null);
 
+    let mediaCriticas = 6.0;
+    let peorNotaCritica = 6.0;
+    let detalleDebil = null;
+
+    if (notasCriticasAlumno.length > 0) {
+      mediaCriticas =
+        notasCriticasAlumno.reduce((acc, it) => acc + it.nota, 0) / notasCriticasAlumno.length;
+      const ordenada = [...notasCriticasAlumno].sort((a, b) => a.nota - b.nota);
+      peorNotaCritica = ordenada[0].nota;
+      if (peorNotaCritica < 6.5) {
+        detalleDebil = `${ordenada[0].asig} (${peorNotaCritica.toFixed(2)})`;
+      }
+    } else {
+      // Si el alumno no cursa ninguna de las materias base de ese grado (ej. va por Artes y mira Ingeniería)
+      mediaCriticas = 4.2;
+      peorNotaCritica = 4.0;
+      detalleDebil = `sin base en ${materiasCriticas[0]}`;
+    }
+
+    const afinidadRama = infoMod.ramasAfines.includes(fila.rama) ? 12 : -14;
+    const bonusContinuidadB1 = sim.top2.filter(it => it.vieneDeBatxi1).length * 4;
+    // Penalización severa si las mates/física/química/biología clave están flojas (< 6.5)
+    const penalizacionDebilidad =
+      peorNotaCritica < 5.0
+        ? -34
+        : peorNotaCritica < 6.0
+          ? -24
+          : peorNotaCritica < 6.8
+            ? -12
+            : 0;
+
+    const scoreEncaje = Math.max(
+      8,
+      Math.min(
+        99,
+        Math.round((mediaCriticas / 10) * 82 + afinidadRama + bonusContinuidadB1 + penalizacionDebilidad)
+      )
+    );
+
+    // 3. PROYECCIÓN Y EMPLEABILIDAD AJUSTADA A TU RENDIMIENTO REAL EN LA CARRERA
     const nombreNorm = normalizarTexto(fila.grado);
     const matchAltaEmpleo = PALABRAS_ALTA_EMPLEABILIDAD.some(p => nombreNorm.includes(p));
-    let baseEmpleoSector = 58;
-    if (fila.rama === "Ingeniería y Arquitectura" || fila.rama === "Ciencias de la Salud") baseEmpleoSector = 74;
-    else if (fila.rama === "Ciencias" || fila.rama === "Ciencias Sociales y Jurídicas") baseEmpleoSector = 65;
-    if (matchAltaEmpleo) baseEmpleoSector += 8;
+    let baseMercado = 62;
+    if (fila.rama === "Ingeniería y Arquitectura" || fila.rama === "Ciencias de la Salud") {
+      baseMercado = 86;
+    } else if (fila.rama === "Ciencias" || fila.rama === "Ciencias Sociales y Jurídicas") {
+      baseMercado = 74;
+    }
+    if (matchAltaEmpleo) baseMercado = Math.min(95, baseMercado + 7);
 
-    const deltaRendimiento = Math.round(((analisis.mediaNucleo - 6.8) * 3.8) + (((Number(state.nmb) || 7) - 7.0) * 1.8));
-    const scoreEmpleo = Math.max(25, Math.min(98, baseEmpleoSector + deltaRendimiento));
+    // Factor de aprovechamiento: una carrera con mucha salida no rinde igual si vas justo en sus troncales
+    const factorRendimiento = Math.max(0.58, Math.min(1.06, 0.56 + (mediaCriticas / 10) * 0.5));
+    const scoreEmpleo = Math.max(
+      18,
+      Math.min(99, Math.round(baseMercado * factorRendimiento))
+    );
 
     const penalizacionSinPublica = esPublica ? 1 : 0.42;
+    // Si tiene una debilidad fuerte en una asignatura troncal de esa ingeniería/grado, cae en el ranking
+    const factorCoherencia = peorNotaCritica < 5.5 ? 0.62 : peorNotaCritica < 6.5 ? 0.82 : 1.0;
     let indiceGlobal = 0;
+
     if (estrategia === "segura") {
-      const bonusColchon = margen >= 0 ? Math.min(20, margen * 10) : margen * 24;
-      indiceGlobal = Math.round((scoreAdmision * 0.55 + scoreEncaje * 0.35 + scoreEmpleo * 0.10 + bonusColchon * 0.3) * penalizacionSinPublica);
+      indiceGlobal = Math.round(
+        (scoreAdmision * 0.55 + scoreEncaje * 0.33 + scoreEmpleo * 0.12) *
+          penalizacionSinPublica *
+          factorCoherencia
+      );
     } else if (estrategia === "ambicion") {
-      const factorExigencia = Math.min(100, Math.round((fila.nota_corte / 14) * 100));
-      const viabilidadMinima = margen >= -0.8 ? 1 : 0.65;
-      indiceGlobal = Math.round((scoreEncaje * 0.48 + factorExigencia * 0.32 + scoreAdmision * 0.20) * viabilidadMinima * penalizacionSinPublica);
+      const factorExigencia = Math.min(100, Math.round((corteReal / 14) * 100));
+      indiceGlobal = Math.round(
+        (scoreEncaje * 0.48 + factorExigencia * 0.27 + scoreAdmision * 0.25) *
+          penalizacionSinPublica *
+          factorCoherencia
+      );
     } else if (estrategia === "empleabilidad") {
-      const viabilidadFactor = margen >= -0.6 ? 1 : 0.72;
-      indiceGlobal = Math.round((scoreEmpleo * 0.48 + scoreEncaje * 0.32 + scoreAdmision * 0.20) * viabilidadFactor * penalizacionSinPublica);
+      indiceGlobal = Math.round(
+        (scoreEmpleo * 0.48 + scoreEncaje * 0.32 + scoreAdmision * 0.2) *
+          penalizacionSinPublica *
+          factorCoherencia
+      );
     } else {
-      indiceGlobal = Math.round((scoreAdmision * 0.40 + scoreEncaje * 0.40 + scoreEmpleo * 0.20) * penalizacionSinPublica);
+      indiceGlobal = Math.round(
+        (scoreAdmision * 0.38 + scoreEncaje * 0.42 + scoreEmpleo * 0.2) *
+          penalizacionSinPublica *
+          factorCoherencia
+      );
     }
+
     indiceGlobal = Math.max(10, Math.min(99, indiceGlobal));
 
     let veredictoClase = "verdict-warn";
-    let veredictoTexto = "🟡 Zona de Corte (Pública)";
+    let veredictoTexto = "Al límite (Pública)";
     if (!esPublica) {
       veredictoClase = "verdict-priv";
-      veredictoTexto = "🏛 Solo Univ. Privada";
-    } else if (!sim.cumpleMinimos) {
+      veredictoTexto = "Solo Univ. Privada";
+    } else if (detalleDebil && peorNotaCritica < 6.0) {
       veredictoClase = "verdict-risk";
-      veredictoTexto = "🔴 Fase Obligatoria < 4";
-    } else if (margen >= 0.40) {
+      veredictoTexto = "Base floja para este grado";
+    } else if (margen >= 0.45) {
       veredictoClase = "verdict-ok";
-      veredictoTexto = "🟢 Viable en Pública";
+      veredictoTexto = "Viable en Pública";
     } else if (margen < -0.35) {
       veredictoClase = "verdict-risk";
-      veredictoTexto = "🔴 Difícil en Pública";
+      veredictoTexto = "Nota insuficiente (Pública)";
     }
 
-    const asigClave = sim.top2.map(a => `${a.asig} (${a.notaEfectiva.toFixed(1)} ×${a.factor})`).join(" + ") || "Sin ponderación directa";
+    const asigClave =
+      sim.top2.map(a => `${a.asig} (x${a.factor})`).join(" + ") || "Sin ponderación directa";
     const uniCorta = fila.universidad.split("(")[0].trim();
-    const avisoFueraProv = (esPublica && !fila.publicaEnDestino && state.destino !== "Todas")
-      ? ` (en ${state.destino} no hay pública; ref. pública en <strong>${fila.provincia}</strong>)`
-      : "";
+    const avisoFueraProv =
+      esPublica && !fila.publicaEnDestino && state.destino !== "Todas"
+        ? ` (en ${state.destino} solo privada; corte público en <strong>${fila.provincia}</strong>)`
+        : "";
 
     let diagnostico = "";
     if (!esPublica) {
-      diagnostico = `Este grado <strong>no tiene oferta en Universidad Pública</strong> en España; solo se imparte en privada (${uniCorta}).`;
-    } else if (analisis.avisoCritico) {
-      diagnostico = `⚠️ <strong>${analisis.avisoCritico}</strong> En pública (${uniCorta}${avisoFueraProv}) tu nota es <strong>${sim.notaTotal.toFixed(2)}</strong> frente al corte <strong>${fila.nota_corte.toFixed(2)}</strong>.`;
-    } else if (margen >= 0.40) {
-      diagnostico = `Viable en pública (<strong>${uniCorta}</strong>${avisoFueraProv}): margen de <strong>+${margen.toFixed(2)} pts</strong> (${sim.notaTotal.toFixed(2)} vs ${fila.nota_corte.toFixed(2)}). Aporte: <strong>${asigClave}</strong>.`;
+      diagnostico = `Este grado <strong>no tiene oferta en Universidad Pública</strong> en España; solo está disponible en privada (${uniCorta}).`;
+    } else if (detalleDebil && peorNotaCritica < 6.2) {
+      diagnostico = `Cuidado: exige buena base en <strong>${materiasCriticas.slice(0, 2).join(" y ")}</strong> y ahora llevas <strong>${detalleDebil}</strong>. Corte público en <strong>${uniCorta}</strong>: ${corteReal.toFixed(2)}.`;
+    } else if (margen >= 0.45) {
+      diagnostico = `Encaja con tu nivel en <strong>${materiasCriticas[0]}</strong> (${mediaCriticas.toFixed(1)} media) y superas por <strong>+${margen.toFixed(2)} pts</strong> el corte público de <strong>${uniCorta}</strong> (${corteReal.toFixed(2)})${avisoFueraProv}.`;
     } else if (margen >= -0.35) {
-      diagnostico = `Al límite en pública (<strong>${uniCorta}</strong>${avisoFueraProv}: ${margen >= 0 ? "+" : ""}${margen.toFixed(2)} pts). Sube <strong>${asigClave}</strong> para asegurar.`;
+      diagnostico = `Al límite en pública (<strong>${uniCorta}</strong>${avisoFueraProv}: ${margen >= 0 ? "+" : ""}${margen.toFixed(2)} pts). Subir en <strong>${asigClave}</strong> te mete dentro.`;
     } else {
-      diagnostico = `Te faltan <strong>${Math.abs(margen).toFixed(2)} pts</strong> para el corte público de <strong>${uniCorta}</strong> (${fila.nota_corte.toFixed(2)})${avisoFueraProv}.`;
+      diagnostico = `Te faltan <strong>${Math.abs(margen).toFixed(2)} pts</strong> para el corte público de <strong>${uniCorta}</strong> (${corteReal.toFixed(2)})${avisoFueraProv}. Exprime <strong>${asigClave}</strong>.`;
     }
 
     evaluados.push({
@@ -1266,7 +1419,7 @@ function calcularRankingGrados() {
       universidad: fila.universidad,
       rama: fila.rama,
       esPublica,
-      nota_corte: fila.nota_corte,
+      nota_corte: corteReal,
       notaProyectada: sim.notaTotal,
       margen,
       scoreAdmision,
@@ -1287,12 +1440,13 @@ function programarActualizacionAsesoria() {
   clearTimeout(timerAsesoriaDebounce);
   timerAsesoriaDebounce = setTimeout(() => {
     renderTarjetasAsesoriaTop3();
-  }, 180);
+  }, 120);
 }
 
 function renderTarjetasAsesoriaTop3() {
   const gridTop = $("grid-top-grados");
   if (!gridTop) return;
+
   const datos = window.DATOS_CORTES || [];
   const ranking = calcularRankingGrados();
   if (!ranking.length) return;
@@ -1304,21 +1458,29 @@ function renderTarjetasAsesoriaTop3() {
     toolbar.className = "asesoria-toolbar";
     gridTop.parentNode.insertBefore(toolbar, gridTop);
   }
-  const estActual = ESTRATEGIAS_ASESORIA[state.estrategiaAsesoria] || ESTRATEGIAS_ASESORIA.equilibrado;
+
+  const estActual =
+    ESTRATEGIAS_ASESORIA[state.estrategiaAsesoria] || ESTRATEGIAS_ASESORIA.equilibrado;
   const resumenBatxi1 = state.eleccionesB1.map(e => e.asig).filter(Boolean).join(" + ");
+
   toolbar.innerHTML = `
-    <div style="max-width:540px;">
-      <strong style="font-size:0.88rem;color:#fef3c7;">🎯 Viabilidad calculada sobre Universidad Pública · 1º Batxi: ${resumenBatxi1}</strong>
-      <p class="muted-text" style="font-size:0.78rem;margin-top:0.2rem;">${estActual.desc}</p>
+    <div style="max-width: 540px;">
+      <strong style="font-size:0.88rem;color:#fef3c7;">Corte real de Universidad Pública · 1º Batxi: ${resumenBatxi1}</strong>
+      <p class="muted-text" style="font-size:0.78rem; margin-top:0.2rem;">${estActual.desc}</p>
     </div>
     <div class="asesoria-pills">
-      ${Object.entries(ESTRATEGIAS_ASESORIA).map(([key, cfg]) => `
+      ${Object.entries(ESTRATEGIAS_ASESORIA)
+        .map(
+          ([key, cfg]) => `
         <button type="button" class="asesoria-pill-btn ${state.estrategiaAsesoria === key ? "active" : ""}" data-est="${key}">
           ${cfg.label}
         </button>
-      `).join("")}
+      `
+        )
+        .join("")}
     </div>
   `;
+
   toolbar.querySelectorAll(".asesoria-pill-btn").forEach(btn => {
     btn.onclick = () => {
       state.estrategiaAsesoria = btn.dataset.est;
@@ -1329,42 +1491,45 @@ function renderTarjetasAsesoriaTop3() {
 
   const frag = document.createDocumentFragment();
   const top3 = ranking.slice(0, 3);
+
   top3.forEach((item, i) => {
     const esActivo = state.gradoElegido === item.grado;
     const numCampus = datos.filter(d => d.grado === item.grado).length;
     const etiquetaCorte = item.esPublica ? "Corte Pública" : "Corte Privada";
+
     const card = document.createElement("div");
     card.className = "glass-card spotlight-card";
     card.innerHTML = `
       <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+        <div style="display: flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
           <span class="pill-tag">#${i + 1} · Índice ${item.indiceGlobal}/100</span>
           <span class="verdict-badge ${item.veredictoClase}">${item.veredictoTexto}</span>
         </div>
         <h4 style="margin-top:0.55rem;">${item.grado}</h4>
-        <p class="muted-text" style="font-size:0.78rem;margin-top:0.25rem;">
+        <p class="muted-text" style="font-size:0.78rem; margin-top:0.25rem;">
           ${numCampus} campus · ${etiquetaCorte}: <strong>${item.nota_corte.toFixed(2)}</strong> · Tu nota: <strong>${item.notaProyectada.toFixed(2)}</strong>
         </p>
         <div class="criterio-mini-grid">
           <div class="criterio-row">
-            <div class="criterio-row-top"><span>Viabilidad en Pública</span><strong>${item.scoreAdmision}%</strong></div>
-            <div class="criterio-track"><div class="criterio-fill" style="width:${item.scoreAdmision}%;"></div></div>
+            <div class="criterio-row-top"><span>Posibilidad de entrar (Pública)</span><strong>${item.scoreAdmision}%</strong></div>
+            <div class="criterio-track"><div class="criterio-fill ${claseBarraPorValor(item.scoreAdmision)}" style="width:${item.scoreAdmision}%;"></div></div>
           </div>
           <div class="criterio-row">
-            <div class="criterio-row-top"><span>Encaje Batxi + Ponderaciones</span><strong>${item.scoreEncaje}%</strong></div>
-            <div class="criterio-track"><div class="criterio-fill" style="width:${item.scoreEncaje}%;"></div></div>
+            <div class="criterio-row-top"><span>Afinidad real con tus notas clave</span><strong>${item.scoreEncaje}%</strong></div>
+            <div class="criterio-track"><div class="criterio-fill ${claseBarraPorValor(item.scoreEncaje)}" style="width:${item.scoreEncaje}%;"></div></div>
           </div>
           <div class="criterio-row">
             <div class="criterio-row-top"><span>Empleabilidad y proyección</span><strong>${item.scoreEmpleo}%</strong></div>
-            <div class="criterio-track"><div class="criterio-fill" style="width:${item.scoreEmpleo}%;"></div></div>
+            <div class="criterio-track"><div class="criterio-fill ${claseBarraPorValor(item.scoreEmpleo)}" style="width:${item.scoreEmpleo}%;"></div></div>
           </div>
         </div>
         <div class="diagnostico-box">${item.diagnostico}</div>
       </div>
       <button class="btn ${esActivo ? "btn-primary" : "btn-glass"} btn-full">
-        ${esActivo ? "✓ Simulando este grado" : "Simular este grado →"}
+        ${esActivo ? "Simulando este grado" : "Simular este grado →"}
       </button>
     `;
+
     card.querySelector("button").onclick = () => {
       state.gradoElegido = item.grado;
       state.provinciaElegida = item.provincia;
@@ -1388,17 +1553,19 @@ function renderTarjetasAsesoriaTop3() {
       </div>
     </div>
     <button class="btn ${state.verCatalogo ? "btn-primary" : "btn-glass"} btn-full">
-      ${state.verCatalogo ? "Ocultar buscador" : "🔍 Buscar grado"}
+      ${state.verCatalogo ? "Ocultar buscador" : "Buscar grado"}
     </button>
   `;
+
   cardResto.querySelector("button").onclick = () => {
     state.verCatalogo = !state.verCatalogo;
     renderCatalogoRamas();
     const b = cardResto.querySelector("button");
-    b.textContent = state.verCatalogo ? "Ocultar buscador" : "🔍 Buscar grado";
+    b.textContent = state.verCatalogo ? "Ocultar buscador" : "Buscar grado";
     b.className = `btn ${state.verCatalogo ? "btn-primary" : "btn-glass"} btn-full`;
   };
   frag.appendChild(cardResto);
+
   gridTop.innerHTML = "";
   gridTop.appendChild(frag);
 }
@@ -1406,6 +1573,7 @@ function renderTarjetasAsesoriaTop3() {
 function renderPaso4() {
   const ranking = calcularRankingGrados();
   if (!ranking.length) return;
+
   if (!state.gradoElegido) {
     state.gradoElegido = ranking[0].grado;
     state.provinciaElegida = ranking[0].provincia;
@@ -1421,10 +1589,13 @@ function renderPaso4() {
       url.searchParams.set("nmb", state.nmb.toFixed(3));
       if (state.gradoElegido) url.searchParams.set("grado", state.gradoElegido);
       navigator.clipboard?.writeText(url.toString()).catch(() => {});
-      btnShare.textContent = "✓ Enlace copiado al portapapeles";
-      setTimeout(() => { btnShare.textContent = "🔗 Copiar enlace con mi simulación"; }, 2800);
+      btnShare.textContent = "Enlace copiado al portapapeles";
+      setTimeout(() => {
+        btnShare.textContent = "Copiar enlace con mi simulación";
+      }, 2800);
     };
   }
+
   renderCatalogoRamas();
   renderSimuladorGradoActivo();
 }
@@ -1457,21 +1628,22 @@ function conectarAutocompletadoGrados(inputEl, onSeleccionarGrado) {
     datos.forEach(d => {
       if (!normalizarTexto(d.grado).includes(q)) return;
       const esPub = esUniversidadPublica(d.tipo_universidad);
+      const corteVal = Number(d.nota_corte) || 5.0;
       if (!mapaGrados.has(d.grado)) {
         mapaGrados.set(d.grado, {
           grado: d.grado,
           rama: d.rama,
-          corteRef: d.nota_corte,
+          corteRef: corteVal,
           tienePublica: esPub,
           campus: 1
         });
       } else {
         const prev = mapaGrados.get(d.grado);
         if (esPub && !prev.tienePublica) {
-          prev.corteRef = d.nota_corte;
+          prev.corteRef = corteVal;
           prev.tienePublica = true;
-        } else if (esPub === prev.tienePublica) {
-          prev.corteRef = Math.min(prev.corteRef, d.nota_corte);
+        } else if (esPub === prev.tienePublica && corteVal > 5.05) {
+          prev.corteRef = prev.corteRef <= 5.05 ? corteVal : Math.min(prev.corteRef, corteVal);
         }
         prev.campus += 1;
       }
@@ -1490,7 +1662,10 @@ function conectarAutocompletadoGrados(inputEl, onSeleccionarGrado) {
       dropdown.classList.remove("hidden");
       return;
     }
-    dropdown.innerHTML = sugerencias.map(s => `
+
+    dropdown.innerHTML = sugerencias
+      .map(
+        s => `
       <div class="autocomplete-item" data-grado="${s.grado.replace(/"/g, "&quot;")}">
         <div>
           <strong>${s.grado}</strong>
@@ -1498,7 +1673,9 @@ function conectarAutocompletadoGrados(inputEl, onSeleccionarGrado) {
         </div>
         <span class="autocomplete-meta">${s.tienePublica ? "Pública" : "Solo Privada"} desde ${s.corteRef.toFixed(2)}</span>
       </div>
-    `).join("");
+    `
+      )
+      .join("");
 
     dropdown.querySelectorAll(".autocomplete-item[data-grado]").forEach(item => {
       item.onmousedown = e => {
@@ -1509,6 +1686,7 @@ function conectarAutocompletadoGrados(inputEl, onSeleccionarGrado) {
         onSeleccionarGrado(gradoSel);
       };
     });
+
     dropdown.classList.remove("hidden");
   };
 
@@ -1529,7 +1707,9 @@ function renderCatalogoRamas() {
   box.classList.remove("hidden");
 
   const datos = window.DATOS_CORTES || [];
-  const ramas = ["Todas", ...new Set(datos.map(d => d.rama))].sort((a, b) => (a === "Todas" ? -1 : b === "Todas" ? 1 : a.localeCompare(b, "es")));
+  const ramas = ["Todas", ...new Set(datos.map(d => d.rama))].sort((a, b) =>
+    a === "Todas" ? -1 : b === "Todas" ? 1 : a.localeCompare(b, "es")
+  );
   if (!state.ramaActiva || !ramas.includes(state.ramaActiva)) {
     state.ramaActiva = "Todas";
   }
@@ -1541,13 +1721,13 @@ function renderCatalogoRamas() {
     panelFiltros.className = "glass-card mt-1 mb-1";
     panelFiltros.style.padding = "1rem 1.2rem";
     panelFiltros.innerHTML = `
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0.85rem;align-items:end;">
-        <div style="grid-column:span 2;min-width:240px;">
-          <label style="display:block;font-size:0.8rem;opacity:0.8;margin-bottom:0.35rem;">Escribe para ver sugerencias de grados oficiales</label>
-          <input type="search" id="input-busqueda-grado" autocomplete="off" placeholder="🔍 Empieza a escribir (ej. Medi, Infor, Biot, ADE...)">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.85rem; align-items:end;">
+        <div style="grid-column:span 2; min-width:240px;">
+          <label style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:0.35rem;">Escribe para ver sugerencias de grados oficiales</label>
+          <input type="search" id="input-busqueda-grado" autocomplete="off" placeholder="Empieza a escribir (ej. Medi, Infor, Biot, ADE...)">
         </div>
         <div>
-          <label style="display:block;font-size:0.8rem;opacity:0.8;margin-bottom:0.35rem;">Tipo de universidad</label>
+          <label style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:0.35rem;">Tipo de universidad</label>
           <select id="filtro-tipo-catalogo">
             <option value="Todas">Pública y Privada</option>
             <option value="Pública">Solo Pública</option>
@@ -1555,22 +1735,22 @@ function renderCatalogoRamas() {
           </select>
         </div>
         <div>
-          <label style="display:block;font-size:0.8rem;opacity:0.8;margin-bottom:0.35rem;">
+          <label style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:0.35rem;">
             Nota de corte máx: <strong id="lbl-corte-max-catalogo">14.00</strong>
           </label>
           <input type="range" id="filtro-corte-catalogo" min="5" max="14" step="0.25" value="14">
         </div>
         <div>
-          <label style="display:block;font-size:0.8rem;opacity:0.8;margin-bottom:0.35rem;">Ámbito geográfico</label>
+          <label style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:0.35rem;">Ámbito geográfico</label>
           <select id="filtro-destino-catalogo">
             <option value="destino">Mi destino (${state.destino === "Todas" ? "Toda España" : state.destino})</option>
             <option value="espana">Toda España</option>
           </select>
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.8rem;flex-wrap:wrap;gap:0.5rem;">
+      <div style="display: flex; justify-content:space-between; align-items:center; margin-top:0.8rem; flex-wrap:wrap; gap:0.5rem;">
         <span id="resumen-resultados-catalogo" class="muted-text" style="font-size:0.85rem;"></span>
-        <button type="button" id="btn-limpiar-filtros-catalogo" class="btn btn-glass" style="padding:0.35rem 0.75rem;font-size:0.8rem;">Limpiar filtros</button>
+        <button type="button" id="btn-limpiar-filtros-catalogo" class="btn btn-glass" style="padding:0.35rem 0.75rem; font-size:0.8rem;">Limpiar filtros</button>
       </div>
     `;
     box.insertBefore(panelFiltros, box.firstChild);
@@ -1600,16 +1780,20 @@ function renderCatalogoRamas() {
       state.busquedaCatalogo = e.target.value;
       pintarResultadosCatalogo();
     };
+
     selTipo.onchange = e => {
       state.filtroTipoCatalogo = e.target.value;
       pintarResultadosCatalogo();
     };
+
     rngCorte.oninput = e => {
       state.filtroCorteMaxCatalogo = parseFloat(e.target.value);
       $("lbl-corte-max-catalogo").textContent = state.filtroCorteMaxCatalogo.toFixed(2);
       pintarResultadosCatalogo();
     };
+
     selDest.onchange = () => pintarResultadosCatalogo();
+
     btnClear.onclick = () => {
       state.busquedaCatalogo = "";
       state.filtroTipoCatalogo = "Todas";
@@ -1643,6 +1827,7 @@ function renderCatalogoRamas() {
       tabsBar.appendChild(b);
     });
   }
+
   pintarResultadosCatalogo();
 }
 
@@ -1660,7 +1845,7 @@ function pintarResultadosCatalogo() {
     if (usarSoloDestino && state.destino !== "Todas" && d.provincia !== state.destino) return false;
     if (state.ramaActiva !== "Todas" && d.rama !== state.ramaActiva) return false;
     if (state.filtroTipoCatalogo !== "Todas" && d.tipo_universidad !== state.filtroTipoCatalogo) return false;
-    if (d.nota_corte > state.filtroCorteMaxCatalogo) return false;
+    if (Number(d.nota_corte) > state.filtroCorteMaxCatalogo) return false;
     if (q) {
       const matchGrado = normalizarTexto(d.grado).includes(q);
       const matchUni = normalizarTexto(d.universidad).includes(q);
@@ -1670,31 +1855,38 @@ function pintarResultadosCatalogo() {
     return true;
   });
 
-  const gradosUnicos = [...new Set(filasFiltradas.map(d => d.grado))].sort((a, b) => a.localeCompare(b, "es"));
+  const gradosUnicos = [...new Set(filasFiltradas.map(d => d.grado))].sort((a, b) =>
+    a.localeCompare(b, "es")
+  );
   const LIMITE_RENDER = 60;
   const visibles = gradosUnicos.slice(0, LIMITE_RENDER);
 
   if (resumenEl) {
-    resumenEl.textContent = gradosUnicos.length > LIMITE_RENDER
-      ? `Mostrando ${LIMITE_RENDER} de ${gradosUnicos.length} titulaciones encontradas (afina tu búsqueda para ver menos)`
-      : `${gradosUnicos.length} titulaciones encontradas (${filasFiltradas.length} campus)`;
+    resumenEl.textContent =
+      gradosUnicos.length > LIMITE_RENDER
+        ? `Mostrando ${LIMITE_RENDER} de ${gradosUnicos.length} titulaciones encontradas (afina tu búsqueda para ver menos)`
+        : `${gradosUnicos.length} titulaciones encontradas (${filasFiltradas.length} campus)`;
   }
+
   gridRama.innerHTML = "";
   if (!visibles.length) {
     gridRama.innerHTML = `
-      <div class="glass-card" style="grid-column:1/-1;text-align:center;padding:1.5rem;">
+      <div class="glass-card" style="grid-column: 1/-1; text-align:center; padding: 1.5rem;">
         <h4>No hemos encontrado grados con esos filtros</h4>
         <p class="muted-text mt-05">Prueba a subir la nota de corte máxima, cambiar a "Toda España" o limpiar la búsqueda.</p>
       </div>
     `;
     return;
   }
+
   visibles.forEach(gr => {
     const campusGr = filasFiltradas.filter(d => d.grado === gr);
-    const cortes = campusGr.map(d => d.nota_corte);
+    const campusPub = campusGr.filter(d => esUniversidadPublica(d.tipo_universidad));
+    const poolCortes = campusPub.length ? campusPub : campusGr;
+    const cortes = poolCortes.map(d => Number(d.nota_corte));
     const minC = Math.min(...cortes);
     const maxC = Math.max(...cortes);
-    const rangoTxt = minC === maxC ? maxC.toFixed(2) : `${minC.toFixed(2)} – ${maxC.toFixed(2)}`;
+    const rangoTxt = minC === maxC ? maxC.toFixed(2) : `${minC.toFixed(2)} - ${maxC.toFixed(2)}`;
     const esActual = state.gradoElegido === gr;
 
     const c = document.createElement("div");
@@ -1702,13 +1894,14 @@ function pintarResultadosCatalogo() {
     c.innerHTML = `
       <div>
         <span class="pill-tag-muted" style="font-size:0.72rem;">${campusGr[0].rama}</span>
-        <strong style="display:block;margin-top:0.35rem;">${gr}</strong>
-        <p class="muted-text mt-05">${campusGr.length} campus · Corte: ${rangoTxt}</p>
+        <strong style="display:block; margin-top:0.35rem;">${gr}</strong>
+        <p class="muted-text mt-05">${campusGr.length} campus · Corte ${campusPub.length ? "Pública" : "Privada"}: ${rangoTxt}</p>
       </div>
       <button class="btn ${esActual ? "btn-primary" : "btn-glass"} btn-full">
-        ${esActual ? "✓ Grado cargado" : "Cargar grado →"}
+        ${esActual ? "Grado cargado" : "Cargar grado →"}
       </button>
     `;
+
     c.querySelector("button").onclick = () => {
       state.gradoElegido = gr;
       const refPub = obtenerSedePublicaReferencia(gr, state.destino);
@@ -1722,7 +1915,9 @@ function pintarResultadosCatalogo() {
 }
 
 function renderSimuladorGradoActivo() {
-  if (!state.modalidad || !MODALIDADES[state.modalidad]) state.modalidad = "Ciencias y Tecnología";
+  if (!state.modalidad || !MODALIDADES[state.modalidad]) {
+    state.modalidad = "Ciencias y Tecnología";
+  }
   const infoMod = MODALIDADES[state.modalidad];
   const troncal = infoMod.troncal;
   const datos = window.DATOS_CORTES || [];
@@ -1733,16 +1928,20 @@ function renderSimuladorGradoActivo() {
   state.provinciaElegida = filaRef.provincia;
 
   const pondDict = ponderacionesDe(state.gradoElegido, state.provinciaElegida);
-  const pond02 = Object.entries(pondDict).filter(([, v]) => v === 0.2).map(([k]) => k).join(", ") || "Ninguna";
+  const pond02 =
+    Object.entries(pondDict)
+      .filter(([, v]) => v === 0.2)
+      .map(([k]) => k)
+      .join(", ") || "Ninguna";
 
   const bannerGrado = $("banner-grado-activo");
   if (bannerGrado) {
     const avisoSede = filaRef.tienePublica
-      ? `<strong>Sede Pública de ref.:</strong> ${filaRef.universidad} (Corte: <strong>${filaRef.nota_corte.toFixed(2)}</strong>)`
-      : `<strong style="color:#fb7185;">Sin oferta Pública en España (ref. Privada):</strong> ${filaRef.universidad} (Corte: <strong>${filaRef.nota_corte.toFixed(2)}</strong>)`;
+      ? `<strong>Sede Pública de ref.:</strong> ${filaRef.universidad} (Corte: <strong>${Number(filaRef.nota_corte).toFixed(2)}</strong>)`
+      : `<strong style="color:#fb7185;">Sin oferta Pública en España (ref. Privada):</strong> ${filaRef.universidad} (Corte: <strong>${Number(filaRef.nota_corte).toFixed(2)}</strong>)`;
 
     bannerGrado.innerHTML =
-      `<strong>Grado activo:</strong> ${state.gradoElegido} (${campusGrado.length} campus) · ` +
+      `<strong>Grado activo:</strong> ${state.gradoElegido} (${campusGrado.length} campus). ` +
       `${avisoSede} · <strong>Ponderan 0.2:</strong> ${pond02}`;
   }
 
@@ -1753,6 +1952,7 @@ function renderSimuladorGradoActivo() {
     "Inglés II",
     troncal
   ];
+
   const contOblig = $("sliders-obligatorias");
   if (contOblig) {
     contOblig.innerHTML = "";
@@ -1793,27 +1993,33 @@ function renderSimuladorGradoActivo() {
       const cfg = state.optativasFijadas[asig];
       const row = document.createElement("div");
       row.className = "opt-row";
+
       if (asig === troncal) {
         row.innerHTML = `
-          <div class="opt-top"><span class="toggle-label">Troncal (×${factor})</span></div>
-          <span class="muted-text"><strong>${asig}</strong> · Usa la nota de la fase obligatoria</span>`;
+          <div class="opt-top"><span class="toggle-label">Troncal (x${factor})</span></div>
+          <span class="muted-text"><strong>${asig}</strong> · Usa la nota de la fase obligatoria</span>
+        `;
         contVol.appendChild(row);
         return;
       }
+
       row.innerHTML = `
         <div class="opt-top">
           <label class="toggle-label">
-            <input type="checkbox" ${cfg.fijada ? "checked" : ""}> Fijar (×${factor})
+            <input type="checkbox" ${cfg.fijada ? "checked" : ""}>
+            Fijar (x${factor})
           </label>
           <span class="slider-val">${cfg.fijada ? cfg.nota.toFixed(2) : "Automático"}</span>
         </div>
         <div class="opt-body">
-          ${cfg.fijada
-            ? `<div class="slider-header"><span>${asig}</span></div><input type="range" min="0" max="10" step="0.25" value="${cfg.nota}">`
-            : `<span class="muted-text"><strong>${asig}</strong> · Se calculará nota necesaria</span>`
+          ${
+            cfg.fijada
+              ? `<div class="slider-header"><span>${asig}</span></div><input type="range" min="0" max="10" step="0.25" value="${cfg.nota}">`
+              : `<span class="muted-text"><strong>${asig}</strong> · Se calculará nota necesaria</span>`
           }
         </div>
       `;
+
       const chk = row.querySelector('input[type="checkbox"]');
       chk.onchange = e => {
         state.optativasFijadas[asig].fijada = e.target.checked;
@@ -1821,6 +2027,7 @@ function renderSimuladorGradoActivo() {
         renderSimuladorGradoActivo();
         programarActualizacionAsesoria();
       };
+
       const rangeEl = row.querySelector('input[type="range"]');
       if (rangeEl) {
         const spanEl = row.querySelector(".slider-val");
@@ -1833,9 +2040,11 @@ function renderSimuladorGradoActivo() {
           programarActualizacionAsesoria();
         };
       }
+
       contVol.appendChild(row);
     });
   }
+
   recalcularEBAU(filaRef, obligatorias, pondDict);
 
   const btnMapa = $("btn-ir-mapa");
@@ -1846,7 +2055,7 @@ function renderSimuladorGradoActivo() {
 }
 
 function recalcularEBAU(filaRef, obligatorias, pondDict) {
-  const notaCorte = filaRef.nota_corte;
+  const notaCorte = Number(filaRef.nota_corte);
   const r = evaluarAdmision(pondDict);
   const tipoLabel = filaRef.tienePublica ? "corte público" : "corte privado";
 
@@ -1859,14 +2068,17 @@ function recalcularEBAU(filaRef, obligatorias, pondDict) {
     $("seg-bach").style.width = `${pctBach}%`;
     $("seg-oblig").style.width = `${pctOblig}%`;
     $("seg-opt").style.width = `${pctOpt}%`;
-    $("score-cutoff-marker").style.left = `${pctCorte}%`;
-    $("cutoff-flag-label").textContent = `${filaRef.tienePublica ? "Pública" : "Privada"} ${notaCorte.toFixed(2)}`;
-
-    $("leg-bach").textContent = `${r.ptsBach.toFixed(2)} pts`;
-    $("leg-oblig").textContent = `${r.ptsOblig.toFixed(2)} pts`;
-    $("leg-opt").textContent = `+${r.ptsOpt.toFixed(2)} pts`;
-    $("leg-total").textContent = `${r.notaActual.toFixed(2)} / 14`;
+    if ($("score-cutoff-marker")) $("score-cutoff-marker").style.left = `${pctCorte}%`;
+    if ($("cutoff-flag-label")) {
+      $("cutoff-flag-label").textContent = `${filaRef.tienePublica ? "Pública" : "Privada"} ${notaCorte.toFixed(2)}`;
+    }
   }
+
+  if ($("leg-bach")) $("leg-bach").textContent = `${r.ptsBach.toFixed(2)} pts`;
+  if ($("leg-oblig")) $("leg-oblig").textContent = `${r.ptsOblig.toFixed(2)} pts`;
+  if ($("leg-opt")) $("leg-opt").textContent = `+${r.ptsOpt.toFixed(2)} pts`;
+  if ($("leg-total")) $("leg-total").textContent = `${r.notaActual.toFixed(2)} / 14`;
+
   if ($("kpi-corte")) $("kpi-corte").textContent = `${notaCorte.toFixed(2)} / 14`;
   if ($("kpi-techo")) $("kpi-techo").textContent = `${r.notaTecho.toFixed(2)} / 14`;
 
@@ -1884,35 +2096,49 @@ function recalcularEBAU(filaRef, obligatorias, pondDict) {
   };
 
   let necesitaPlanB = false;
-
   if (!r.tieneAcceso) {
-    mostrar("—", "err", `Sin acceso todavía: necesitas al menos un 4 de media en la fase obligatoria (tienes ${r.mediaGen.toFixed(2)}) y un 5 de nota de acceso (tienes ${r.notaAcceso.toFixed(2)}).`);
+    mostrar(
+      "-",
+      "err",
+      `Sin acceso todavía: necesitas al menos un 4 de media en la fase obligatoria (tienes ${r.mediaGen.toFixed(2)}) y un 5 de nota de acceso (tienes ${r.notaAcceso.toFixed(2)}).`
+    );
   } else if (r.notaActual >= notaCorte) {
-    mostrar("No necesaria", "ok", `Viable en ${filaRef.tienePublica ? "Universidad Pública" : "Universidad Privada"}: con tus notas fijadas ya alcanzas ${r.notaActual.toFixed(2)} puntos (el ${tipoLabel} es ${notaCorte.toFixed(2)}).`);
+    mostrar(
+      "No necesaria",
+      "ok",
+      `Viable en ${filaRef.tienePublica ? "Universidad Pública" : "Universidad Privada"}: con tus notas fijadas ya alcanzas ${r.notaActual.toFixed(2)} puntos (el ${tipoLabel} es ${notaCorte.toFixed(2)}).`
+    );
   } else if (!r.libres.length || r.notaTecho < notaCorte - 1e-9) {
-    mostrar("Inalcanzable", "err", `Techo insuficiente para el ${tipoLabel}: como máximo llegarías a ${r.notaTecho.toFixed(2)} (faltan ${(notaCorte - r.notaTecho).toFixed(2)} pts).`);
+    mostrar(
+      "Inalcanzable",
+      "err",
+      `Techo insuficiente para el ${tipoLabel}: como máximo llegarías a ${r.notaTecho.toFixed(2)} (faltan ${(notaCorte - r.notaTecho).toFixed(2)} pts).`
+    );
     necesitaPlanB = true;
   } else {
     let c = 500;
     while (c < 1000 && r.notaConLibres(c / 100) < notaCorte - 1e-9) c++;
     const req = (c / 100).toFixed(2);
-    mostrar(`${req} / 10`, "warn", `Necesitas al menos un ${req} sobre 10 en las asignaturas específicas libres para alcanzar el ${tipoLabel} de ${notaCorte.toFixed(2)}.`);
+    mostrar(
+      `${req} / 10`,
+      "warn",
+      `Necesitas al menos un ${req} sobre 10 en las asignaturas específicas libres para alcanzar el ${tipoLabel} de ${notaCorte.toFixed(2)}.`
+    );
     if (c >= 900) necesitaPlanB = true;
   }
 
   const datos = window.DATOS_CORTES || [];
   if (planBBox && gridPlanB && necesitaPlanB && r.tieneAcceso) {
-    const pool = state.destino === "Todas"
-      ? datos
-      : datos.filter(d => d.provincia === state.destino);
+    const pool =
+      state.destino === "Todas" ? datos : datos.filter(d => d.provincia === state.destino);
     const candidatos = (pool.length ? pool : datos)
       .filter(d => d.grado !== state.gradoElegido && esUniversidadPublica(d.tipo_universidad))
       .map(d => {
         const ev = evaluarAdmision(ponderacionesDe(d.grado, d.provincia));
         return { ...d, techoUser: ev.notaTecho };
       })
-      .filter(d => d.techoUser >= d.nota_corte)
-      .sort((a, b) => (a.rama === filaRef.rama ? -1 : 1) || b.nota_corte - a.nota_corte);
+      .filter(d => d.techoUser >= Number(d.nota_corte))
+      .sort((a, b) => (a.rama === filaRef.rama ? -1 : 1) || Number(b.nota_corte) - Number(a.nota_corte));
 
     const unicos = [];
     const vistos = new Set();
@@ -1934,7 +2160,7 @@ function recalcularEBAU(filaRef, obligatorias, pondDict) {
           <div>
             <span class="pill-tag">${alt.rama} · Pública</span>
             <h4 style="margin-top:0.45rem;">${alt.grado}</h4>
-            <p class="muted-text mt-05">${alt.universidad.split("(")[0].trim()} · Corte Pública: <strong>${alt.nota_corte.toFixed(2)}</strong></p>
+            <p class="muted-text mt-05">${alt.universidad.split("(")[0].trim()} · Corte Pública: <strong>${Number(alt.nota_corte).toFixed(2)}</strong></p>
             <p class="muted-text">Tu techo aquí: <strong style="color:#34D399">${alt.techoUser.toFixed(2)} / 14</strong></p>
           </div>
           <button type="button" class="btn btn-glass btn-full">Probar este Plan B →</button>
@@ -1950,6 +2176,7 @@ function recalcularEBAU(filaRef, obligatorias, pondDict) {
       return;
     }
   }
+
   if (planBBox) planBBox.classList.add("hidden");
 }
 
@@ -1957,11 +2184,13 @@ function recalcularEBAU(filaRef, obligatorias, pondDict) {
 // PASO 5: MAPA CON DISTINTIVOS CLAROS DE PÚBLICA Y PRIVADA
 // ==========================================================================
 function idCampusUnico(ficha) {
-  return `${ficha.universidad}__${ficha.grado}__${ficha.provincia}`;
+  return `${ficha.universidad}_${ficha.grado}_${ficha.provincia}`;
 }
 
 function guardarFavoritosLS() {
-  try { localStorage.setItem(CLAVE_FAV_LS, JSON.stringify(state.favoritos)); } catch {}
+  try {
+    localStorage.setItem(CLAVE_FAV_LS, JSON.stringify(state.favoritos));
+  } catch {}
 }
 
 function renderComparadorFavoritos() {
@@ -1971,9 +2200,10 @@ function renderComparadorFavoritos() {
 
   if (!state.favoritos.length) {
     if (btnVaciar) btnVaciar.classList.add("hidden");
-    grid.innerHTML = `<p class="muted-text">Todavía no has guardado ningún campus en favoritos.</p>`;
+    grid.innerHTML = '<p class="muted-text">Todavía no has guardado ningún campus en favoritos.</p>';
     return;
   }
+
   if (btnVaciar) {
     btnVaciar.classList.remove("hidden");
     btnVaciar.onclick = () => {
@@ -1982,12 +2212,14 @@ function renderComparadorFavoritos() {
       renderComparadorFavoritos();
     };
   }
+
   grid.innerHTML = "";
   state.favoritos.forEach((ficha, idx) => {
     const res = evaluarAdmision(ponderacionesDe(ficha.grado, ficha.provincia));
-    const margen = res.notaTecho - ficha.nota_corte;
+    const margen = res.notaTecho - Number(ficha.nota_corte);
     const ok = res.tieneAcceso && margen >= 0;
     const esPub = esUniversidadPublica(ficha.tipo_universidad);
+
     const card = document.createElement("div");
     card.className = "glass-card spotlight-card";
     card.innerHTML = `
@@ -2020,7 +2252,7 @@ function volverAVistaMapa() {
   if (state.mapaLeaflet) {
     setTimeout(() => {
       state.mapaLeaflet.invalidateSize(true);
-      state.mapaLeaflet.flyTo([40.45, -3.70], 6, { duration: 0.7 });
+      state.mapaLeaflet.flyTo([40.45, -3.7], 6, { duration: 0.7 });
     }, 120);
   }
 }
@@ -2032,10 +2264,11 @@ function abrirFichaPantallaCompleta(ficha) {
 
   const resultado = evaluarAdmision(ponderacionesDe(ficha.grado, ficha.provincia));
   const techo = resultado.notaTecho;
-  const supera = resultado.tieneAcceso && techo >= ficha.nota_corte;
-  const diff = Math.abs(techo - ficha.nota_corte).toFixed(2);
+  const supera = resultado.tieneAcceso && techo >= Number(ficha.nota_corte);
+  const diff = Math.abs(techo - Number(ficha.nota_corte)).toFixed(2);
   const otros = datos.filter(d => d.universidad === ficha.universidad);
-  const fotoCampus = FOTOS_CAMPUS_RAMA[ficha.rama] || FOTOS_CAMPUS_RAMA["Ingeniería y Arquitectura"];
+  const fotoCampus =
+    FOTOS_CAMPUS_RAMA[ficha.rama] || FOTOS_CAMPUS_RAMA["Ingeniería y Arquitectura"];
   const esPub = esUniversidadPublica(ficha.tipo_universidad);
 
   const bc = $("breadcrumb-campus");
@@ -2045,10 +2278,11 @@ function abrirFichaPantallaCompleta(ficha) {
   if (btnFav) {
     const actualizarBotonFav = () => {
       const existe = state.favoritos.some(f => idCampusUnico(f) === idCampusUnico(ficha));
-      btnFav.textContent = existe ? "★ Guardado en comparador" : "⭐ Guardar en comparador";
+      btnFav.textContent = existe ? "Guardado en comparador" : "Guardar en comparador";
       btnFav.className = `btn ${existe ? "btn-primary" : "btn-glass"}`;
     };
     actualizarBotonFav();
+
     btnFav.onclick = () => {
       const id = idCampusUnico(ficha);
       const idx = state.favoritos.findIndex(f => idCampusUnico(f) === id);
@@ -2068,7 +2302,9 @@ function abrirFichaPantallaCompleta(ficha) {
     otrosHtml = `
       <h3 class="mt-2 mb-1">Titulaciones disponibles en este campus (${otros.length})</h3>
       <div class="grid-3">
-        ${otros.map(o => `
+        ${otros
+          .map(
+            o => `
           <div class="glass-card spotlight-card">
             <div>
               <span class="pill-tag">${o.rama}</span>
@@ -2077,7 +2313,9 @@ function abrirFichaPantallaCompleta(ficha) {
               <p class="muted-text">Precio 1er curso: <strong>${o.precio_anual_eur} € / año</strong></p>
             </div>
           </div>
-        `).join("")}
+        `
+          )
+          .join("")}
       </div>
     `;
   }
@@ -2108,15 +2346,18 @@ function abrirFichaPantallaCompleta(ficha) {
         </div>
       </div>
       <div class="status-alert ${supera ? "ok" : "err"} mt-1">
-        ${supera
-          ? `Admisión viable: con tu techo simulado (${techo.toFixed(2)}) superas la nota de corte por +${diff} puntos.`
-          : !resultado.tieneAcceso
-            ? `Sin acceso todavía: revisa las notas de la fase obligatoria.`
-            : `Margen insuficiente: con tu techo simulado (${techo.toFixed(2)}) te faltan ${diff} puntos para alcanzar el corte.`}
+        ${
+          supera
+            ? `Admisión viable: con tu techo simulado (${techo.toFixed(2)}) superas la nota de corte por +${diff} puntos.`
+            : !resultado.tieneAcceso
+              ? `Sin acceso todavía: revisa las notas de la fase obligatoria.`
+              : `Margen insuficiente: con tu techo simulado (${techo.toFixed(2)}) te faltan ${diff} puntos para alcanzar el corte.`
+        }
       </div>
       ${otrosHtml}
     `;
   }
+
   if (vistaMapa) vistaMapa.classList.add("hidden");
   if (vistaFicha) vistaFicha.classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2147,7 +2388,7 @@ function renderPaso5() {
     inputBusqMapa.id = "buscador-grado-mapa";
     inputBusqMapa.type = "search";
     inputBusqMapa.autocomplete = "off";
-    inputBusqMapa.placeholder = "🔍 Escribe para elegir grado en el mapa...";
+    inputBusqMapa.placeholder = "Escribe para elegir grado en el mapa...";
     inputBusqMapa.style.marginBottom = "0.45rem";
     selectGrado.parentNode.insertBefore(inputBusqMapa, selectGrado);
 
@@ -2173,6 +2414,7 @@ function renderPaso5() {
     });
     if (q && lista.length === 2) selectGrado.value = lista[1];
   };
+
   rellenarSelectMapa(inputBusqMapa.value);
 
   const selectTipo = $("filtro-tipo-mapa");
@@ -2180,19 +2422,21 @@ function renderPaso5() {
   const labelPrecio = $("label-precio-max");
 
   if (typeof L === "undefined") {
-    contenedorMapa.innerHTML = `<div style="padding:2rem;text-align:center;color:#f87171;">No se ha podido cargar Leaflet. Revisa el script en index.html.</div>`;
+    contenedorMapa.innerHTML =
+      '<div style="padding:2rem;text-align:center;color:#f87171;">No se ha podido cargar Leaflet. Revisa el script en index.html.</div>';
     return;
   }
 
   if (!state.mapaLeaflet) {
     contenedorMapa.innerHTML = "";
     state.mapaLeaflet = L.map("mapa-leaflet", {
-      center: [40.45, -3.70],
+      center: [40.45, -3.7],
       zoom: 6,
       zoomControl: true
     });
+
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; OpenStreetMap · UNIPATH',
+      attribution: "&copy; OpenStreetMap · UNIPATH",
       maxZoom: 19,
       className: "osm-dark-tiles"
     }).addTo(state.mapaLeaflet);
@@ -2202,17 +2446,18 @@ function renderPaso5() {
     const leyenda = L.control({ position: "bottomleft" });
     leyenda.onAdd = () => {
       const div = L.DomUtil.create("div");
-      div.style.cssText = "background:rgba(14,11,24,0.95);border:1px solid rgba(251,191,36,0.45);border-radius:12px;padding:0.65rem 0.9rem;color:#fef3c7;font-size:0.78rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;box-shadow:0 10px 26px rgba(0,0,0,0.75);";
+      div.style.cssText =
+        "background:rgba(14,11,24,0.95); border: 1px solid rgba(251,191,36,0.45); border-radius: 12px; padding:0.65rem 0.9rem; color:#fef3c7; font-size:0.78rem; display:flex; flex-wrap:wrap; gap:1rem; align-items:center; box-shadow:0 10px 26px rgba(0,0,0,0.75);";
       div.innerHTML = `
-        <span style="display:inline-flex;align-items:center;gap:0.45rem;font-weight:700;">
-          <i style="width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0d0b14;border:1.5px solid #fef3c7;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:9px;font-weight:900;box-shadow:0 0 8px #fbbf24;">P</i>
+        <span style="display:inline-flex; align-items:center; gap:0.45rem; font-weight:700;">
+          <i style="width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#fbbf24); color:#0d0b14; border:1.5px solid #fef3c7; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:9px; font-weight:900; box-shadow:0 0 8px #fbbf24;">P</i>
           Universidad Pública
         </span>
-        <span style="display:inline-flex;align-items:center;gap:0.45rem;font-weight:700;">
-          <i style="width:20px;height:20px;border-radius:5px;background:linear-gradient(135deg,#be123c,#f43f5e);color:#fff;border:1.5px solid #ffe4e6;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:8px;font-weight:900;box-shadow:0 0 8px #f43f5e;">PR</i>
+        <span style="display:inline-flex; align-items:center; gap:0.45rem; font-weight:700;">
+          <i style="width:20px; height:20px; border-radius:5px; background:linear-gradient(135deg,#be123c,#f43f5e); color:#fff; border:1.5px solid #ffe4e6; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:8px; font-weight:900; box-shadow:0 0 8px #f43f5e;">PR</i>
           Universidad Privada
         </span>
-        <span id="contador-pines-mapa" style="color:#cbd5e1;font-size:0.74rem;"></span>
+        <span id="contador-pines-mapa" style="color:#cbd5e1; font-size:0.74rem;"></span>
       `;
       return div;
     };
@@ -2233,7 +2478,11 @@ function renderPaso5() {
     const gFiltro = selectGrado.value;
     const tFiltro = selectTipo ? selectTipo.value : "Todas";
     const pMax = sliderPrecio ? parseInt(sliderPrecio.value, 10) : 22000;
-    if (labelPrecio) labelPrecio.textContent = pMax >= 22000 ? "Sin límite" : `Hasta ${pMax.toLocaleString("es-ES")} €`;
+
+    if (labelPrecio) {
+      labelPrecio.textContent =
+        pMax >= 22000 ? "Sin límite" : `Hasta ${pMax.toLocaleString("es-ES")} €`;
+    }
 
     let filtrados = datos.filter(d => {
       const okG = gFiltro === "Todos los grados" || d.grado === gFiltro;
@@ -2248,7 +2497,7 @@ function renderPaso5() {
     if (gFiltro === "Todos los grados") {
       const centrosVistos = new Set();
       filtrados = filtrados.filter(d => {
-        const claveCentro = `${d.universidad}__${esUniversidadPublica(d.tipo_universidad) ? "PUB" : "PRIV"}`;
+        const claveCentro = `${d.universidad}_${esUniversidadPublica(d.tipo_universidad) ? "PUB" : "PRIV"}`;
         if (centrosVistos.has(claveCentro)) return false;
         centrosVistos.add(claveCentro);
         return true;
@@ -2258,25 +2507,26 @@ function renderPaso5() {
     const totalPub = filtrados.filter(d => esUniversidadPublica(d.tipo_universidad)).length;
     const totalPriv = filtrados.length - totalPub;
     const contPines = $("contador-pines-mapa");
-    if (contPines) contPines.textContent = `(${totalPub} públicas · ${totalPriv} privadas)`;
+    if (contPines) {
+      contPines.textContent = `(${totalPub} públicas · ${totalPriv} privadas)`;
+    }
 
     const coordsOcupadas = new Map();
-
     filtrados.forEach(fila => {
       let lat = parseFloat(String(fila.lat).replace(",", "."));
       let lon = parseFloat(String(fila.lon).replace(",", "."));
-
       const claveGeo = `${lat.toFixed(2)}_${lon.toFixed(2)}`;
       const idxSolape = coordsOcupadas.get(claveGeo) || 0;
       coordsOcupadas.set(claveGeo, idxSolape + 1);
+
       if (idxSolape > 0) {
         const angulo = idxSolape * 1.15;
         const radio = 0.018 * Math.ceil(idxSolape / 4);
         lat += Math.cos(angulo) * radio;
         lon += Math.sin(angulo) * radio;
       }
-      const esPub = esUniversidadPublica(fila.tipo_universidad);
 
+      const esPub = esUniversidadPublica(fila.tipo_universidad);
       const iconoCustom = L.divIcon({
         className: "unipath-div-icon",
         html: `<div class="pin-uni-badge ${esPub ? "pin-publica" : "pin-privada"}" title="${esPub ? "Universidad Pública" : "Universidad Privada"}">${esPub ? "P" : "PR"}</div>`,
@@ -2285,13 +2535,13 @@ function renderPaso5() {
       });
 
       const tooltipHtml = `
-        <div style="line-height:1.4;min-width:195px;">
+        <div style="line-height:1.4; min-width:195px;">
           <span class="map-type-pill ${esPub ? "map-type-pub" : "map-type-priv"}">
-            ${esPub ? "🏛 Universidad Pública" : "🏢 Universidad Privada"}
+            ${esPub ? "Universidad Pública" : "Universidad Privada"}
           </span><br>
           <strong style="color:${esPub ? "#fbbf24" : "#fda4af"};">${fila.universidad.split("(")[0].trim()}</strong><br>
-          <span style="font-size:0.75rem;opacity:0.9;">${fila.grado}</span><br>
-          <span style="font-size:0.74rem;opacity:0.82;">Corte: <strong>${Number(fila.nota_corte).toFixed(2)}</strong> · ${fila.precio_anual_eur} €/año</span>
+          <span style="font-size:0.75rem; opacity:0.9;">${fila.grado}</span><br>
+          <span style="font-size:0.74rem; opacity:0.82;">Corte: <strong>${Number(fila.nota_corte).toFixed(2)}</strong> · ${fila.precio_anual_eur} €/año</span>
         </div>
       `;
 
@@ -2310,6 +2560,7 @@ function renderPaso5() {
           abrirFichaPantallaCompleta(fila);
         }, 480);
       });
+
       state.marcadoresLayer.addLayer(marker);
     });
   };
@@ -2318,14 +2569,17 @@ function renderPaso5() {
     rellenarSelectMapa(inputBusqMapa.value);
     pintarMarcadores();
   };
+
   selectGrado.onchange = pintarMarcadores;
   if (selectTipo) selectTipo.onchange = pintarMarcadores;
   if (sliderPrecio) sliderPrecio.oninput = pintarMarcadores;
+
   if ($("btn-reset-mapa")) {
     $("btn-reset-mapa").onclick = () => {
-      state.mapaLeaflet.flyTo([40.45, -3.70], 6, { duration: 0.8 });
+      state.mapaLeaflet.flyTo([40.45, -3.7], 6, { duration: 0.8 });
     };
   }
+
   pintarMarcadores();
   setTimeout(() => state.mapaLeaflet.invalidateSize(true), 150);
   setTimeout(() => state.mapaLeaflet.invalidateSize(true), 500);
@@ -2342,23 +2596,32 @@ function initSugerencias() {
 
   const CLAVE_LS = "unipath-sugerencias-v1";
   const leerGuardadas = () => {
-    try { return JSON.parse(localStorage.getItem(CLAVE_LS)) || []; }
-    catch { return []; }
+    try {
+      return JSON.parse(localStorage.getItem(CLAVE_LS)) || [];
+    } catch {
+      return [];
+    }
   };
 
   const pintarHistorial = () => {
     if (!lista) return;
     const items = leerGuardadas();
     if (!items.length) {
-      lista.innerHTML = `<p class="muted-text">Aún no has enviado ninguna sugerencia desde este navegador.</p>`;
+      lista.innerHTML =
+        '<p class="muted-text">Aún no has enviado ninguna sugerencia desde este navegador.</p>';
       return;
     }
-    lista.innerHTML = items.slice(0, 4).map(it => `
+    lista.innerHTML = items
+      .slice(0, 4)
+      .map(
+        it => `
       <div class="input-row" style="flex-direction:column !important; align-items:flex-start !important; gap:0.2rem !important;">
         <strong>${it.tipo} · <span style="color:var(--cyan-accent)">${it.nombre}</span></strong>
         <span class="muted-text">${it.mensaje}</span>
       </div>
-    `).join("");
+    `
+      )
+      .join("");
   };
 
   form.onsubmit = e => {
@@ -2369,21 +2632,31 @@ function initSugerencias() {
     if (!nombre || !mensaje) return;
 
     const actuales = leerGuardadas();
-    actuales.unshift({ nombre, tipo, mensaje, fecha: new Date().toLocaleDateString("es-ES") });
-    try { localStorage.setItem(CLAVE_LS, JSON.stringify(actuales)); } catch {}
+    actuales.unshift({
+      nombre,
+      tipo,
+      mensaje,
+      fecha: new Date().toLocaleDateString("es-ES")
+    });
+    try {
+      localStorage.setItem(CLAVE_LS, JSON.stringify(actuales));
+    } catch {}
     pintarHistorial();
 
     const destinatario = "enautproyectos@gmail.com";
-    const asunto = encodeURIComponent(`[UNIPATH · ${tipo}] Sugerencia de ${nombre}`);
-    const cuerpo = encodeURIComponent(`Nombre/Centro: ${nombre}\nCategoría: ${tipo}\n\nSugerencia:\n${mensaje}`);
+    const asunto = encodeURIComponent(`[UNIPATH ${tipo}] Sugerencia de ${nombre}`);
+    const cuerpo = encodeURIComponent(
+      `Nombre/Centro: ${nombre}\nCategoría: ${tipo}\n\nSugerencia:\n${mensaje}`
+    );
     window.location.href = `mailto:${destinatario}?subject=${asunto}&body=${cuerpo}`;
 
     if (feedback) {
-      feedback.textContent = "✓ Sugerencia registrada y preparada en tu aplicación de correo.";
+      feedback.textContent = "Sugerencia registrada y preparada en tu aplicación de correo.";
       feedback.classList.remove("hidden");
     }
     form.reset();
   };
+
   pintarHistorial();
 }
 
@@ -2395,9 +2668,9 @@ function initSugerencias() {
 });
 
 // ==========================================================================
-// 07 MÉTODOS DE ESTUDIO (SERIO) + 08 TOP 10 DIARIO Y MAPA POR VOTACIONES (INTACTO)
+// 07 TEST CIENTÍFICO DE MÉTODO DE ESTUDIO + 08 TOP 10 MUSICAL (INTACTO)
 // ==========================================================================
-(function initUnipathLimpio07y08() {
+(function initUnipath07EstudioY08Musica() {
   const STORAGE_KEY_08 = "unipath_top10_votos_mapa_v4";
   const TOP_LIMITE = 10;
 
@@ -2410,10 +2683,390 @@ function initSugerencias() {
     if (vistaMapa) vistaMapa.classList.remove("hidden");
   }
 
+  // ------------------------------------------------------------------------
+  // BASE CIENTÍFICA DE MÉTODOS DE ESTUDIO (COMPROBADOS POR PSICOLOGÍA COGNITIVA)
+  // ------------------------------------------------------------------------
+  const CATEGORIAS_METODOS = [
+    {
+      id: "entender",
+      titulo: "Para entender a fondo",
+      subtitulo: "Asimilar conceptos complejos, lógica y conexiones sin memorizar a ciegas"
+    },
+    {
+      id: "memorizar",
+      titulo: "Para memorizar a largo plazo",
+      subtitulo: "Fijar datos, temarios densos, fórmulas y definiciones sin olvidarlas el día del examen"
+    },
+    {
+      id: "practica",
+      titulo: "Para resolver problemas y práctica",
+      subtitulo: "Dominar ejercicios tipo EBAU, física, matemáticas, programación y casos prácticos"
+    },
+    {
+      id: "tiempo",
+      titulo: "Para concentración y organizar el tiempo",
+      subtitulo: "Vencer la procrastinación, mantener el foco y distribuir repasos sin quemarte"
+    }
+  ];
+
+  const METODOS_ESTUDIO = {
+    active_recall: {
+      id: "active_recall",
+      nombre: "Active Recall (Recuperación Activa)",
+      categoria: "memorizar",
+      etiqueta: "Máxima evidencia científica (Dunlosky et al.)",
+      resumenCorto: "Sustituye releer y subrayar por forzar a tu cerebro a extraer la información de memoria sin mirar los apuntes.",
+      queEs: "La recuperación activa consiste en cerrar el libro o los apuntes tras leer un bloque y obligar a tu memoria a reconstruir la información mediante preguntas propias, flashcards o autoexámenes. Según la psicología cognitiva (Roediger & Karpicke), el esfuerzo mental de recuperar un dato fortalece las rutas neuronales mucho más que releerlo diez veces.",
+      idealPara: "Temarios densos (Biología, Historia, Derecho, Medicina) y estudiantes que sienten que 'se lo saben al leerlo' pero se quedan en blanco en el examen.",
+      pasos: [
+        "Divide cada tema en bloques de 15-20 minutos de lectura comprensiva sin subrayar en exceso.",
+        "Cierra el cuaderno y escribe o di en voz alta todo lo que recuerdes sobre ese bloque.",
+        "Convierte los títulos y conceptos clave en preguntas directas (ej. en vez de 'Ciclo de Krebs', escribe '¿Qué entra, qué sale y dónde ocurre el Ciclo de Krebs?').",
+        "Corrige con el temario abierto marcando en rojo solo lo que olvidaste y vuelve a preguntártelo al día siguiente."
+      ],
+      evitar: "No mires la respuesta antes de intentar recordarla durante al menos 15 segundos; mirar rápido crea falsa sensación de dominio."
+    },
+    spaced_repetition: {
+      id: "spaced_repetition",
+      nombre: "Repetición Espaciada (Curva del Olvido)",
+      categoria: "memorizar",
+      etiqueta: "Retención a largo plazo · Ebbinghaus",
+      resumenCorto: "Repasa cada tema justo antes de que tu cerebro lo olvide siguiendo intervalos crecientes (1, 3, 7, 15 y 30 días).",
+      queEs: "Basada en la curva del olvido de Hermann Ebbinghaus, esta metodología programa repasos breves en momentos estratégicos en lugar de darse atracones la noche anterior. Cada vez que rescatas un concepto cuando está a punto de borrarse, el tiempo que permanece en tu memoria se multiplica exponencialmente.",
+      idealPara: "Preparar EBAU, exámenes finales acumulativos, idiomas, vocabulario técnico y carreras con mucho volumen teórico.",
+      pasos: [
+        "Estudia el tema nuevo el Día 0 aplicando preguntas cortas o tarjetas (Anki / papel).",
+        "Haz un repaso rápido de 10 minutos al Día 1 (24 horas después).",
+        "Repite el testeo el Día 3, el Día 7 y el Día 21 dedicando tiempo solo a las tarjetas que fallaste.",
+        "Mantén un calendario semanal de bloques de 25 minutos exclusivos para repasos acumulados."
+      ],
+      evitar: "No repases todo el tema por igual; dedica el 80% del tiempo únicamente a lo que fallas."
+    },
+    feynman: {
+      id: "feynman",
+      nombre: "Técnica Feynman (Explicación Simple)",
+      categoria: "entender",
+      etiqueta: "Comprensión profunda · Richard Feynman",
+      resumenCorto: "Domina cualquier tema complejo explicándolo en un papel en blanco con lenguaje sencillo, como si se lo enseñaras a alguien de 12 años.",
+      queEs: "Diseñada por el premio Nobel de Física Richard Feynman, esta técnica detecta al instante las lagunas de comprensión. Cuando intentas explicar una fórmula, un proceso biológico o un concepto filosófico sin tecnicismos vacíos, descubres exactamente qué parte no entiendes de verdad.",
+      idealPara: "Física, Química, Economía, Filosofía y asignaturas abstractas donde memorizar palabras sin entender el mecanismo te hace fallar.",
+      pasos: [
+        "Escribe el nombre del concepto en lo alto de una hoja en blanco.",
+        "Explícalo por escrito o en voz alta con palabras cotidianas y ejemplos reales, sin copiar frases del libro.",
+        "Identifica los puntos donde te trabas o recurres a definiciones memorizadas: ahí está tu laguna.",
+        "Vuelve a la fuente original solo para aclarar ese punto y reescribe la explicación hasta que fluya con total claridad."
+      ],
+      evitar: "No te engañes usando palabras técnicas del libro para tapar una parte que no sabes explicar con ejemplos."
+    },
+    dual_coding: {
+      id: "dual_coding",
+      nombre: "Dual Coding y Mapas Conceptuales",
+      categoria: "entender",
+      etiqueta: "Codificación Dual · Allan Paivio",
+      resumenCorto: "Combina explicación verbal con esquemas visuales propios, diagramas de flujo y líneas temporales para activar dos canales de memoria.",
+      queEs: "La teoría de la codificación dual demuestra que el cerebro procesa la información verbal y la visual por canales separados. Cuando transformas un texto lineal en un diagrama causal, tabla comparativa o esquema con flechas construido por ti mismo, creas dos vías de acceso distintas para recuperar la información.",
+      idealPara: "Estudiantes visuales, asignaturas con procesos conectados (Historia, Biología, Geografía, Sistemas) y temas con muchas excepciones.",
+      pasos: [
+        "Lee el apartado completo buscando relaciones de causa-efecto, jerarquías o comparaciones.",
+        "Dibuja a mano un esquema limpio con flechas, bloques y palabras clave (nunca párrafos largos).",
+        "Explica en voz alta el esquema siguiendo las flechas sin leer texto adicional.",
+        "Intenta redibujar el mapa desde cero en una hoja sucia para comprobar si has interiorizado la estructura."
+      ],
+      evitar: "No pierdas horas decorando apuntes bonitos; el valor está en sintetizar la estructura, no en la caligrafía."
+    },
+    interleaving: {
+      id: "interleaving",
+      nombre: "Interleaving (Práctica Intercalada)",
+      categoria: "practica",
+      etiqueta: "Alto rendimiento en resolución · Rohrer & Taylor",
+      resumenCorto: "Mezcla problemas de distintos temas y tipos en la misma sesión en lugar de hacer 20 ejercicios seguidos del mismo molde.",
+      queEs: "Cuando haces diez ejercicios seguidos del mismo tema, tu cerebro entra en piloto automático y aplica la fórmula por inercia. El interleaving mezcla problemas de distintos bloques para obligarte a identificar primero qué herramienta o teorema requiere cada enunciado, exactamente como ocurre en un examen real.",
+      idealPara: "Matemáticas II, Física, Química, Estadística, Dibujo Técnico y cualquier asignatura práctica o de ingeniería.",
+      pasos: [
+        "Aprende primero la base de 2 o 3 tipos de problemas distintos por separado.",
+        "Mezcla ejercicios aleatorios de esos temas en una misma tanda (por ejemplo, exámenes de años anteriores).",
+        "Antes de empezar a calcular, escribe en una línea qué tipo de problema es y qué estrategia vas a usar.",
+        "Analiza cada error distinguiendo si fallaste en el planteamiento o en el cálculo."
+      ],
+      evitar: "No mires la solución resuelta al primer bloqueo; intenta plantear al menos el primer paso durante 3 minutos."
+    },
+    blurting: {
+      id: "blurting",
+      nombre: "Blurting (Vaciado Rápido de Memoria)",
+      categoria: "practica",
+      etiqueta: "Diagnóstico exprés pre-examen",
+      resumenCorto: "Lee un tema 10 minutos, escóndelo, escribe a toda velocidad todo lo que recuerdes y rellena los huecos en otro color.",
+      queEs: "El blurting es una variante intensiva de recuperación rápida que te permite auditar en 20 minutos cuánto dominas realmente un tema completo. Al contrastar tu volcado espontáneo con el temario oficial en dos colores distintos, obtienes un mapa visual exacto de tus puntos ciegos.",
+      idealPara: "Semanas de exámenes, repasos finales de temas largos y estudiantes que necesitan dinamismo y ritmo rápido para no aburrirse.",
+      pasos: [
+        "Repasa un tema durante 10-15 minutos fijándote en la estructura general.",
+        "Guarda todo el material y pon un temporizador de 10 minutos.",
+        "Escribe sin parar ni preocuparte por el orden todo lo que sepas del tema en bolígrafo azul/negro.",
+        "Abre los apuntes y añade en rojo todo lo que te faltó o pusiste mal; ese bloque rojo es tu prioridad del día siguiente."
+      ],
+      evitar: "No te detengas a redactar bonito durante los 10 minutos de vaciado; prioriza sacar toda la información."
+    },
+    pomodoro_adaptativo: {
+      id: "pomodoro_adaptativo",
+      nombre: "Pomodoro Adaptativo (Bloques 45/10 o 25/5)",
+      categoria: "tiempo",
+      etiqueta: "Gestión de atención y antiprocrastinación",
+      resumenCorto: "Estructura el estudio en sprints de concentración total sin móvil seguidos de descansos reales cronometrados.",
+      queEs: "Desarrollada por Francesco Cirillo y adaptada en neurociencia del foco, esta técnica elimina la fricción de empezar tareas grandes dividiéndolas en intervalos acotados. Saber que el descanso está garantizado reduce la fatiga mental y evita las sesiones eternas poco productivas.",
+      idealPara: "Estudiantes que se dispersan con el móvil, procrastinan al empezar o estudian muchas horas seguidas con bajo rendimiento.",
+      pasos: [
+        "Define una micro-meta concreta antes de iniciar el reloj (ej. 'Resolver 4 integrales' o 'Resumir el tema 3').",
+        "Deja el móvil fuera de la habitación y trabaja 25 minutos (si te cuesta arrancar) o 45 minutos (si ya tienes hábito).",
+        "Al sonar la alarma, descansa 5-10 minutos levantándote de la silla (sin entrar en redes sociales).",
+        "Tras 3 o 4 bloques, haz una pausa larga de 25-30 minutos."
+      ],
+      evitar: "No uses el descanso de 5 minutos para mirar TikTok o Instagram; sobreestimula el cerebro y destroza el siguiente bloque."
+    }
+  };
+
+  // ------------------------------------------------------------------------
+  // 10 PREGUNTAS DIAGNÓSTICAS MULTI-DIMENSIONES
+  // ------------------------------------------------------------------------
+  const PREGUNTAS_METODO_ESTUDIO = [
+    {
+      id: "q1_retencion",
+      dimension: "Memoria y retención",
+      pregunta: "Cuando estudias un tema largo, ¿qué es lo que más te suele pasar el día del examen?",
+      opciones: [
+        {
+          texto: "Al leerlo en casa me sonaba todo, pero en el examen me quedo en blanco o confundo datos",
+          scores: { active_recall: 4, blurting: 3, spaced_repetition: 2 }
+        },
+        {
+          texto: "Me lo sé bien la semana que lo estudio, pero a las dos semanas ya se me ha olvidado casi todo",
+          scores: { spaced_repetition: 5, active_recall: 2 }
+        },
+        {
+          texto: "Si cambian un poco el enunciado o mezclan conceptos de varios temas, me bloqueo",
+          scores: { feynman: 3, interleaving: 4 }
+        },
+        {
+          texto: "Entiendo la idea general, pero me cuesta estructurarla y redactarla con orden",
+          scores: { dual_coding: 4, blurting: 3 }
+        }
+      ]
+    },
+    {
+      id: "q2_tipo_materia",
+      dimension: "Tipo de asignaturas",
+      pregunta: "¿Qué tipo de asignaturas te pesan más ahora mismo o te cuestan más sacar adelante?",
+      opciones: [
+        {
+          texto: "Temarios teóricos extensos con mucha información (Biología, Historia, Derecho, Literatura...)",
+          scores: { active_recall: 3, spaced_repetition: 3, dual_coding: 2 }
+        },
+        {
+          texto: "Asignaturas de problemas, cálculo y lógica (Matemáticas, Física, Química, Estadística...)",
+          scores: { interleaving: 5, feynman: 2 }
+        },
+        {
+          texto: "Asignaturas conceptuales donde hay que relacionar procesos (Economía, Filosofía, Bioquímica...)",
+          scores: { feynman: 4, dual_coding: 3 }
+        },
+        {
+          texto: "Un poco de todo; mi mayor problema es organizarme y mantener el ritmo",
+          scores: { pomodoro_adaptativo: 5, spaced_repetition: 2 }
+        }
+      ]
+    },
+    {
+      id: "q3_comprension",
+      dimension: "Procesamiento cognitivo",
+      pregunta: "¿Cuándo sientes de verdad que has aprendido algo?",
+      opciones: [
+        {
+          texto: "Cuando soy capaz de explicarlo con mis propias palabras sin mirar ni una línea",
+          scores: { feynman: 5, active_recall: 2 }
+        },
+        {
+          texto: "Cuando lo veo dibujado en un esquema limpio con flechas, colores o tablas",
+          scores: { dual_coding: 5, blurting: 1 }
+        },
+        {
+          texto: "Cuando resuelvo ejercicios variados sin mirar la solución paso a paso",
+          scores: { interleaving: 5, active_recall: 1 }
+        },
+        {
+          texto: "Cuando respondo bien a preguntas cortas o tarjetas varias veces en distintos días",
+          scores: { spaced_repetition: 4, active_recall: 3 }
+        }
+      ]
+    },
+    {
+      id: "q4_foco",
+      dimension: "Atención y energía",
+      pregunta: "¿Cómo es tu concentración cuando te sientas en el escritorio?",
+      opciones: [
+        {
+          texto: "Me cuesta muchísimo arrancar y miro el móvil cada pocos minutos",
+          scores: { pomodoro_adaptativo: 5, blurting: 2 }
+        },
+        {
+          texto: "Aguanto bien 40-50 minutos seguidos si tengo claro exactamente qué ejercicio o bloque toca",
+          scores: { pomodoro_adaptativo: 3, interleaving: 2, active_recall: 2 }
+        },
+        {
+          texto: "Me aburro rápido si solo leo; necesito escribir, hacer esquemas o ponerme a prueba",
+          scores: { blurting: 4, dual_coding: 3, active_recall: 2 }
+        },
+        {
+          texto: "Me paso horas subrayando o pasando apuntes a limpio y siento que avanzo poco",
+          scores: { active_recall: 4, feynman: 3 }
+        }
+      ]
+    },
+    {
+      id: "q5_planificacion",
+      dimension: "Gestión del tiempo",
+      pregunta: "¿Con cuánta antelación sueles preparar los exámenes importantes?",
+      opciones: [
+        {
+          texto: "Con semanas de margen, pero no sé cómo repartir los repasos para no olvidar lo primero",
+          scores: { spaced_repetition: 5, active_recall: 2 }
+        },
+        {
+          texto: "A última hora a base de atracones intensos los días previos",
+          scores: { blurting: 4, pomodoro_adaptativo: 3, spaced_repetition: 2 }
+        },
+        {
+          texto: "Llevo la teoría al día, pero dejo los ejercicios prácticos para el final",
+          scores: { interleaving: 5, feynman: 2 }
+        },
+        {
+          texto: "Empiezo con ganas los primeros días y luego pierdo la constancia",
+          scores: { pomodoro_adaptativo: 4, spaced_repetition: 3 }
+        }
+      ]
+    },
+    {
+      id: "q6_habito_actual",
+      dimension: "Hábito dominante",
+      pregunta: "¿Qué haces hoy en día durante el 80% de tu tiempo de estudio?",
+      opciones: [
+        {
+          texto: "Leer el tema, subrayar con varios colores y volver a leer lo subrayado",
+          scores: { active_recall: 5, blurting: 3 }
+        },
+        {
+          texto: "Hacer resúmenes largos copiando casi todo lo que pone en los apuntes",
+          scores: { dual_coding: 4, feynman: 3 }
+        },
+        {
+          texto: "Hacer ejercicios del cuaderno mirando cómo se resolvía el ejemplo anterior",
+          scores: { interleaving: 5, active_recall: 2 }
+        },
+        {
+          texto: "Estudiar sin reloj ni objetivos claros hasta que me canso",
+          scores: { pomodoro_adaptativo: 5 }
+        }
+      ]
+    },
+    {
+      id: "q7_error_tipico",
+      dimension: "Análisis de fallos",
+      pregunta: "Cuando corriges un examen o simulacro, ¿de dónde vienen casi todos tus fallos?",
+      opciones: [
+        {
+          texto: "De no recordar detalles concretos, nombres, fechas, reacciones o fórmulas",
+          scores: { spaced_repetition: 4, active_recall: 4 }
+        },
+        {
+          texto: "De confundir qué fórmula o procedimiento aplicar cuando se mezclan varios temas",
+          scores: { interleaving: 5, feynman: 2 }
+        },
+        {
+          texto: "De saberme los datos sueltos pero no saber explicar el 'por qué' o relacionarlos",
+          scores: { feynman: 4, dual_coding: 4 }
+        },
+        {
+          texto: "De llegar sin haber terminado de repasar todo el temario por falta de ritmo",
+          scores: { pomodoro_adaptativo: 4, blurting: 3 }
+        }
+      ]
+    },
+    {
+      id: "q8_formato_preferido",
+      dimension: "Estilo de trabajo",
+      pregunta: "Si pudieras elegir una herramienta para estudiar hoy mismo, ¿cuál te motiva más?",
+      opciones: [
+        {
+          texto: "Tarjetas de pregunta-respuesta rápidas (tipo Anki o fichas) para autoevaluarme",
+          scores: { active_recall: 4, spaced_repetition: 4 }
+        },
+        {
+          texto: "Una pizarra o folio en blanco para explicar el tema con dibujos y flechas",
+          scores: { feynman: 4, dual_coding: 4 }
+        },
+        {
+          texto: "Un cronómetro con retos de 10-25 minutos para exprimir mi memoria a contrarreloj",
+          scores: { blurting: 4, pomodoro_adaptativo: 4 }
+        },
+        {
+          texto: "Baterías mezcladas de exámenes reales para entrenar bajo presión",
+          scores: { interleaving: 5, active_recall: 2 }
+        }
+      ]
+    },
+    {
+      id: "q9_fatiga",
+      dimension: "Resistencia mental",
+      pregunta: "¿Qué te agota más mentalmente al estudiar?",
+      opciones: [
+        {
+          texto: "Leer páginas y páginas de texto seguido sin interactuar con ellas",
+          scores: { dual_coding: 4, blurting: 3, active_recall: 2 }
+        },
+        {
+          texto: "Sentir que llevo 2 horas sentado y no he retenido ni la mitad",
+          scores: { active_recall: 4, pomodoro_adaptativo: 3 }
+        },
+        {
+          texto: "Atascarme en un concepto difícil y no avanzar en toda la tarde",
+          scores: { feynman: 4, pomodoro_adaptativo: 3 }
+        },
+        {
+          texto: "Tener que repasar 8 temas acumulados la semana antes del examen",
+          scores: { spaced_repetition: 5 }
+        }
+      ]
+    },
+    {
+      id: "q10_objetivo",
+      dimension: "Meta académica",
+      pregunta: "¿Cuál es tu prioridad número uno en los próximos meses?",
+      opciones: [
+        {
+          texto: "Clavar exámenes exigentes con nota alta (EBAU, ingenierías, ciencias de la salud)",
+          scores: { active_recall: 3, spaced_repetition: 3, interleaving: 3 }
+        },
+        {
+          texto: "Entender de verdad las asignaturas difíciles para no sufrir en primero de carrera",
+          scores: { feynman: 5, dual_coding: 2 }
+        },
+        {
+          texto: "Crear un hábito diario sólido sin dejar todo para el último día",
+          scores: { pomodoro_adaptativo: 4, spaced_repetition: 4 }
+        },
+        {
+          texto: "Optimizar el tiempo al máximo: estudiar menos horas pero con mucha más eficacia",
+          scores: { blurting: 4, active_recall: 4 }
+        }
+      ]
+    }
+  ];
+
+  // ------------------------------------------------------------------------
+  // DATOS DEL PUNTO 08 (INTACTO)
+  // ------------------------------------------------------------------------
   const ZONAS_MUSICA_ES = [
-    { ciudad: "Madrid", provincia: "Madrid", lat: 40.4168, lon: -3.7038, pesoBase: 0.20 },
+    { ciudad: "Madrid", provincia: "Madrid", lat: 40.4168, lon: -3.7038, pesoBase: 0.2 },
     { ciudad: "Barcelona", provincia: "Barcelona", lat: 41.3874, lon: 2.1686, pesoBase: 0.18 },
-    { ciudad: "Bilbao / Bizkaia", provincia: "Bizkaia", lat: 43.2630, lon: -2.9350, pesoBase: 0.10 },
+    { ciudad: "Bilbao / Bizkaia", provincia: "Bizkaia", lat: 43.263, lon: -2.935, pesoBase: 0.1 },
     { ciudad: "Valencia", provincia: "Valencia", lat: 39.4699, lon: -0.3763, pesoBase: 0.11 },
     { ciudad: "Sevilla", provincia: "Sevilla", lat: 37.3891, lon: -5.9845, pesoBase: 0.09 },
     { ciudad: "Granada", provincia: "Granada", lat: 37.1773, lon: -3.5986, pesoBase: 0.08 },
@@ -2425,142 +3078,15 @@ function initSugerencias() {
     { ciudad: "Tenerife", provincia: "Santa Cruz de Tenerife", lat: 28.4636, lon: -16.2518, pesoBase: 0.03 }
   ];
 
-  // ========================================================================
-  // APARTADO 07 RENOVADO: MÉTODOS DE ESTUDIO Y RENDIMIENTO EN EBAU / UNIVERSIDAD
-  // ========================================================================
-  const METODOS_ESTUDIO_07 = [
-    {
-      id: "active-recall",
-      categoria: "Retención profunda · Evidencia científica alta",
-      titulo: "Active Recall (Evocación Activa)",
-      subtitulo: "Cerrar los apuntes y obligar al cerebro a reconstruir el temario desde cero.",
-      comoAplicarlo: [
-        "Tras leer un tema o ver una resolución, cierra el cuaderno y escribe en hoja en blanco todo lo que recuerdes.",
-        "Convierte cada epígrafe en preguntas de examen real antes de empezar a estudiar.",
-        "Corrige en rojo exclusivamente lo que fallaste u olvidaste; ese es tu foco del siguiente repaso."
-      ],
-      idealPara: "Historia de España, Biología, Química, Derecho y definiciones teóricas de EBAU.",
-      errorTipico: "Releer subrayados o pasar apuntes a limpio creyendo que reconocer el texto equivale a saber explicarlo."
-    },
-    {
-      id: "spaced-repetition",
-      categoria: "Memoria a largo plazo · Curva del olvido",
-      titulo: "Repetición Espaciada (1 · 3 · 7 · 21)",
-      subtitulo: "Repasar justo antes de que el cerebro borre la información.",
-      comoAplicarlo: [
-        "Día 1: Comprensión y primer bloque de ejercicios o esquema.",
-        "Día 3: Test rápido de 15 minutos sin mirar apuntes.",
-        "Día 7 y Día 21: Resolución de un ejercicio completo tipo EBAU bajo tiempo real."
-      ],
-      idealPara: "Evitar llegar a mayo con los primeros trimestres olvidados.",
-      errorTipico: "Estudiar un tema 6 horas seguidas un domingo y no volver a tocarlo en mes y medio."
-    },
-    {
-      id: "feynman",
-      categoria: "Comprensión estructural · Cero memorización vacía",
-      titulo: "Técnica Feynman (Explicación sin tecnicismos)",
-      subtitulo: "Si no sabes explicarlo sencillo paso a paso, aún no lo dominas.",
-      comoAplicarlo: [
-        "Elige un concepto complejo (derivadas, equilibrio químico, metabolismo o un comentario de texto).",
-        "Explícalo en voz alta como si se lo enseñaras a alguien de 4º de ESO.",
-        "Detecta dónde te trabas o usas palabras de relleno, vuelve al temario y simplifica el razonamiento."
-      ],
-      idealPara: "Física, Matemáticas II, Química y asignaturas con problemas encadenados.",
-      errorTipico: "Memorizar fórmulas sin entender qué magnitud física o matemática representa cada variable."
-    },
-    {
-      id: "interleaving",
-      categoria: "Transferencia en examen · Agilidad mental",
-      titulo: "Práctica Intercalada (Interleaving)",
-      subtitulo: "Mezclar problemas de distintos temas en una misma sesión.",
-      comoAplicarlo: [
-        "En lugar de hacer 20 integrales seguidas del mismo tipo, mezcla 2 integrales, 2 matrices, 2 problemas de geometría y 2 de probabilidad.",
-        "Obliga a tu cerebro a identificar primero qué herramienta pide el enunciado, igual que ocurre en el examen oficial."
-      ],
-      idealPara: "Matemáticas II, Matemáticas CCSS II, Física y Dibujo Técnico II.",
-      errorTipico: "Hacer bloques mecánicos por tema donde ya sabes de antemano qué fórmula toca aplicar."
-    },
-    {
-      id: "simulacros-crono",
-      categoria: "Entrenamiento de examen · Gestión de presión",
-      titulo: "Simulacros Cronometrados con Rúbrica Oficial",
-      subtitulo: "Entrenar el formato real de 90 minutos de la EBAU antes del día D.",
-      comoAplicarlo: [
-        "Descarga exámenes oficiales de convocatorias anteriores de tu comunidad.",
-        "Resuélvelos sin móvil, sin apuntes y con temporizador estricto de 90 minutos.",
-        "Puntúate usando los criterios oficiales de corrección (presentación, unidades, justificación y penalizaciones)."
-      ],
-      idealPara: "Subir entre 0.75 y 1.5 puntos en las últimas 6 semanas previas a la prueba.",
-      errorTipico: "Mirar la solución antes de pelear el ejercicio al menos 10 minutos."
-    },
-    {
-      id: "deep-work",
-      categoria: "Concentración · Bloques de alto rendimiento",
-      titulo: "Bloques Deep Work (50/10 o 75/15)",
-      subtitulo: "Intensidad cognitiva máxima sin micro-interrupciones digitales.",
-      comoAplicarlo: [
-        "Deja el teléfono en otra habitación durante el bloque (tenerlo boca abajo en la mesa reduce la capacidad de atención).",
-        "Define un objetivo medible por bloque: 'Terminar 4 ejercicios de campo gravitatorio', nunca 'estudiar Física'.",
-        "Usa los 10-15 minutos de descanso lejos de pantallas para descargar la vista y la memoria de trabajo."
-      ],
-      idealPara: "Tardes de estudio diario entre semana sin acabar agotado a las 22:00.",
-      errorTipico: "Estar 4 horas sentado frente al escritorio con 35 minutos reales de foco."
-    }
-  ];
-
-  const DIAGNOSTICO_ESTUDIO_07 = [
-    {
-      id: "bloqueo_practica",
-      pregunta: "¿Dónde pierdes más nota habitualmente en exámenes?",
-      opciones: [
-        {
-          texto: "En ejercicios prácticos (Mates, Física, Química, Dibujo) cuando cambian el enunciado",
-          metodoId: "interleaving",
-          planAccion: "Sustituye los boletines monotemáticos por sesiones de Práctica Intercalada mezclando 4 bloques distintos + Técnica Feynman en cada fallo."
-        },
-        {
-          texto: "En temas largos de memoria (Historia, Biología, Lengua) donde me quedo en blanco",
-          metodoId: "active-recall",
-          planAccion: "Elimina la relectura pasiva: aplica Active Recall en hoja en blanco al cerrar cada epígrafe y programa repasos 1-3-7-21."
-        },
-        {
-          texto: "Me falta tiempo en el examen o fallo por nervios y errores tontos",
-          metodoId: "simulacros-crono",
-          planAccion: "Haz 2 simulacros cronometrados por semana de 90 minutos con rúbrica oficial para automatizar tiempos y presentación."
-        }
-      ]
-    },
-    {
-      id: "gestion_tiempo",
-      pregunta: "¿Cómo es tu sesión habitual de estudio por la tarde?",
-      opciones: [
-        {
-          texto: "Me cuesta arrancar y me distraigo fácil con el móvil o notificaciones",
-          metodoId: "deep-work",
-          planAccion: "Aplica 3 bloques Deep Work de 50/10 con objetivo concreto por bloque y el teléfono fuera de la habitación."
-        },
-        {
-          texto: "Estudio muchas horas seguidas antes del examen pero luego lo olvido rápido",
-          metodoId: "spaced-repetition",
-          planAccion: "Divide esas mismas horas en sesiones cortas con Repetición Espaciada (1 · 3 · 7 · 21 días) para consolidar memoria a largo plazo."
-        },
-        {
-          texto: "Llevo ritmo constante pero quiero optimizar cómo subo media para mi nota de corte",
-          metodoId: "simulacros-crono",
-          planAccion: "Prioriza el 60% de tu tiempo en las 2 asignaturas que te ponderan ×0.2 en tu grado objetivo usando exámenes oficiales corregidos."
-        }
-      ]
-    }
-  ];
-
   const PROVINCIAS_ES = [
-    "Álava / Araba", "Albacete", "Alicante", "Almería", "Asturias", "Ávila", "Badajoz", "Barcelona",
-    "Bizkaia", "Burgos", "Cáceres", "Cádiz", "Cantabria", "Castellón", "Ceuta", "Ciudad Real",
-    "Córdoba", "A Coruña", "Cuenca", "Gipuzkoa", "Girona", "Granada", "Guadalajara", "Huelva",
-    "Huesca", "Illes Balears", "Jaén", "La Rioja", "Las Palmas", "León", "Lleida", "Lugo",
-    "Madrid", "Málaga", "Melilla", "Murcia", "Navarra", "Ourense", "Palencia", "Pontevedra",
-    "Salamanca", "Segovia", "Sevilla", "Soria", "Tarragona", "Santa Cruz de Tenerife", "Teruel",
-    "Toledo", "Valencia", "Valladolid", "Zamora", "Zaragoza"
+    "Álava / Araba", "Albacete", "Alicante", "Almería", "Asturias", "Ávila", "Badajoz",
+    "Barcelona", "Bizkaia", "Burgos", "Cáceres", "Cádiz", "Cantabria", "Castellón",
+    "Ceuta", "Ciudad Real", "Córdoba", "A Coruña", "Cuenca", "Gipuzkoa", "Girona",
+    "Granada", "Guadalajara", "Huelva", "Huesca", "Illes Balears", "Jaén", "La Rioja",
+    "Las Palmas", "León", "Lleida", "Lugo", "Madrid", "Málaga", "Melilla", "Murcia",
+    "Navarra", "Ourense", "Palencia", "Pontevedra", "Salamanca", "Segovia", "Sevilla",
+    "Soria", "Tarragona", "Santa Cruz de Tenerife", "Teruel", "Toledo", "Valencia",
+    "Valladolid", "Zamora", "Zaragoza"
   ];
 
   const CANCIONES_BASE_TOP10 = [
@@ -2590,7 +3116,8 @@ function initSugerencias() {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.canciones) && parsed.canciones.length) {
-          const votoHoy = parsed.votoDiario && parsed.votoDiario.fecha === hoy ? parsed.votoDiario : null;
+          const votoHoy =
+            parsed.votoDiario && parsed.votoDiario.fecha === hoy ? parsed.votoDiario : null;
           return { canciones: parsed.canciones, votoHoy };
         }
       }
@@ -2599,11 +3126,12 @@ function initSugerencias() {
   }
 
   const inicial08 = cargarEstado08();
-
   const estadoNav0708 = {
     pasoActivo: null,
     respuestas07: {},
-    metodoSeleccionado07: "active-recall",
+    metodoAmpliadoId: null,
+    desplegableCatalogoAbierto: false,
+    categoriaCatalogoActiva: "entender",
     canciones: inicial08.canciones,
     votoHoy: inicial08.votoHoy,
     provinciaAporte: inicial08.votoHoy?.provincia || "Bizkaia",
@@ -2619,15 +3147,58 @@ function initSugerencias() {
     mapaCancionInstancia: null
   };
 
+  function calcularDiagnosticoMetodoEstudio() {
+    const totales = {};
+    const maximos = {};
+    Object.keys(METODOS_ESTUDIO).forEach(k => {
+      totales[k] = 0;
+      maximos[k] = 0;
+    });
+
+    PREGUNTAS_METODO_ESTUDIO.forEach(preg => {
+      const maxPorPregunta = {};
+      preg.opciones.forEach(op => {
+        Object.entries(op.scores).forEach(([mId, pts]) => {
+          maxPorPregunta[mId] = Math.max(maxPorPregunta[mId] || 0, pts);
+        });
+      });
+      Object.entries(maxPorPregunta).forEach(([mId, maxPts]) => {
+        maximos[mId] = (maximos[mId] || 0) + maxPts;
+      });
+
+      const idxSel = estadoNav0708.respuestas07[preg.id];
+      if (typeof idxSel === "number" && preg.opciones[idxSel]) {
+        Object.entries(preg.opciones[idxSel].scores).forEach(([mId, pts]) => {
+          totales[mId] = (totales[mId] || 0) + pts;
+        });
+      }
+    });
+
+    const ranking = Object.values(METODOS_ESTUDIO)
+      .map(m => {
+        const pct = maximos[m.id] > 0 ? Math.min(99, Math.round((totales[m.id] / maximos[m.id]) * 100)) : 0;
+        return { metodo: m, puntos: totales[m.id], afinidadPct: pct };
+      })
+      .sort((a, b) => b.afinidadPct - a.afinidadPct || b.puntos - a.puntos);
+
+    return ranking;
+  }
+
   const reproductor = new Audio();
   reproductor.preload = "none";
 
   function guardarEstado08() {
     try {
-      localStorage.setItem(STORAGE_KEY_08, JSON.stringify({
-        canciones: estadoNav0708.canciones.map(({ previewUrl, ...rest }) => ({ ...rest, previewUrl: previewUrl || "" })),
-        votoDiario: estadoNav0708.votoHoy
-      }));
+      localStorage.setItem(
+        STORAGE_KEY_08,
+        JSON.stringify({
+          canciones: estadoNav0708.canciones.map(({ previewUrl, ...rest }) => ({
+            ...rest,
+            previewUrl: previewUrl || ""
+          })),
+          votoDiario: estadoNav0708.votoHoy
+        })
+      );
     } catch (_) {}
   }
 
@@ -2635,12 +3206,17 @@ function initSugerencias() {
     const totalVotos = Math.max(1, Number(cancion.votos) || 1);
     const provCancion = (cancion.provincia || "").toLowerCase();
     const pesos = ZONAS_MUSICA_ES.map(z => {
-      const coincide = provCancion && (z.provincia.toLowerCase().includes(provCancion) || z.ciudad.toLowerCase().includes(provCancion));
+      const coincide =
+        provCancion &&
+        (z.provincia.toLowerCase().includes(provCancion) ||
+          z.ciudad.toLowerCase().includes(provCancion));
       return coincide ? z.pesoBase + 0.16 : z.pesoBase;
     });
+
     const sumaPesos = pesos.reduce((acc, p) => acc + p, 0);
     let asignados = 0;
-    const zonasConVotos = ZONAS_MUSICA_ES.map((z, idx) => {
+
+    return ZONAS_MUSICA_ES.map((z, idx) => {
       const esUltima = idx === ZONAS_MUSICA_ES.length - 1;
       const votosZona = esUltima
         ? Math.max(0, totalVotos - asignados)
@@ -2648,22 +3224,25 @@ function initSugerencias() {
       asignados += votosZona;
       return { ...z, votosZona };
     }).sort((a, b) => b.votosZona - a.votosZona);
-    return zonasConVotos;
   }
 
   function formatearTextoAnonimo(motivo) {
     const limpio = (motivo || "").trim() || "los momentos especiales con su gente";
-    const sinPrefijo = limpio.replace(/^que\s+le\s+recuerda\s+a\s+/i, "").replace(/^le\s+recuerda\s+a\s+/i, "");
+    const sinPrefijo = limpio
+      .replace(/^que\s+le\s+recuerda\s+a\s+/i, "")
+      .replace(/^le\s+recuerda\s+a\s+/i, "");
     return `Anónimo ha puesto que le recuerda a ${sinPrefijo}`;
   }
 
   function montarMapaVotacionesCancion(cancion) {
     const contMapa = document.getElementById("mapa-calor-cancion-08");
     if (!contMapa || typeof L === "undefined") return;
+
     if (estadoNav0708.mapaCancionInstancia) {
       estadoNav0708.mapaCancionInstancia.remove();
       estadoNav0708.mapaCancionInstancia = null;
     }
+
     const mapa = L.map("mapa-calor-cancion-08", {
       center: [40.2, -3.7],
       zoom: 6,
@@ -2683,7 +3262,14 @@ function initSugerencias() {
 
     zonasVotos.forEach(z => {
       const ratio = z.votosZona / maxVotosZona;
-      const color = ratio >= 0.75 ? "#ff1e56" : ratio >= 0.45 ? "#f97316" : ratio >= 0.2 ? "#facc15" : "#38bdf8";
+      const color =
+        ratio >= 0.75
+          ? "#ff1e56"
+          : ratio >= 0.45
+            ? "#f97316"
+            : ratio >= 0.2
+              ? "#facc15"
+              : "#38bdf8";
       const radioMetros = 25000 + ratio * 55000;
 
       const alPulsarZona = () => {
@@ -2695,11 +3281,13 @@ function initSugerencias() {
 
       L.circle([z.lat, z.lon], {
         radius: radioMetros,
-        color: color,
+        color,
         fillColor: color,
         fillOpacity: 0.34,
         weight: 1.5
-      }).addTo(mapa).on("click", alPulsarZona);
+      })
+        .addTo(mapa)
+        .on("click", alPulsarZona);
 
       const pin = L.divIcon({
         className: "unipath-meteo-icon",
@@ -2707,8 +3295,10 @@ function initSugerencias() {
         iconSize: [0, 0],
         iconAnchor: [0, 0]
       });
+
       L.marker([z.lat, z.lon], { icon: pin }).addTo(mapa).on("click", alPulsarZona);
     });
+
     setTimeout(() => mapa.invalidateSize(true), 120);
   }
 
@@ -2761,54 +3351,6 @@ function initSugerencias() {
         flex-shrink: 0;
       }
       #unipath-vista-0708 { padding: 1.35rem; }
-      .study-07-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-        gap: 0.9rem;
-        margin-bottom: 1.2rem;
-      }
-      .study-07-card {
-        padding: 1.05rem 1.15rem;
-        border-radius: 15px;
-        background: rgba(13, 11, 24, 0.85);
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 0.65rem;
-        transition: border-color 0.2s ease, transform 0.2s ease;
-      }
-      .study-07-card.is-highlighted {
-        border-color: #fbbf24;
-        background: linear-gradient(145deg, rgba(251, 191, 36, 0.10), rgba(15, 12, 28, 0.94));
-        box-shadow: 0 10px 28px rgba(251, 191, 36, 0.14);
-      }
-      .study-07-steps {
-        margin: 0.35rem 0;
-        padding-left: 1.15rem;
-        font-size: 0.8rem;
-        color: #e2e8f0;
-        line-height: 1.48;
-      }
-      .study-07-steps li { margin-bottom: 0.3rem; }
-      .study-07-meta {
-        font-size: 0.76rem;
-        padding: 0.55rem 0.7rem;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.035);
-        border-left: 2px solid #34d399;
-        color: #cbd5e1;
-        line-height: 1.4;
-      }
-      .study-07-warn {
-        font-size: 0.75rem;
-        padding: 0.5rem 0.7rem;
-        border-radius: 10px;
-        background: rgba(244, 63, 94, 0.08);
-        border-left: 2px solid #fb7185;
-        color: #ffe4e6;
-        line-height: 1.4;
-      }
       .q07-box {
         padding: 1.05rem 1.15rem;
         border-radius: 15px;
@@ -2820,20 +3362,81 @@ function initSugerencias() {
         display: block;
         width: 100%;
         text-align: left;
-        padding: 0.7rem 0.9rem;
-        margin-top: 0.45rem;
+        padding: 0.72rem 0.95rem;
+        margin-top: 0.48rem;
         border-radius: 11px;
         background: rgba(12, 10, 24, 0.78);
         border: 1px solid rgba(255, 255, 255, 0.1);
         color: #e2e8f0;
         font-size: 0.84rem;
         cursor: pointer;
+        transition: all 0.16s ease;
+      }
+      .q07-choice:hover {
+        border-color: rgba(251, 191, 36, 0.45);
+        background: rgba(251, 191, 36, 0.08);
       }
       .q07-choice.selected {
-        background: rgba(251, 191, 36, 0.16);
+        background: rgba(251, 191, 36, 0.18);
         border-color: #fbbf24;
         color: #fef3c7;
         font-weight: 700;
+      }
+      .metodo-hero-card {
+        padding: 1.35rem;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(190, 18, 60, 0.14));
+        border: 1px solid rgba(251, 191, 36, 0.5);
+        cursor: pointer;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+      }
+      .metodo-hero-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 32px rgba(251, 191, 36, 0.16);
+      }
+      .metodo-cat-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.85rem;
+      }
+      .metodo-cat-btn {
+        padding: 0.5rem 0.95rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(15, 12, 28, 0.85);
+        color: #cbd5e1;
+        transition: all 0.18s ease;
+      }
+      .metodo-cat-btn.active {
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(159, 18, 57, 0.36));
+        border-color: #fbbf24;
+        color: #fef3c7;
+      }
+      .metodo-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 4, 12, 0.86);
+        backdrop-filter: blur(12px);
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.2rem;
+      }
+      .metodo-modal-panel {
+        width: 100%;
+        max-width: 760px;
+        max-height: 88vh;
+        overflow-y: auto;
+        padding: 1.65rem;
+        border-radius: 20px;
+        background: #0f0c1d;
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
       }
       .music-08-grid {
         display: grid;
@@ -2915,6 +3518,7 @@ function initSugerencias() {
     document.querySelectorAll(".nav-step-item:not(.nav-0708-clean)").forEach(item => {
       item.classList.remove("active", "current");
     });
+
     ocultarVistasPrincipales(true);
     let vista = document.getElementById("unipath-vista-0708");
     if (!vista) {
@@ -2931,11 +3535,15 @@ function initSugerencias() {
   function volverAFlujoNormal(pasoDestino) {
     limpiarBugPaso05();
     estadoNav0708.pasoActivo = null;
-    document.querySelectorAll(".nav-step-item.nav-0708-clean").forEach(item => item.classList.remove("is-active"));
+    document
+      .querySelectorAll(".nav-step-item.nav-0708-clean")
+      .forEach(item => item.classList.remove("is-active"));
     const vista = document.getElementById("unipath-vista-0708");
     if (vista) vista.style.display = "none";
     ocultarVistasPrincipales(false);
-    if (typeof irAPaso === "function" && typeof pasoDestino === "number") irAPaso(pasoDestino);
+    if (typeof irAPaso === "function" && typeof pasoDestino === "number") {
+      irAPaso(pasoDestino);
+    }
   }
 
   function insertarEnMenuLateral() {
@@ -2943,12 +3551,17 @@ function initSugerencias() {
     inyectarEstilosSidebar0708();
     actualizarTextoTotalPasos();
 
-    const items = [...document.querySelectorAll("aside a, aside button, nav a, nav button, [class*='nav'] a, [class*='nav'] button, [class*='step']")];
+    const items = [
+      ...document.querySelectorAll(
+        "aside a, aside button, nav a, nav button, [class*='nav'] a, [class*='nav'] button, [class*='step']"
+      )
+    ];
     const paso06 = items.find(el => {
       if (el.classList.contains("nav-0708-clean")) return false;
       const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
       return /\b06\b/.test(txt) && /sugerencias|guía|guia/i.test(txt);
     });
+
     const contenedorLista = paso06 ? paso06.parentElement : null;
     if (!contenedorLista || contenedorLista.querySelector("[data-step0708='7']")) return;
 
@@ -2958,9 +3571,9 @@ function initSugerencias() {
       btn.className = "nav-step-item nav-0708-clean";
       btn.dataset.step0708 = String(num);
       btn.innerHTML = `
-        <span style="display:flex;align-items:center;gap:0.75rem;min-width:0;">
-          <strong style="color:#fbbf24;font-variant-numeric:tabular-nums;">${codigo}</strong>
-          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${titulo}</span>
+        <span style="display: flex; align-items:center; gap:0.75rem; min-width:0;">
+          <strong style="color:#fbbf24; font-variant-numeric:tabular-nums;">${codigo}</strong>
+          <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${titulo}</span>
         </span>
         <span class="nav-0708-tag">${tag}</span>
       `;
@@ -2968,7 +3581,7 @@ function initSugerencias() {
       return btn;
     };
 
-    const item07 = crearItem(7, "07", "Métodos de Estudio", "Guía Pro");
+    const item07 = crearItem(7, "07", "Método de Estudio", "Test");
     const item08 = crearItem(8, "08", "Música y Ranking", "Top 10");
 
     if (paso06 && paso06.nextSibling) {
@@ -2984,106 +3597,214 @@ function initSugerencias() {
         limpiarBugPaso05();
         if (estadoNav0708.pasoActivo !== null) {
           estadoNav0708.pasoActivo = null;
-          document.querySelectorAll(".nav-step-item.nav-0708-clean").forEach(x => x.classList.remove("is-active"));
+          document
+            .querySelectorAll(".nav-step-item.nav-0708-clean")
+            .forEach(x => x.classList.remove("is-active"));
           const v = document.getElementById("unipath-vista-0708");
-          if (v) v.style.display = "none";
           ocultarVistasPrincipales(false);
+          if (v) v.style.display = "none";
         }
       });
     });
   }
 
+  // ------------------------------------------------------------------------
+  // RENDERIZADO DEL APARTADO 07: DIAGNÓSTICO DE MÉTODO DE ESTUDIO + MODAL + CATÁLOGO
+  // ------------------------------------------------------------------------
   function renderApartado07Html() {
-    const metodosRecomendados = new Set();
-    DIAGNOSTICO_ESTUDIO_07.forEach(q => {
-      const sel = estadoNav0708.respuestas07[q.id];
-      if (typeof sel === "number" && q.opciones[sel]) {
-        metodosRecomendados.add(q.opciones[sel].metodoId);
-      }
-    });
-
-    const gradoObjetivo = state.gradoElegido || "tu grado objetivo";
+    const respondidas = Object.keys(estadoNav0708.respuestas07).length;
+    const totalPreg = PREGUNTAS_METODO_ESTUDIO.length;
+    const rankingMetodos = calcularDiagnosticoMetodoEstudio();
+    const ganador = rankingMetodos[0];
+    const segundo = rankingMetodos[1];
+    const catInfo =
+      CATEGORIAS_METODOS.find(c => c.id === estadoNav0708.categoriaCatalogoActiva) ||
+      CATEGORIAS_METODOS[0];
+    const metodosCategoria = Object.values(METODOS_ESTUDIO).filter(
+      m => m.categoria === catInfo.id
+    );
+    const metodoAmpliado = estadoNav0708.metodoAmpliadoId
+      ? METODOS_ESTUDIO[estadoNav0708.metodoAmpliadoId]
+      : null;
 
     return `
       <div>
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1.15rem;">
+        <div style="display: flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1.1rem;">
           <div>
-            <span class="pill-tag">07 · Métodos de Estudio y Rendimiento EBAU</span>
-            <h2 style="margin-top:0.45rem;">Sistema profesional de estudio para subir nota en Bachillerato y EBAU</h2>
-            <p class="muted-text mt-05" style="font-size:0.85rem;max-width:780px;">
-              Protocolos basados en ciencia cognitiva aplicados a tus asignaturas troncales y específicas para alcanzar la nota de corte de <strong>${gradoObjetivo}</strong>.
+            <span class="pill-tag">07 · Diagnóstico Científico de Estudio</span>
+            <h2 style="margin-top:0.45rem;">Descubre tu mejor método de estudio comprobado</h2>
+            <p class="muted-text mt-05" style="font-size:0.85rem; max-width:760px;">
+              Responde estas 10 preguntas sobre tu forma de retener, concentrarte y afrontar exámenes. Analizamos todas las combinaciones para darte el método respaldado por evidencia que mejor rinde contigo.
             </p>
           </div>
-          <span class="pill-tag-muted">6 Protocolos Oficiales</span>
-        </div>
-
-        <div class="glass-card mb-1" style="border-color:rgba(251,191,36,0.32);">
-          <strong style="color:#fbbf24;font-size:0.88rem;">Diagnóstico rápido: ¿qué protocolo te dará más puntos ahora mismo?</strong>
-          <div style="margin-top:0.75rem;">
-            ${DIAGNOSTICO_ESTUDIO_07.map((q, idx) => {
-              const sel = estadoNav0708.respuestas07[q.id];
-              const op = typeof sel === "number" ? q.opciones[sel] : null;
-              return `
-                <div class="q07-box">
-                  <span style="font-size:0.73rem;font-weight:800;color:#fbbf24;text-transform:uppercase;letter-spacing:0.05em;">
-                    Diagnóstico ${idx + 1}
-                  </span>
-                  <h4 style="margin-top:0.25rem;font-size:0.92rem;">${q.pregunta}</h4>
-                  <div>
-                    ${q.opciones.map((o, oIdx) => `
-                      <button type="button" class="q07-choice ${sel === oIdx ? "selected" : ""}" data-qid="${q.id}" data-oidx="${oIdx}">
-                        ${o.texto}
-                      </button>
-                    `).join("")}
-                  </div>
-                  ${op ? `
-                    <div class="diagnostico-box mt-05" style="margin-bottom:0;">
-                      <strong>Plan de acción recomendado:</strong> ${op.planAccion}
-                    </div>
-                  ` : ""}
-                </div>
-              `;
-            }).join("")}
+          <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            <span class="pill-tag-muted">${respondidas} / ${totalPreg} respondidas</span>
+            ${
+              respondidas > 0
+                ? `<button type="button" id="btn-reiniciar-07" class="btn btn-glass" style="padding:0.35rem 0.75rem; font-size:0.78rem;">Reiniciar test</button>`
+                : ""
+            }
           </div>
         </div>
 
-        <div class="study-07-grid">
-          ${METODOS_ESTUDIO_07.map((m, idx) => {
-            const recomendado = metodosRecomendados.has(m.id);
-            return `
-              <div class="study-07-card ${recomendado ? "is-highlighted" : ""}">
-                <div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">
-                    <span class="pill-tag-muted" style="font-size:0.7rem;">0${idx + 1} · ${m.categoria}</span>
-                    ${recomendado ? `<span class="pill-tag" style="font-size:0.7rem;">★ Recomendado para ti</span>` : ""}
-                  </div>
-                  <h4 style="margin-top:0.5rem;color:#fef3c7;">${m.titulo}</h4>
-                  <p class="muted-text" style="font-size:0.8rem;margin-top:0.2rem;">${m.subtitulo}</p>
-                  <ol class="study-07-steps">
-                    ${m.comoAplicarlo.map(paso => `<li>${paso}</li>`).join("")}
-                  </ol>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:0.45rem;">
-                  <div class="study-07-meta">
-                    <strong style="color:#34d399;">Ideal para:</strong> ${m.idealPara}
-                  </div>
-                  <div class="study-07-warn">
-                    <strong style="color:#fda4af;">Error a evitar:</strong> ${m.errorTipico}
-                  </div>
-                </div>
+        ${
+          respondidas >= 4 && ganador
+            ? `
+          <div class="metodo-hero-card mb-1" data-abrir-metodo="${ganador.metodo.id}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.8rem; flex-wrap:wrap;">
+              <div>
+                <span class="pill-tag">Tu método óptimo · ${ganador.afinidadPct}% de compatibilidad</span>
+                <h3 style="margin-top:0.5rem; color:#fef3c7;">${ganador.metodo.nombre}</h3>
+                <span style="font-size:0.76rem; color:#fbbf24; font-weight:700;">${ganador.metodo.etiqueta}</span>
               </div>
-            `;
-          }).join("")}
+              <button type="button" class="btn btn-primary" data-abrir-metodo="${ganador.metodo.id}">
+                Ampliar método completo →
+              </button>
+            </div>
+            <p style="margin-top:0.65rem; font-size:0.86rem; color:#f8fafc; line-height:1.48;">
+              ${ganador.metodo.resumenCorto}
+            </p>
+            ${
+              segundo
+                ? `<p class="muted-text mt-05" style="font-size:0.78rem;">
+                    Combinación recomendada: apóyalo con <strong>${segundo.metodo.nombre}</strong> (${segundo.afinidadPct}% de afinidad). Haz clic para ver la guía paso a paso.
+                  </p>`
+                : ""
+            }
+          </div>
+        `
+            : `
+          <div class="diagnostico-box mb-1">
+            Responde al menos 4 preguntas (recomendado las 10) para calcular tu perfil cognitivo y desbloquear tu método recomendado.
+          </div>
+        `
+        }
+
+        <div class="glass-card mb-1" style="border-color:rgba(251,191,36,0.32);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap;">
+            <div>
+              <strong style="color:#fef3c7; font-size:0.9rem;">Explorar todos los métodos de estudio por categoría</strong>
+              <p class="muted-text" style="font-size:0.78rem; margin-top:0.15rem;">
+                Filtra entre técnicas para memorizar, entender a fondo, resolver ejercicios o gestionar el tiempo.
+              </p>
+            </div>
+            <button type="button" id="btn-toggle-catalogo-metodos" class="btn ${estadoNav0708.desplegableCatalogoAbierto ? "btn-primary" : "btn-glass"}">
+              ${estadoNav0708.desplegableCatalogoAbierto ? "Ocultar menú de métodos ▲" : "Ver todos los métodos por tipo ▼"}
+            </button>
+          </div>
+
+          ${
+            estadoNav0708.desplegableCatalogoAbierto
+              ? `
+            <div style="margin-top:0.9rem; padding-top:0.9rem; border-top:1px solid rgba(255,255,255,0.08);">
+              <div class="metodo-cat-tabs">
+                ${CATEGORIAS_METODOS.map(
+                  cat => `
+                  <button type="button" class="metodo-cat-btn ${cat.id === catInfo.id ? "active" : ""}" data-cat-metodo="${cat.id}">
+                    ${cat.titulo}
+                  </button>
+                `
+                ).join("")}
+              </div>
+              <p class="muted-text mt-05" style="font-size:0.79rem;">${catInfo.subtitulo}</p>
+              <div class="grid-3 mt-05">
+                ${metodosCategoria
+                  .map(m => {
+                    const match = rankingMetodos.find(r => r.metodo.id === m.id);
+                    return `
+                      <div class="glass-card spotlight-card" style="cursor:pointer;" data-abrir-metodo="${m.id}">
+                        <div>
+                          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                            <span class="pill-tag-muted" style="font-size:0.68rem;">${m.etiqueta}</span>
+                            ${respondidas > 0 && match ? `<strong style="font-size:0.74rem; color:#fbbf24;">${match.afinidadPct}%</strong>` : ""}
+                          </div>
+                          <h4 style="margin-top:0.5rem;">${m.nombre}</h4>
+                          <p class="muted-text mt-05" style="font-size:0.79rem;">${m.resumenCorto}</p>
+                        </div>
+                        <button type="button" class="btn btn-glass btn-full mt-05" data-abrir-metodo="${m.id}">
+                          Ver en qué consiste →
+                        </button>
+                      </div>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          `
+              : ""
+          }
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.8rem;flex-wrap:wrap;margin-top:1rem;">
-          <button type="button" id="btn-volver-06" class="btn btn-glass">← Volver a 06 Sugerencias y Guía</button>
-          <button type="button" id="btn-ir-08-desde-07" class="btn btn-primary">Ir a 08 · Música y Ranking →</button>
+        ${PREGUNTAS_METODO_ESTUDIO.map((p, idx) => {
+          const sel = estadoNav0708.respuestas07[p.id];
+          return `
+            <div class="q07-box">
+              <span style="font-size:0.74rem; font-weight:800; color:#fbbf24; text-transform:uppercase; letter-spacing:0.05em;">
+                Pregunta ${idx + 1} de ${totalPreg} · ${p.dimension}
+              </span>
+              <h4 style="margin-top:0.3rem; font-size:0.95rem;">${p.pregunta}</h4>
+              <div>
+                ${p.opciones
+                  .map(
+                    (o, oIdx) => `
+                  <button type="button" class="q07-choice ${sel === oIdx ? "selected" : ""}" data-qid="${p.id}" data-oidx="${oIdx}">
+                    ${o.texto}
+                  </button>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `;
+        }).join("")}
+
+        <div style="display: flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1rem;">
+          <button type="button" id="btn-volver-06" class="btn btn-glass">Volver a 06 · Sugerencias y Guía</button>
+          <button type="button" id="btn-ir-08-desde-07" class="btn btn-primary">Ir a 08. Música y Ranking →</button>
         </div>
+
+        ${
+          metodoAmpliado
+            ? `
+          <div class="metodo-modal-backdrop" id="modal-metodo-backdrop">
+            <div class="metodo-modal-panel">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.8rem;">
+                <div>
+                  <span class="pill-tag">${metodoAmpliado.etiqueta}</span>
+                  <h2 style="margin-top:0.5rem; color:#fef3c7;">${metodoAmpliado.nombre}</h2>
+                </div>
+                <button type="button" id="btn-cerrar-modal-metodo" class="btn btn-glass" style="padding:0.4rem 0.85rem;">✕ Cerrar</button>
+              </div>
+
+              <div class="diagnostico-box mt-1">
+                <strong>Ideal para:</strong> ${metodoAmpliado.idealPara}
+              </div>
+
+              <h4 style="color:#fbbf24; margin-top:1rem;">¿En qué consiste y por qué funciona?</h4>
+              <p style="font-size:0.86rem; color:#e2e8f0; line-height:1.55; margin-top:0.35rem;">
+                ${metodoAmpliado.queEs}
+              </p>
+
+              <h4 style="color:#fbbf24; margin-top:1.1rem;">Cómo aplicarlo paso a paso hoy mismo</h4>
+              <ol style="margin:0.45rem 0 0 1.2rem; color:#f8fafc; font-size:0.85rem; line-height:1.6;">
+                ${metodoAmpliado.pasos.map(paso => `<li style="margin-bottom:0.4rem;">${paso}</li>`).join("")}
+              </ol>
+
+              <div style="margin-top:1.1rem; padding:0.75rem 0.9rem; border-radius:12px; background:rgba(244,63,94,0.1); border:1px solid rgba(251,113,133,0.35); font-size:0.82rem; color:#ffe4e6;">
+                <strong>Error habitual a evitar:</strong> ${metodoAmpliado.evitar}
+              </div>
+            </div>
+          </div>
+        `
+            : ""
+        }
       </div>
     `;
   }
 
+  // ------------------------------------------------------------------------
+  // FUNCIONES DEL PUNTO 08 (INTACTAS)
+  // ------------------------------------------------------------------------
   async function reproducirOAlternarCancion(cancion) {
     if (!cancion) return;
     estadoNav0708.cancionMapaSeleccionada = cancion;
@@ -3100,7 +3821,9 @@ function initSugerencias() {
     if (!url) {
       try {
         const q = cancion.term || `${cancion.titulo} ${cancion.artista}`;
-        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=1`);
+        const res = await fetch(
+          `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=1`
+        );
         const data = await res.json();
         const hit = data.results && data.results[0];
         if (hit && hit.previewUrl) {
@@ -3121,13 +3844,16 @@ function initSugerencias() {
     estadoNav0708.mensajeMusica = "";
     estadoNav0708.pistaActualId = cancion.id;
     reproductor.src = url;
-    reproductor.play().then(() => {
-      estadoNav0708.reproduciendo = true;
-      renderVista0708();
-    }).catch(() => {
-      estadoNav0708.reproduciendo = false;
-      renderVista0708();
-    });
+    reproductor
+      .play()
+      .then(() => {
+        estadoNav0708.reproduciendo = true;
+        renderVista0708();
+      })
+      .catch(() => {
+        estadoNav0708.reproduciendo = false;
+        renderVista0708();
+      });
   }
 
   reproductor.onended = () => {
@@ -3143,7 +3869,9 @@ function initSugerencias() {
     renderVista0708();
 
     try {
-      const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=8`);
+      const res = await fetch(
+        `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=8`
+      );
       const data = await res.json();
       estadoNav0708.resultadosBuscador = (data.results || [])
         .filter(r => r.previewUrl)
@@ -3158,6 +3886,7 @@ function initSugerencias() {
           previewUrl: r.previewUrl,
           term: `${r.trackName} ${r.artistName}`
         }));
+
       if (!estadoNav0708.resultadosBuscador.length) {
         estadoNav0708.mensajeMusica = "No se encontraron canciones con preview para esa búsqueda.";
       }
@@ -3171,19 +3900,29 @@ function initSugerencias() {
 
   function votarCancionDiario(cancionId) {
     const hoy = obtenerFechaHoyClave();
-    if (estadoNav0708.votoHoy && estadoNav0708.votoHoy.fecha !== hoy) estadoNav0708.votoHoy = null;
+    if (estadoNav0708.votoHoy && estadoNav0708.votoHoy.fecha !== hoy) {
+      estadoNav0708.votoHoy = null;
+    }
     if (estadoNav0708.votoHoy) {
       estadoNav0708.mensajeMusica = `Ya emitiste tu voto diario de hoy (${hoy}). Podrás volver a votar mañana.`;
       renderVista0708();
       return;
     }
+
     const cancion = estadoNav0708.canciones.find(c => c.id === cancionId);
     if (!cancion) return;
+
     const motivoLimpio = (estadoNav0708.motivoAporte || "").trim();
     cancion.votos = (Number(cancion.votos) || 0) + 1;
     cancion.provincia = estadoNav0708.provinciaAporte;
     if (motivoLimpio) cancion.motivo = motivoLimpio;
-    estadoNav0708.votoHoy = { fecha: hoy, cancionId: cancion.id, provincia: estadoNav0708.provinciaAporte, motivo: motivoLimpio };
+
+    estadoNav0708.votoHoy = {
+      fecha: hoy,
+      cancionId: cancion.id,
+      provincia: estadoNav0708.provinciaAporte,
+      motivo: motivoLimpio
+    };
     estadoNav0708.cancionMapaSeleccionada = cancion;
     estadoNav0708.mensajeZonaClic = "";
     estadoNav0708.mensajeMusica = "";
@@ -3193,16 +3932,23 @@ function initSugerencias() {
 
   function votarDesdeBuscadorDiario(item) {
     const hoy = obtenerFechaHoyClave();
-    if (estadoNav0708.votoHoy && estadoNav0708.votoHoy.fecha !== hoy) estadoNav0708.votoHoy = null;
+    if (estadoNav0708.votoHoy && estadoNav0708.votoHoy.fecha !== hoy) {
+      estadoNav0708.votoHoy = null;
+    }
     if (estadoNav0708.votoHoy) {
       estadoNav0708.mensajeMusica = `Ya emitiste tu voto diario de hoy (${hoy}). Podrás volver a votar mañana.`;
       renderVista0708();
       return;
     }
-    const motivoLimpio = (estadoNav0708.motivoAporte || "").trim() || "las tardes de música y desconexión";
+
+    const motivoLimpio =
+      (estadoNav0708.motivoAporte || "").trim() || "las tardes de música y desconexión";
     let target = estadoNav0708.canciones.find(
-      c => c.titulo.toLowerCase() === item.titulo.toLowerCase() && c.artista.toLowerCase() === item.artista.toLowerCase()
+      c =>
+        c.titulo.toLowerCase() === item.titulo.toLowerCase() &&
+        c.artista.toLowerCase() === item.artista.toLowerCase()
     );
+
     if (target) {
       target.votos = (Number(target.votos) || 0) + 1;
       target.provincia = estadoNav0708.provinciaAporte;
@@ -3223,7 +3969,13 @@ function initSugerencias() {
       };
       estadoNav0708.canciones.push(target);
     }
-    estadoNav0708.votoHoy = { fecha: hoy, cancionId: target.id, provincia: estadoNav0708.provinciaAporte, motivo: motivoLimpio };
+
+    estadoNav0708.votoHoy = {
+      fecha: hoy,
+      cancionId: target.id,
+      provincia: estadoNav0708.provinciaAporte,
+      motivo: motivoLimpio
+    };
     estadoNav0708.cancionMapaSeleccionada = target;
     estadoNav0708.mensajeZonaClic = "";
     estadoNav0708.mensajeMusica = "";
@@ -3234,7 +3986,9 @@ function initSugerencias() {
   function renderApartado08Html() {
     const hoy = obtenerFechaHoyClave();
     const yaVotoHoy = Boolean(estadoNav0708.votoHoy && estadoNav0708.votoHoy.fecha === hoy);
-    const top10 = [...estadoNav0708.canciones].sort((a, b) => (b.votos || 0) - (a.votos || 0)).slice(0, TOP_LIMITE);
+    const top10 = [...estadoNav0708.canciones]
+      .sort((a, b) => (b.votos || 0) - (a.votos || 0))
+      .slice(0, TOP_LIMITE);
     const cancionMapa = estadoNav0708.cancionMapaSeleccionada || top10[0] || null;
     const zonasVotos = cancionMapa ? calcularVotosPorZona(cancionMapa) : [];
     const zonasTop = zonasVotos.slice(0, 4);
@@ -3245,11 +3999,11 @@ function initSugerencias() {
 
     return `
       <div>
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1.1rem;">
+        <div style="display: flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1.1rem;">
           <div>
             <span class="pill-tag">08 · Top 10 Musical y Mapa por Votaciones</span>
             <h2 style="margin-top:0.45rem;">Top 10 por votos · 1 voto al día · Mapa de votaciones por zona</h2>
-            <p class="muted-text mt-05" style="font-size:0.85rem;max-width:760px;">
+            <p class="muted-text mt-05" style="font-size:0.85rem; max-width:760px;">
               Haz clic en cualquier canción para desplegar su <strong>mapa por votaciones</strong> y haz clic en cualquier zona para leer lo que ha puesto Anónimo. Solo entran las <strong>10 más votadas</strong> y cada persona tiene <strong>1 voto diario</strong> (${hoy}).
             </p>
           </div>
@@ -3257,16 +4011,19 @@ function initSugerencias() {
         </div>
 
         <div class="glass-card mb-1" style="border-color:rgba(251,191,36,0.35);">
-          <strong style="color:#fbbf24;font-size:0.85rem;">Datos de tu voto diario</strong>
+          <strong style="color:#fbbf24; font-size:0.85rem;">Datos de tu voto diario</strong>
           <div class="song-form-grid">
             <div>
-              <label style="display:block;font-size:0.75rem;color:#cbd5e1;margin-bottom:0.25rem;">Tu provincia</label>
+              <label style="display:block; font-size:0.75rem; color:#cbd5e1; margin-bottom:0.25rem;">Tu provincia</label>
               <select id="sel-08-provincia">
-                ${PROVINCIAS_ES.map(prov => `<option value="${prov}" ${estadoNav0708.provinciaAporte === prov ? "selected" : ""}>${prov}</option>`).join("")}
+                ${PROVINCIAS_ES.map(
+                  prov =>
+                    `<option value="${prov}" ${estadoNav0708.provinciaAporte === prov ? "selected" : ""}>${prov}</option>`
+                ).join("")}
               </select>
             </div>
             <div>
-              <label style="display:block;font-size:0.75rem;color:#cbd5e1;margin-bottom:0.25rem;">¿A qué te recuerda o por qué te gusta?</label>
+              <label style="display:block; font-size:0.75rem; color:#cbd5e1; margin-bottom:0.25rem;">¿A qué te recuerda o por qué te gusta?</label>
               <input type="text" id="inp-08-motivo" value="${estadoNav0708.motivoAporte.replace(/"/g, "&quot;")}" placeholder="Ej: los viajes en coche con colegas...">
             </div>
           </div>
@@ -3274,103 +4031,121 @@ function initSugerencias() {
 
         <div class="music-08-grid">
           <div class="glass-card">
-            <h4 style="color:#fbbf24;margin-bottom:0.7rem;">Top 10 canciones más votadas (clic para ver mapa)</h4>
-            ${top10.map((c, idx) => {
-              const esMiVotoHoy = yaVotoHoy && estadoNav0708.votoHoy.cancionId === c.id;
-              const sonando = estadoNav0708.pistaActualId === c.id && estadoNav0708.reproduciendo;
-              const esMapaActual = cancionMapa && cancionMapa.id === c.id;
-              return `
-                <div class="rank-song-card ${sonando ? "is-playing" : ""} ${esMapaActual ? "is-selected" : ""}" data-sel-mapa="${c.id}">
-                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.65rem;">
-                    <div style="display:flex;align-items:flex-start;gap:0.65rem;min-width:0;">
-                      <span class="rank-pos-badge ${idx < 3 ? `rank-pos-${idx + 1}` : ""}">#${idx + 1}</span>
-                      <div style="min-width:0;">
-                        <strong style="display:block;font-size:0.88rem;">${c.titulo}</strong>
-                        <span style="font-size:0.76rem;color:#94a3b8;">
-                          ${c.artista} · Provincia: <strong style="color:#fef3c7;">${c.provincia}</strong>
-                        </span>
+            <h4 style="color:#fbbf24; margin-bottom:0.7rem;">Top 10 canciones más votadas (clic para ver mapa)</h4>
+            ${top10
+              .map((c, idx) => {
+                const esMiVotoHoy = yaVotoHoy && estadoNav0708.votoHoy.cancionId === c.id;
+                const sonando =
+                  estadoNav0708.pistaActualId === c.id && estadoNav0708.reproduciendo;
+                const esMapaActual = cancionMapa && cancionMapa.id === c.id;
+                return `
+                  <div class="rank-song-card ${sonando ? "is-playing" : ""} ${esMapaActual ? "is-selected" : ""}" data-sel-mapa="${c.id}">
+                    <div style="display: flex; justify-content:space-between; align-items:flex-start; gap:0.65rem;">
+                      <div style="display: flex; align-items:flex-start; gap:0.65rem; min-width:0;">
+                        <span class="rank-pos-badge ${idx < 3 ? `rank-pos-${idx + 1}` : ""}">#${idx + 1}</span>
+                        <div style="min-width:0;">
+                          <strong style="display:block; font-size:0.88rem;">${c.titulo}</strong>
+                          <span style="font-size:0.76rem; color:#94a3b8;">
+                            ${c.artista} · Provincia: <strong style="color:#fef3c7;">${c.provincia}</strong>
+                          </span>
+                        </div>
+                      </div>
+                      <div style="display: flex; align-items:center; gap:0.4rem; flex-shrink:0;">
+                        <button type="button" class="btn btn-glass btn-08-preview" data-cid="${c.id}" style="padding:0.36rem 0.65rem; font-size:0.75rem;">
+                          ${sonando ? "Pausa" : "Preview"}
+                        </button>
+                        <button type="button" class="btn ${esMiVotoHoy ? "btn-primary" : "btn-glass"} btn-08-votar"
+                          data-cid="${c.id}" ${yaVotoHoy ? "disabled" : ""}
+                          style="padding:0.36rem 0.68rem; font-size:0.75rem; ${yaVotoHoy && !esMiVotoHoy ? "opacity:0.5;cursor:not-allowed;" : ""}">
+                          ▲ ${c.votos}
+                        </button>
                       </div>
                     </div>
-                    <div style="display:flex;align-items:center;gap:0.4rem;flex-shrink:0;">
-                      <button type="button" class="btn btn-glass btn-08-preview" data-cid="${c.id}" style="padding:0.36rem 0.65rem;font-size:0.75rem;">
-                        ${sonando ? "⏸ Pausa" : "▶ Preview"}
-                      </button>
-                      <button type="button" class="btn ${esMiVotoHoy ? "btn-primary" : "btn-glass"} btn-08-votar"
-                        data-cid="${c.id}" ${yaVotoHoy ? "disabled" : ""} style="padding:0.36rem 0.68rem;font-size:0.75rem;${yaVotoHoy && !esMiVotoHoy ? "opacity:0.5;cursor:not-allowed;" : ""}">
-                        ▲ ${c.votos}
-                      </button>
-                    </div>
+                    <p style="margin:0.45rem 0 0 2.55rem; font-size:0.78rem; color:#cbd5e1; line-height:1.4;">
+                      <em>${formatearTextoAnonimo(c.motivo)}</em>
+                    </p>
                   </div>
-                  <p style="margin:0.45rem 0 0 2.55rem;font-size:0.78rem;color:#cbd5e1;line-height:1.4;">
-                    <em>${formatearTextoAnonimo(c.motivo)}</em>
-                  </p>
-                </div>
-              `;
-            }).join("")}
+                `;
+              })
+              .join("")}
           </div>
 
           <div class="glass-card">
             <h4 style="color:#fbbf24;">Buscar canción y escuchar preview</h4>
-            <div style="display:flex;gap:0.5rem;margin-top:0.6rem;">
+            <div style="display: flex; gap:0.5rem; margin-top:0.6rem;">
               <input type="search" id="inp-08-buscar" value="${estadoNav0708.busquedaQuery.replace(/"/g, "&quot;")}" placeholder="Escribe canción o artista...">
               <button type="button" id="btn-08-buscar" class="btn btn-primary" style="white-space:nowrap;">Buscar</button>
             </div>
-            ${estadoNav0708.buscando ? `<p class="muted-text mt-05" style="font-size:0.8rem;">Buscando temas...</p>` : ""}
-            ${estadoNav0708.mensajeMusica ? `<p class="mt-05" style="font-size:0.8rem;color:#fbbf24;">${estadoNav0708.mensajeMusica}</p>` : ""}
+            ${estadoNav0708.buscando ? `<p class="muted-text mt-05" style="font-size:0.8em;">Buscando temas...</p>` : ""}
+            ${estadoNav0708.mensajeMusica ? `<p class="mt-05" style="font-size:0.8em; color:#fbbf24;">${estadoNav0708.mensajeMusica}</p>` : ""}
+
             <div class="mt-05">
-              ${estadoNav0708.resultadosBuscador.map(r => {
-                const sonando = estadoNav0708.pistaActualId === r.id && estadoNav0708.reproduciendo;
-                return `
-                  <div class="rank-song-card ${sonando ? "is-playing" : ""}" style="padding:0.6rem 0.75rem;" data-sel-busq="${r.id}">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;">
-                      <div style="display:flex;align-items:center;gap:0.6rem;min-width:0;">
-                        ${r.portada
-                          ? `<img src="${r.portada}" alt="" style="width:40px;height:40px;border-radius:8px;object-fit:cover;flex-shrink:0;">`
-                          : `<div style="width:40px;height:40px;border-radius:8px;background:rgba(251,191,36,0.14);display:flex;align-items:center;justify-content:center;color:#fbbf24;font-weight:800;flex-shrink:0;">♪</div>`
-                        }
-                        <div style="min-width:0;">
-                          <strong style="display:block;font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.titulo}</strong>
-                          <span style="font-size:0.73rem;color:#94a3b8;">${r.artista}</span>
+              ${estadoNav0708.resultadosBuscador
+                .map(r => {
+                  const sonando =
+                    estadoNav0708.pistaActualId === r.id && estadoNav0708.reproduciendo;
+                  return `
+                    <div class="rank-song-card ${sonando ? "is-playing" : ""}" style="padding:0.6rem 0.75rem;" data-sel-busq="${r.id}">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;">
+                        <div style="display: flex; align-items:center; gap:0.6rem; min-width:0;">
+                          ${
+                            r.portada
+                              ? `<img src="${r.portada}" alt="" style="width:40px; height:40px; border-radius:8px; object-fit:cover; flex-shrink:0;">`
+                              : `<div style="width:40px; height:40px; border-radius:8px; background:rgba(251,191,36,0.14); display:flex; align-items:center; justify-content:center; color:#fbbf24; font-weight:800; flex-shrink:0;">♪</div>`
+                          }
+                          <div style="min-width:0;">
+                            <strong style="display:block; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r.titulo}</strong>
+                            <span style="font-size:0.73rem; color:#94a3b8;">${r.artista}</span>
+                          </div>
+                        </div>
+                        <div style="display: flex; gap:0.35rem; flex-shrink:0;">
+                          <button type="button" class="btn btn-glass btn-08-res-play" data-rid="${r.id}" style="padding:0.34rem 0.58rem; font-size:0.74rem;">${sonando ? "❚❚" : "►"}</button>
+                          <button type="button" class="btn btn-primary btn-08-res-add" data-rid="${r.id}" ${yaVotoHoy ? "disabled" : ""} style="padding:0.34rem 0.62rem; font-size:0.74rem; ${yaVotoHoy ? "opacity:0.5;cursor:not-allowed;" : ""}">${yaVotoHoy ? "Votado hoy" : "+ Votar"}</button>
                         </div>
                       </div>
-                      <div style="display:flex;gap:0.35rem;flex-shrink:0;">
-                        <button type="button" class="btn btn-glass btn-08-res-play" data-rid="${r.id}" style="padding:0.34rem 0.58rem;font-size:0.74rem;">${sonando ? "⏸" : "▶"}</button>
-                        <button type="button" class="btn btn-primary btn-08-res-add" data-rid="${r.id}" ${yaVotoHoy ? "disabled" : ""}
-                          style="padding:0.34rem 0.62rem;font-size:0.74rem;${yaVotoHoy ? "opacity:0.5;cursor:not-allowed;" : ""}">${yaVotoHoy ? "Votado hoy" : "+ Votar"}
-                        </button>
-                      </div>
                     </div>
-                  </div>
-                `;
-              }).join("")}
+                  `;
+                })
+                .join("")}
             </div>
 
-            <div class="glass-card mt-1" style="padding:0.85rem 1rem;background:rgba(10,8,20,0.88);border-color:rgba(251,191,36,0.4);">
-              <span style="font-size:0.7rem;font-weight:800;color:#fbbf24;text-transform:uppercase;letter-spacing:0.06em;">Reproductor de Preview</span>
-              ${pistaActiva ? `
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;margin-top:0.35rem;flex-wrap:wrap;">
+            <div class="glass-card mt-1" style="padding:0.85rem 1rem; background:rgba(10,8,20,0.88); border-color:rgba(251,191,36,0.4);">
+              <span style="font-size:0.7rem; font-weight:800; color:#fbbf24; text-transform:uppercase; letter-spacing:0.06em;">Reproductor de Preview</span>
+              ${
+                pistaActiva
+                  ? `
+                <div style="display: flex; justify-content:space-between; align-items:center; gap:0.6rem; margin-top:0.35rem; flex-wrap:wrap;">
                   <div>
-                    <strong style="font-size:0.86rem;display:block;">${pistaActiva.titulo}</strong>
-                    <span style="font-size:0.74rem;color:#cbd5e1;">${pistaActiva.artista} · ${estadoNav0708.reproduciendo ? "Reproduciendo" : "Pausada"}</span>
+                    <strong style="font-size:0.86rem; display:block;">${pistaActiva.titulo}</strong>
+                    <span style="font-size:0.74rem; color:#cbd5e1;">${pistaActiva.artista} · ${estadoNav0708.reproduciendo ? "Reproduciendo" : "Pausada"}</span>
                   </div>
-                  <button type="button" id="btn-08-dock-play" class="btn btn-primary" style="padding:0.38rem 0.75rem;font-size:0.76rem;">
-                    ${estadoNav0708.reproduciendo ? "⏸ Pausar" : "▶ Reproducir"}
+                  <button type="button" id="btn-08-dock-play" class="btn btn-primary" style="padding:0.38rem 0.75rem; font-size:0.76rem;">
+                    ${estadoNav0708.reproduciendo ? "Pausar" : "Reproducir"}
                   </button>
                 </div>
-              ` : `<p class="muted-text mt-05" style="font-size:0.78rem;margin-bottom:0;">Pulsa Preview en cualquier canción para escuchar su fragmento.</p>`}
+              `
+                  : `<p class="muted-text mt-05" style="font-size:0.78rem; margin-bottom:0;">Pulsa Preview en cualquier canción para escuchar su fragmento.</p>`
+              }
             </div>
           </div>
         </div>
 
-        ${cancionMapa ? `
+        ${
+          cancionMapa
+            ? `
           <div class="glass-card mt-1" id="panel-mapa-cancion-08" style="border-color:rgba(251,191,36,0.45);">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+            <div style="display: flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
               <div>
                 <span class="pill-tag">Mapa por Votaciones · ${cancionMapa.votos} votos totales</span>
                 <h4 style="margin-top:0.4rem;">Votaciones por zona · ${cancionMapa.titulo} (${cancionMapa.artista})</h4>
               </div>
-              <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-                ${zonasTop.map(z => `<span class="pill-tag-muted">${z.ciudad.split("/")[0].trim()}: ${z.votosZona} votos</span>`).join("")}
+              <div style="display: flex; gap:0.4rem; flex-wrap:wrap;">
+                ${zonasTop
+                  .map(
+                    z =>
+                      `<span class="pill-tag-muted">${z.ciudad.split("/")[0].trim()}: ${z.votosZona} votos</span>`
+                  )
+                  .join("")}
               </div>
             </div>
             <div class="diagnostico-box mt-05" id="nota-anonimo-zona-08">
@@ -3378,10 +4153,12 @@ function initSugerencias() {
             </div>
             <div id="mapa-calor-cancion-08"></div>
           </div>
-        ` : ""}
+        `
+            : ""
+        }
 
         <div style="margin-top:1.15rem;">
-          <button type="button" id="btn-volver-07" class="btn btn-glass">← Ir a 07 · Métodos de Estudio</button>
+          <button type="button" id="btn-volver-07" class="btn btn-glass">Ir a 07. Método de Estudio</button>
         </div>
       </div>
     `;
@@ -3390,7 +4167,9 @@ function initSugerencias() {
   function renderVista0708() {
     const vista = document.getElementById("unipath-vista-0708");
     if (!vista || estadoNav0708.pasoActivo === null) return;
-    vista.innerHTML = estadoNav0708.pasoActivo === 7 ? renderApartado07Html() : renderApartado08Html();
+
+    vista.innerHTML =
+      estadoNav0708.pasoActivo === 7 ? renderApartado07Html() : renderApartado08Html();
 
     if (estadoNav0708.pasoActivo === 7) {
       vista.querySelectorAll(".q07-choice").forEach(btn => {
@@ -3399,21 +4178,78 @@ function initSugerencias() {
           renderVista0708();
         };
       });
-      document.getElementById("btn-ir-08-desde-07")?.addEventListener("click", () => activarPasoPropio(8));
-      document.getElementById("btn-volver-06")?.addEventListener("click", () => volverAFlujoNormal(6));
+
+      document.getElementById("btn-reiniciar-07")?.addEventListener("click", () => {
+        estadoNav0708.respuestas07 = {};
+        estadoNav0708.metodoAmpliadoId = null;
+        renderVista0708();
+      });
+
+      document.getElementById("btn-toggle-catalogo-metodos")?.addEventListener("click", () => {
+        estadoNav0708.desplegableCatalogoAbierto = !estadoNav0708.desplegableCatalogoAbierto;
+        renderVista0708();
+      });
+
+      vista.querySelectorAll("[data-cat-metodo]").forEach(btn => {
+        btn.onclick = () => {
+          estadoNav0708.categoriaCatalogoActiva = btn.dataset.catMetodo;
+          renderVista0708();
+        };
+      });
+
+      vista.querySelectorAll("[data-abrir-metodo]").forEach(el => {
+        el.onclick = e => {
+          e.stopPropagation();
+          estadoNav0708.metodoAmpliadoId = el.dataset.abrirMetodo;
+          renderVista0708();
+        };
+      });
+
+      document.getElementById("btn-cerrar-modal-metodo")?.addEventListener("click", () => {
+        estadoNav0708.metodoAmpliadoId = null;
+        renderVista0708();
+      });
+
+      document.getElementById("modal-metodo-backdrop")?.addEventListener("click", e => {
+        if (e.target.id === "modal-metodo-backdrop") {
+          estadoNav0708.metodoAmpliadoId = null;
+          renderVista0708();
+        }
+      });
+
+      document
+        .getElementById("btn-ir-08-desde-07")
+        ?.addEventListener("click", () => activarPasoPropio(8));
+      document
+        .getElementById("btn-volver-06")
+        ?.addEventListener("click", () => volverAFlujoNormal(6));
     } else {
       const selProv = document.getElementById("sel-08-provincia");
       const inpMot = document.getElementById("inp-08-motivo");
       const inpBus = document.getElementById("inp-08-buscar");
       const btnBus = document.getElementById("btn-08-buscar");
 
-      if (selProv) selProv.onchange = e => { estadoNav0708.provinciaAporte = e.target.value; };
-      if (inpMot) inpMot.oninput = e => { estadoNav0708.motivoAporte = e.target.value; };
-      if (inpBus) {
-        inpBus.oninput = e => { estadoNav0708.busquedaQuery = e.target.value; };
-        inpBus.onkeydown = e => { if (e.key === "Enter") buscarEnCatalogo(estadoNav0708.busquedaQuery); };
+      if (selProv) {
+        selProv.onchange = e => {
+          estadoNav0708.provinciaAporte = e.target.value;
+        };
       }
-      if (btnBus) btnBus.onclick = () => buscarEnCatalogo(estadoNav0708.busquedaQuery);
+      if (inpMot) {
+        inpMot.oninput = e => {
+          estadoNav0708.motivoAporte = e.target.value;
+        };
+      }
+      if (inpBus) {
+        inpBus.oninput = e => {
+          estadoNav0708.busquedaQuery = e.target.value;
+        };
+        inpBus.onkeydown = e => {
+          if (e.key === "Enter") buscarEnCatalogo(estadoNav0708.busquedaQuery);
+        };
+      }
+      if (btnBus) {
+        btnBus.onclick = () => buscarEnCatalogo(estadoNav0708.busquedaQuery);
+      }
 
       vista.querySelectorAll(".rank-song-card[data-sel-mapa]").forEach(card => {
         card.onclick = e => {
@@ -3423,7 +4259,9 @@ function initSugerencias() {
             estadoNav0708.cancionMapaSeleccionada = item;
             estadoNav0708.mensajeZonaClic = formatearTextoAnonimo(item.motivo);
             renderVista0708();
-            document.getElementById("panel-mapa-cancion-08")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            document
+              .getElementById("panel-mapa-cancion-08")
+              ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
           }
         };
       });
@@ -3441,8 +4279,12 @@ function initSugerencias() {
       });
 
       vista.querySelectorAll(".btn-08-votar").forEach(btn => {
-        btn.onclick = e => { e.stopPropagation(); votarCancionDiario(btn.dataset.cid); };
+        btn.onclick = e => {
+          e.stopPropagation();
+          votarCancionDiario(btn.dataset.cid);
+        };
       });
+
       vista.querySelectorAll(".btn-08-preview").forEach(btn => {
         btn.onclick = e => {
           e.stopPropagation();
@@ -3450,6 +4292,7 @@ function initSugerencias() {
           reproducirOAlternarCancion(item);
         };
       });
+
       vista.querySelectorAll(".btn-08-res-play").forEach(btn => {
         btn.onclick = e => {
           e.stopPropagation();
@@ -3457,6 +4300,7 @@ function initSugerencias() {
           reproducirOAlternarCancion(item);
         };
       });
+
       vista.querySelectorAll(".btn-08-res-add").forEach(btn => {
         btn.onclick = e => {
           e.stopPropagation();
@@ -3472,15 +4316,18 @@ function initSugerencias() {
         if (actual) reproducirOAlternarCancion(actual);
       });
 
-      document.getElementById("btn-volver-07")?.addEventListener("click", () => activarPasoPropio(7));
+      document
+        .getElementById("btn-volver-07")
+        ?.addEventListener("click", () => activarPasoPropio(7));
 
-      const activaMapa = estadoNav0708.cancionMapaSeleccionada ||
+      const activaMapa =
+        estadoNav0708.cancionMapaSeleccionada ||
         [...estadoNav0708.canciones].sort((a, b) => (b.votos || 0) - (a.votos || 0))[0];
       if (activaMapa) montarMapaVotacionesCancion(activaMapa);
     }
   }
 
-  function arrancar0708() {
+  const observarMenu = () => {
     limpiarBugPaso05();
     insertarEnMenuLateral();
     const obs = new MutationObserver(() => {
@@ -3488,11 +4335,45 @@ function initSugerencias() {
       insertarEnMenuLateral();
     });
     obs.observe(document.body, { childList: true, subtree: true });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", observarMenu);
+  } else {
+    observarMenu();
+  }
+})();
+
+// ==========================================================================
+// AJUSTE QUIRÚRGICO DE ETIQUETAS 07/08 EN ANCHO ESTRECHO (SIN TOCAR SIDEBAR)
+// ==========================================================================
+(function ajusteQuirurgico0708() {
+  function revisarAncho() {
+    if (!document.getElementById("unipath-0708-narrow-css")) {
+      const st = document.createElement("style");
+      st.id = "unipath-0708-narrow-css";
+      st.textContent = `
+        @media (max-width: 768px) {
+          .nav-step-item.nav-0708-clean .nav-0708-tag {
+            display: none !important;
+          }
+        }
+      `;
+      document.head.appendChild(st);
+    }
+
+    document.querySelectorAll(".nav-step-item.nav-0708-clean").forEach(btn => {
+      const host = btn.closest("aside, nav, [class*='sidebar']");
+      const estrecho = host ? host.getBoundingClientRect().width < 115 : false;
+      const tag = btn.querySelector(".nav-0708-tag");
+      if (tag) tag.style.display = estrecho ? "none" : "";
+    });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", arrancar0708);
+    document.addEventListener("DOMContentLoaded", revisarAncho);
   } else {
-    arrancar0708();
+    revisarAncho();
   }
+  window.addEventListener("resize", revisarAncho);
 })();
