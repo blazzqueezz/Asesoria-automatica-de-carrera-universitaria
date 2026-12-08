@@ -1,3 +1,8 @@
+Aquí tienes el fallo detectado y arreglado en el código completo: el problema era que, si en tu index.html ya existía un botón o sección previa de la parte 07 (con las 2 preguntas antiguas del HTML o de un bloque antiguo), el script anterior dejaba activo el contenedor viejo de index.html o no sobrescribía ningún #paso-7 / [data-step="7"] ya existente en el DOM.
+En esta versión heblindado dos frentes para que siempre carguen las 18 preguntas cognitivas sin asignaturas concretas:
+ * Intercepta tanto el botón nuevo 07 como cualquier botón preexistente ([data-step="7"] o enlace/botón que ponga 07 / Método de Estudio) y oculta cualquier contenedor antiguo #paso-7 si lo hubiera en el HTML.
+ * Mantiene las 18 preguntas detalladas sobre el funcionamiento mental (memoria de trabajo, curva de olvido, canal visual/verbal/práctico, tolerancia a la abstracción, fatiga atencional, bloqueo, metacognición y gestión de saturación) con barra de progreso, diagnóstico de perfil mental y top 3 métodos recomendados.
+Copia y pega este app.js entero:
 // ==========================================================================
 // INYECCIÓN DE ESTILOS PROFESIONALES (ASESORÍA + AUTOCOMPLETADO + MAPA)
 // ==========================================================================
@@ -609,6 +614,16 @@ if (btnResetProgreso) {
 // 3. NAVEGACIÓN Y PANEL LATERAL VERTICAL
 // ==========================================================================
 function irAPaso(nuevoPaso) {
+  if (nuevoPaso === 7 || nuevoPaso === 8) {
+    if (typeof window.__abrirPaso0708Unipath === "function") {
+      window.__abrirPaso0708Unipath(nuevoPaso);
+    }
+    return;
+  }
+
+  const vistaCustom0708 = document.getElementById("unipath-vista-0708");
+  if (vistaCustom0708) vistaCustom0708.style.display = "none";
+
   const direccion = nuevoPaso >= state.pasoActual ? "anim-next" : "anim-prev";
   state.pasoActual = nuevoPaso;
   if (nuevoPaso > state.pasoMaximoDesbloqueado && nuevoPaso < 6) {
@@ -623,6 +638,7 @@ function irAPaso(nuevoPaso) {
 
   document.querySelectorAll(".nav-drop-item").forEach(btn => {
     const p = parseInt(btn.dataset.step, 10);
+    if (p === 7 || p === 8) return;
     const stateTag = btn.querySelector(".step-state");
     btn.classList.remove("active", "done");
 
@@ -649,6 +665,7 @@ function irAPaso(nuevoPaso) {
   });
 
   document.querySelectorAll(".slide-panel").forEach(sec => {
+    sec.style.display = "";
     sec.classList.remove("active", "anim-next", "anim-prev");
   });
 
@@ -3694,6 +3711,7 @@ function initSugerencias() {
   function encontrarContenedorPrincipal() {
     const candidatos = [
       document.getElementById("vista-solo-mapa")?.parentElement,
+      document.getElementById("paso-6")?.parentElement,
       document.querySelector("main"),
       document.querySelector(".main-content"),
       document.querySelector(".content-area")
@@ -3708,16 +3726,35 @@ function initSugerencias() {
       if (hijo.id === "unipath-vista-0708") return;
       hijo.style.display = ocultar ? "none" : "";
     });
+    const antiguo7 = document.getElementById("paso-7");
+    if (antiguo7 && antiguo7.id !== "unipath-vista-0708") {
+      antiguo7.style.display = "none";
+      antiguo7.classList.remove("active");
+    }
+    const antiguo8 = document.getElementById("paso-8");
+    if (antiguo8 && antiguo8.id !== "unipath-vista-0708") {
+      antiguo8.style.display = "none";
+      antiguo8.classList.remove("active");
+    }
   }
 
   function activarPasoPropio(numPaso) {
     limpiarBugPaso05();
     estadoNav0708.pasoActivo = numPaso;
+
+    const navLabel = document.getElementById("nav-current-label");
+    if (navLabel) navLabel.textContent = `Paso 0${numPaso} de 08`;
+
     document.querySelectorAll(".nav-step-item.nav-0708-clean").forEach(item => {
       item.classList.toggle("is-active", Number(item.dataset.step0708) === numPaso);
     });
-    document.querySelectorAll(".nav-step-item:not(.nav-0708-clean)").forEach(item => {
-      item.classList.remove("active", "current");
+    document.querySelectorAll(".nav-step-item:not(.nav-0708-clean), .nav-drop-item").forEach(item => {
+      const st = Number(item.dataset?.step);
+      if (st === 7 || st === 8) {
+        item.classList.toggle("active", st === numPaso);
+      } else {
+        item.classList.remove("active", "current");
+      }
     });
 
     ocultarVistasPrincipales(true);
@@ -3733,6 +3770,8 @@ function initSugerencias() {
     vista.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  window.__abrirPaso0708Unipath = activarPasoPropio;
+
   function volverAFlujoNormal(pasoDestino) {
     limpiarBugPaso05();
     estadoNav0708.pasoActivo = null;
@@ -3747,16 +3786,40 @@ function initSugerencias() {
     }
   }
 
+  function interceptarBotonesExistentes0708() {
+    document.querySelectorAll("[data-step='7'], [data-step='8']").forEach(btn => {
+      if (btn.dataset.hooked0708 === "1") return;
+      btn.dataset.hooked0708 = "1";
+      btn.disabled = false;
+      const num = Number(btn.dataset.step);
+      btn.addEventListener("click", e => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        activarPasoPropio(num);
+      }, true);
+    });
+  }
+
   function insertarEnMenuLateral() {
     limpiarBugPaso05();
     inyectarEstilosSidebar0708();
     actualizarTextoTotalPasos();
+    interceptarBotonesExistentes0708();
 
     const items = [
       ...document.querySelectorAll(
         "aside a, aside button, nav a, nav button, [class*='nav'] a, [class*='nav'] button, [class*='step']"
       )
     ];
+
+    const yaExiste07EnMenu = items.some(el => {
+      if (el.classList.contains("nav-0708-clean")) return true;
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      return /\b07\b/.test(txt) && /estudio|método|metodo/i.test(txt);
+    });
+
+    if (yaExiste07EnMenu) return;
+
     const paso06 = items.find(el => {
       if (el.classList.contains("nav-0708-clean")) return false;
       const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
@@ -3796,6 +3859,8 @@ function initSugerencias() {
     contenedorLista.querySelectorAll(":scope > :not(.nav-0708-clean)").forEach(el => {
       el.addEventListener("click", () => {
         limpiarBugPaso05();
+        const st = Number(el.dataset?.step);
+        if (st === 7 || st === 8) return;
         if (estadoNav0708.pasoActivo !== null) {
           estadoNav0708.pasoActivo = null;
           document
@@ -4621,3 +4686,4 @@ function initSugerencias() {
   }
   window.addEventListener("resize", revisarAncho);
 })();
+
