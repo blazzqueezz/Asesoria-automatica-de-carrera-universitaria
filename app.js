@@ -3545,6 +3545,11 @@ function initSugerencias() {
         color: #94a3b8;
         flex-shrink: 0;
       }
+      @media (max-width: 768px) {
+        .nav-step-item.nav-0708-clean .nav-0708-tag {
+          display: none !important;
+        }
+      }
       #unipath-vista-0708 { padding: 1.35rem; }
       .q07-progress-track {
         width: 100%;
@@ -3795,6 +3800,15 @@ function initSugerencias() {
     });
   }
 
+  function revisarAnchoEtiquetas0708() {
+    document.querySelectorAll(".nav-step-item.nav-0708-clean").forEach(btn => {
+      const host = btn.closest("aside, nav, [class*='sidebar']");
+      const estrecho = host ? host.getBoundingClientRect().width < 115 : false;
+      const tag = btn.querySelector(".nav-0708-tag");
+      if (tag) tag.style.display = estrecho ? "none" : "";
+    });
+  }
+
   function insertarEnMenuLateral() {
     limpiarBugPaso05();
     inyectarEstilosSidebar0708();
@@ -3813,7 +3827,10 @@ function initSugerencias() {
       return /\b07\b/.test(txt) && /estudio|método|metodo/i.test(txt);
     });
 
-    if (yaExiste07EnMenu) return;
+    if (yaExiste07EnMenu) {
+      revisarAnchoEtiquetas0708();
+      return;
+    }
 
     const paso06 = items.find(el => {
       if (el.classList.contains("nav-0708-clean")) return false;
@@ -3867,6 +3884,8 @@ function initSugerencias() {
         }
       });
     });
+
+    revisarAnchoEtiquetas0708();
   }
 
   // ------------------------------------------------------------------------
@@ -4631,14 +4650,18 @@ function initSugerencias() {
     }
   }
 
+  let timerObs = null;
   const observarMenu = () => {
     limpiarBugPaso05();
     insertarEnMenuLateral();
     const obs = new MutationObserver(() => {
-      limpiarBugPaso05();
-      insertarEnMenuLateral();
+      clearTimeout(timerObs);
+      timerObs = setTimeout(() => {
+        insertarEnMenuLateral();
+      }, 80);
     });
     obs.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("resize", revisarAnchoEtiquetas0708);
   };
 
   if (document.readyState === "loading") {
@@ -4646,38 +4669,4 @@ function initSugerencias() {
   } else {
     observarMenu();
   }
-})();
-
-// ==========================================================================
-// AJUSTE QUIRÚRGICO DE ETIQUETAS 07/08 EN ANCHO ESTRECHO (SIN TOCAR SIDEBAR)
-// ==========================================================================
-(function ajusteQuirurgico0708() {
-  function revisarAncho() {
-    if (!document.getElementById("unipath-0708-narrow-css")) {
-      const st = document.createElement("style");
-      st.id = "unipath-0708-narrow-css";
-      st.textContent = `
-        @media (max-width: 768px) {
-          .nav-step-item.nav-0708-clean .nav-0708-tag {
-            display: none !important;
-          }
-        }
-      `;
-      document.head.appendChild(st);
-    }
-
-    document.querySelectorAll(".nav-step-item.nav-0708-clean").forEach(btn => {
-      const host = btn.closest("aside, nav, [class*='sidebar']");
-      const estrecho = host ? host.getBoundingClientRect().width < 115 : false;
-      const tag = btn.querySelector(".nav-0708-tag");
-      if (tag) tag.style.display = estrecho ? "none" : "";
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", revisarAncho);
-  } else {
-    revisarAncho();
-  }
-  window.addEventListener("resize", revisarAncho);
 })();
