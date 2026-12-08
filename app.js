@@ -3466,3 +3466,100 @@ function initSugerencias() {
     }
     window.addEventListener("resize", revisarAncho);
 })();
+// ==========================================================================
+// BARRA DE SELECTIVIDAD / CORTE SOBRE UNIVERSIDAD PÚBLICA (AL FINAL DE app.js)
+// ==========================================================================
+(function corregirBarraSelectividadPublica() {
+    function esPublica(fila) {
+        if (!fila) return false;
+        if (typeof esUniversidadPublica === "function") {
+            return Boolean(esUniversidadPublica(fila.tipo_universidad));
+        }
+        const tipo = String(fila.tipo_universidad || fila.tipo || "").toLowerCase();
+        if (tipo.includes("priv")) return false;
+        if (tipo.includes("púb") || tipo.includes("pub")) return true;
+        const uni = String(fila.universidad || "").toLowerCase();
+        return !uni.includes("privada") && !uni.includes("ceu") && !uni.includes("ie ") && !uni.includes("cunef") && !uni.includes("deusto") && !uni.includes("mondragon") && !uni.includes("navarra");
+    }
+
+    function getCortesPublicos() {
+        const datos = Array.isArray(window.DATOS_CORTES) ? window.DATOS_CORTES : [];
+        return datos.filter(d => esPublica(d) && Number(d.nota_corte) > 0);
+    }
+
+    function sincronizarSlidersPublicos() {
+        const publicas = getCortesPublicos();
+        if (!publicas.length) return;
+
+        const notas = publicas.map(d => Number(d.nota_corte)).filter(n => !Number.isNaN(n) && n > 0);
+        if (!notas.length) return;
+
+        // En pública la nota de admisión va de 5.000 a 14.000; ajustamos min/max/step si el slider está capado o desfasado
+        const minCorte = Math.max(5, Math.min(...notas));
+        const maxCorte = Math.min(14, Math.max(...notas, 14));
+
+        const sliders = [...document.querySelectorAll('input[type="range"]')].filter(el => {
+            const contexto = `${el.id || ""} ${el.name || ""} ${el.className || ""} ${el.parentElement?.textContent || ""}`.toLowerCase();
+            return /nota|corte|selectividad|ebau|evau|admision|admisión|pondera|expediente/.test(contexto);
+        });
+
+        sliders.forEach(slider => {
+            if (slider.dataset.publicaBound === "1") return;
+            slider.dataset.publicaBound = "1";
+
+            const stepActual = parseFloat(slider.step);
+            if (!stepActual || stepActual > 0.1) slider.step = "0.01";
+
+            const minActual = parseFloat(slider.min);
+            const maxActual = parseFloat(slider.max);
+            if (Number.isNaN(minActual) || minActual < 5) slider.min = minCorte.toFixed(2);
+            if (Number.isNaN(maxActual) || maxActual <= 5) slider.max = maxCorte.toFixed(2);
+
+            const actualizarAlMover = () => {
+                const valNum = parseFloat(slider.value);
+                if (Number.isNaN(valNum)) return;
+
+                // Actualiza etiquetas/spans cercanos que muestren la nota si existen
+                const cont = slider.closest("div, section, form") || slider.parentElement;
+                if (cont) {
+                    cont.querySelectorAll("[data-nota-valor], .valor-nota, .nota-actual, output").forEach(out => {
+                        if (out.children.length === 0) out.textContent = valNum.toFixed(2);
+                    });
+                }
+
+                // Si existe alguna función global de recálculo o render de pasos/simulador, la refresca sin pisar 07/08
+                if (typeof window.recalcularSimulador === "function") {
+                    window.recalcularSimulador(valNum);
+                } else if (typeof window.renderPaso4 === "function" && document.getElementById("paso-4") && !document.getElementById("paso-4").classList.contains("hidden")) {
+                    window.renderPaso4();
+                }
+            };
+
+            slider.addEventListener("input", actualizarAlMover);
+            slider.addEventListener("change", actualizarAlMover);
+        });
+    }
+
+    // Expone un método rápido por si quieres filtrar directamente en tu lógica
+    window.UNIPATH_NOTA_PUBLICA = {
+        esPublica,
+        getCortesPublicos,
+        filtrarGradosPublicos(lista) {
+            return (Array.isArray(lista) ? lista : []).filter(esPublica);
+        }
+    };
+
+    const arrancar = () => {
+        sincronizarSlidersPublicos();
+        new MutationObserver(sincronizarSlidersPublicos).observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+    };
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", arrancar);
+    } else {
+        arrancar();
+    }
+})();
