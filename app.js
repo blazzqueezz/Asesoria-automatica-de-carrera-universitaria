@@ -177,6 +177,16 @@
       position: relative;
       z-index: 1;
     }
+    #mapa-detalle-fiesta-ciudad {
+      width: 100% !important;
+      height: 320px !important;
+      min-height: 320px !important;
+      background: #090811 !important;
+      border-radius: 14px;
+      position: relative;
+      z-index: 1;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
     .leaflet-container { background: #090811 !important; }
     .leaflet-tile-pane img { max-width: none !important; }
     .pin-uni-badge {
@@ -210,12 +220,25 @@
       border: 2px solid #ffe4e6;
       box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.38), 0 4px 14px rgba(244, 63, 94, 0.75);
     }
-    .pin-fiesta {
+    .pin-fiesta-rank {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      background: radial-gradient(circle at 30% 30%, #ff2e63, #b91c1c);
       color: #ffffff;
-      border: 2px solid #fae8ff;
-      box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.36), 0 4px 16px rgba(139, 92, 246, 0.8);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10px;
+      font-weight: 900;
+      border: 2px solid #fef3c7;
+      box-shadow: 0 0 0 5px rgba(255, 46, 99, 0.35), 0 6px 18px rgba(255, 46, 99, 0.85);
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    .pin-fiesta-rank:hover {
+      transform: scale(1.22);
     }
     .leaflet-tooltip.unipath-map-tooltip {
       background: rgba(14, 11, 24, 0.97) !important;
@@ -245,6 +268,48 @@
       background: rgba(244, 63, 94, 0.24);
       color: #fb7185;
       border: 1px solid rgba(244, 63, 94, 0.55);
+    }
+    .fiesta-rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, rgba(255, 46, 99, 0.26), rgba(249, 115, 22, 0.28));
+      border: 1px solid rgba(255, 110, 145, 0.55);
+      color: #ffe4e6;
+    }
+    .fiesta-rank-top1 {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.34), rgba(225, 29, 72, 0.36));
+      border-color: #fbbf24;
+      color: #fef3c7;
+    }
+    .fiesta-detalle-hero {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      min-height: 270px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      margin-bottom: 1.15rem;
+    }
+    .fiesta-detalle-hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.55) contrast(1.08);
+    }
+    .fiesta-detalle-hero-overlay {
+      position: relative;
+      z-index: 2;
+      padding: 1.75rem;
+      background: linear-gradient(180deg, rgba(9,8,17,0.12) 0%, rgba(9,8,17,0.72) 55%, rgba(9,8,17,0.97) 100%);
     }
 
     /* ======================================================================
@@ -583,7 +648,9 @@ const state = {
   mapaLeaflet: null,
   marcadoresLayer: null,
   modoMapaPaso5: "universidades",
-  mapaFiestaLeaflet: null
+  mapaFiestaLeaflet: null,
+  sitioFiestaDetalleId: null,
+  mapaCiudadFiestaInstancia: null
 };
 
 const $ = id => document.getElementById(id);
@@ -691,7 +758,6 @@ function abrirHubInicio() {
   });
   document.querySelectorAll(".nav-step-item.nav-0708-clean").forEach(b => b.classList.remove("is-active"));
 
-  // Ocultar todos los paneles paso-1..paso-8
   document.querySelectorAll(".slide-panel, [id^='paso-']").forEach(sec => {
     sec.style.setProperty("display", "none", "important");
     sec.classList.remove("active", "anim-next", "anim-prev");
@@ -757,7 +823,7 @@ function abrirHubInicio() {
           <span class="hub-card-num">02 · Territorio y Vida Campus</span>
           <h3 class="hub-card-title">Mapas de universidad y de fiesta</h3>
           <p class="hub-card-desc">
-            Consulta el mapa oficial de facultades públicas y privadas junto con el mapa de barrios universitarios y zonas de fiesta.
+            Consulta el mapa oficial de facultades públicas y privadas junto con el mapa de calor y ranking de fiesta universitaria.
           </p>
           <span class="hub-card-cta">Abrir mapas interactivos →</span>
         </div>
@@ -819,6 +885,7 @@ function abrirHubInicio() {
   $("hub-go-grado").onclick = () => irAPaso(1, true);
   $("hub-go-mapas").onclick = () => {
     state.modoMapaPaso5 = "universidades";
+    state.sitioFiestaDetalleId = null;
     irAPaso(5, true);
   };
   $("hub-go-metodos").onclick = () => irAPaso(7, true);
@@ -862,7 +929,6 @@ window.__abrirHubInicioUnipath = abrirHubInicio;
       return;
     }
 
-    // Si hay botón de entrar/saltar dentro de la intro del monstruo, enlazarlo también
     overlay.querySelectorAll("button, a").forEach(btn => {
       if (btn.dataset.hubBound === "1") return;
       btn.dataset.hubBound = "1";
@@ -989,8 +1055,6 @@ if (btnResetProgreso) {
 // 3. NAVEGACIÓN Y PANEL LATERAL VERTICAL
 // ==========================================================================
 function irAPaso(nuevoPaso, explicitoUsuario = false) {
-  // Si un script externo (ej. fin de intro del monstruo) llama a irAPaso(1) automáticamente
-  // antes de que el usuario haya pasado por el Hub de Inicio, redirigimos al Hub.
   if (nuevoPaso === 1 && !explicitoUsuario && !state.hubInicialMostrado) {
     abrirHubInicio();
     return;
@@ -2591,21 +2655,267 @@ function recalcularEBAU(filaRef, obligatorias, pondDict) {
 }
 
 // ==========================================================================
-// PASO 5: MAPAS DE UNIVERSIDADES Y DE FIESTA / AMBIENTE UNIVERSITARIO
+// PASO 5: MAPAS DE UNIVERSIDADES Y RANKING + MAPA DE CALOR DE FIESTA
 // ==========================================================================
 const ZONAS_FIESTA_UNIVERSITARIA = [
-  { ciudad: "Salamanca", zona: "Gran Vía · Bordadores · Plaza Mayor", ambiente: "Jueves universitarios míticos, pisos de estudiantes a 5 min andando y locales con precios muy asequibles.", lat: 40.965, lon: -5.664, nivel: "Top Nacional" },
-  { ciudad: "Granada", zona: "Pedro Antonio de Alarcón · Elvira · Ganivet", ambiente: "Ruta de tapas gratis antes de salir y ambiente universitario diario de lunes a sábado.", lat: 37.176, lon: -3.603, nivel: "Top Nacional" },
-  { ciudad: "Madrid", zona: "Moncloa · Argüelles · Malasaña · Huertas", ambiente: "Desde los bajos de Argüelles junto a Ciudad Universitaria hasta salas y discotecas de referencia.", lat: 40.431, lon: -3.718, nivel: "Gran Capital" },
-  { ciudad: "Barcelona", zona: "Eixample · Gràcia · Poblenou · Zona Alta", ambiente: "Gran variedad de salas, coctelerías universitarias y sesiones internacionales junto al mar.", lat: 41.394, lon: 2.162, nivel: "Gran Capital" },
-  { ciudad: "Bilbao / Bizkaia", zona: "Poza · Mazarredo · Casco Viejo · Deusto", ambiente: "Poteo por Licenciado Poza tras clase y salas en el centro a un paso de Deusto y Sarriko.", lat: 43.263, lon: -2.936, nivel: "Ambiente Norte" },
-  { ciudad: "Valencia", zona: "Blasco Ibáñez · Cedro · El Carmen · Ruzafa", ambiente: "El barrio del Cedro reúne facultades, terrazas y pubs universitarios a pie de calle.", lat: 39.474, lon: -0.354, nivel: "Top Campus" },
-  { ciudad: "Sevilla", zona: "Alameda de Hércules · Alfalfa · Viapol", ambiente: "Terrazas todo el año en Viapol junto al campus y noches largas en la Alameda.", lat: 37.399, lon: -5.993, nivel: "Top Campus" },
-  { ciudad: "Santiago de Compostela", zona: "Zona Vieja · Rúa Nova · Ensanche", ambiente: "Ciudad 100% universitaria donde todo el mundo se encuentra en la Zona Vieja.", lat: 42.878, lon: -8.544, nivel: "Top Nacional" },
-  { ciudad: "Pamplona / Navarra", zona: "San Nicolás · Jarauta · Iturrama", ambiente: "Jueves de pintxopote en el Casco Antiguo y muy buen ambiente en Iturrama.", lat: 42.816, lon: -1.644, nivel: "Ambiente Norte" },
-  { ciudad: "Málaga", zona: "Centro Histórico · Teatinos · Mitjana", ambiente: "Tardeo en Teatinos junto a las facultades y noche en el centro histórico.", lat: 36.721, lon: -4.421, nivel: "Top Campus" },
-  { ciudad: "Zaragoza", zona: "El Tubo · Zona · Campus San Francisco", ambiente: "Tapeo en El Tubo y bares universitarios alrededor de la Plaza San Francisco.", lat: 41.648, lon: -0.892, nivel: "Top Campus" },
-  { ciudad: "San Cristóbal de La Laguna", zona: "El Cuadrilátero", ambiente: "Punto de encuentro universitario por excelencia en Tenerife con decenas de locales juntos.", lat: 28.487, lon: -16.316, nivel: "Top Campus" }
+  {
+    id: "salamanca",
+    puesto: 1,
+    ciudad: "Salamanca",
+    provincia: "Salamanca",
+    indiceFiesta: 99,
+    intensidadCalor: 1.0,
+    nivel: "Nº 1 Nacional · Leyenda Universitaria",
+    diasClave: "Miércoles, Jueves, Viernes y Sábado",
+    precioMedio: "Muy asequible (2,5€ - 6€)",
+    img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1400&q=85",
+    zona: "Gran Vía · Bordadores · Plaza Mayor · Van Dyck",
+    ambiente: "Jueves universitarios míticos, pisos de estudiantes a 5 min andando y locales con precios muy asequibles.",
+    porqueTop: "Está en el #1 porque prácticamente toda su población joven es universitaria y vive en el centro: no necesitas transporte, las fiestas universitarias de cada facultad llenan la ciudad cada jueves y los precios son de los más bajos de España.",
+    zonasDetalle: [
+      { nombre: "Calle Bordadores y Monterrey", tipo: "Pubs y música comercial/urbana", desc: "El epicentro de los jueves universitarios: calles peatonalizadas llenas de estudiantes de todas las facultades." },
+      { nombre: "Gran Vía y Varillas", tipo: "Copas y salas hasta madrugada", desc: "Decenas de locales pegados unos a otros donde entrar gratis o con consumición a precio estudiante." },
+      { nombre: "Zona Van Dyck", tipo: "Tardeo y tapeo universitario", desc: "Ruta obligatoria de pinchos a 1,50€-2€ antes de bajar hacia el centro." }
+    ],
+    lat: 40.965,
+    lon: -5.664
+  },
+  {
+    id: "granada",
+    puesto: 2,
+    ciudad: "Granada",
+    provincia: "Granada",
+    indiceFiesta: 98,
+    intensidadCalor: 0.96,
+    nivel: "Nº 2 Nacional · Capital del Tapeo y Erasmus",
+    diasClave: "Martes, Jueves, Viernes y Sábado",
+    precioMedio: "Muy bajo (tapa gratis con bebida)",
+    img: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=85",
+    zona: "Pedro Antonio de Alarcón · Calle Elvira · Ganivet",
+    ambiente: "Ruta de tapas gratis antes de salir y ambiente universitario diario de lunes a sábado.",
+    porqueTop: "Ocupa el #2 por su combinación única en Europa: cena gratis a base de tapas gigantes con cada consumición, enorme comunidad Erasmus y ambiente universitario real incluso un martes o miércoles.",
+    zonasDetalle: [
+      { nombre: "Pedro Antonio de Alarcón", tipo: "El barrio estudiante por excelencia", desc: "Decenas de bares de tapas y pubs universitarios donde empieza la noche todos los días de la semana." },
+      { nombre: "Calle Elvira y Plaza Nueva", tipo: "Ambiente alternativo y Erasmus", desc: "Bares con encanto a los pies del Albaicín con ambiente internacional." },
+      { nombre: "Ganivet y Recogidas", tipo: "Salas y discotecas", desc: "Zona más arreglada con locales de baile hasta altas horas." }
+    ],
+    lat: 37.176,
+    lon: -3.603
+  },
+  {
+    id: "madrid",
+    puesto: 3,
+    ciudad: "Madrid",
+    provincia: "Madrid",
+    indiceFiesta: 96,
+    intensidadCalor: 0.92,
+    nivel: "Nº 3 Nacional · Oferta Infinita 24/7",
+    diasClave: "Miércoles a Domingo",
+    precioMedio: "Medio-Alto (8€ - 18€)",
+    img: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1400&q=85",
+    zona: "Moncloa · Argüelles · Malasaña · Huertas",
+    ambiente: "Desde los bajos de Argüelles junto a Ciudad Universitaria hasta salas y discotecas de referencia.",
+    porqueTop: "Está en el #3 por volumen puro y variedad: alberga la mayor concentración de universitarios del país en Ciudad Universitaria y tiene sesiones universitarias específicas cada noche con transporte nocturno (Búhos) a toda la comunidad.",
+    zonasDetalle: [
+      { nombre: "Bajos de Argüelles y Moncloa", tipo: "Previa y ambiente 100% campus", desc: "A 10 minutos de las facultades y colegios mayores; copas baratas y ambiente universitario puro." },
+      { nombre: "Malasaña y Tribunal", tipo: "Indie, pop y bares alternativos", desc: "Calles llenas de bares pequeños, música variada y mucho ambiente joven." },
+      { nombre: "Atocha, Huertas y Castellana", tipo: "Grandes salas y fiestas universitarias", desc: "Macro-sesiones universitarias los jueves y viernes con DJs nacionales." }
+    ],
+    lat: 40.431,
+    lon: -3.718
+  },
+  {
+    id: "santiago",
+    puesto: 4,
+    ciudad: "Santiago de Compostela",
+    provincia: "A Coruña",
+    indiceFiesta: 94,
+    intensidadCalor: 0.86,
+    nivel: "Nº 4 Nacional · Ciudad 100% Campus",
+    diasClave: "Jueves y Sábado",
+    precioMedio: "Bajo (3€ - 7€)",
+    img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1400&q=85",
+    zona: "Zona Vieja · Rúa Nova · Ensanche",
+    ambiente: "Ciudad 100% universitaria donde todo el mundo se encuentra en la Zona Vieja.",
+    porqueTop: "Entra en el #4 porque los jueves universitarios de Santiago son una institución en el norte: la Zona Vieja histórica se transforma entera en una fiesta peatonal donde conoces a gente de todas las carreras.",
+    zonasDetalle: [
+      { nombre: "Zona Vieja (Rúa do Franco y Rúa Nova)", tipo: "Vinos, tapas y pubs históricos", desc: "El corazón de la noche compostelana bajo los soportales de piedra." },
+      { nombre: "Zona Nueva / Ensanche", tipo: "Locales de copas y música actual", desc: "Ambiente moderno junto a los pisos de estudiantes." }
+    ],
+    lat: 42.878,
+    lon: -8.544
+  },
+  {
+    id: "valencia",
+    puesto: 5,
+    ciudad: "Valencia",
+    provincia: "Valencia",
+    indiceFiesta: 92,
+    intensidadCalor: 0.82,
+    nivel: "Nº 5 Nacional · Clima, Playa y Barrio del Cedro",
+    diasClave: "Jueves, Viernes y Sábado",
+    precioMedio: "Medio (4€ - 10€)",
+    img: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1400&q=85",
+    zona: "Blasco Ibáñez · Plaza del Cedro · El Carmen · Ruzafa",
+    ambiente: "El barrio del Cedro reúne facultades, terrazas y pubs universitarios a pie de calle.",
+    porqueTop: "Está en el #5 gracias al buen tiempo casi todo el año, la cercanía entre UV y UPV y barrios universitarios pegados a las residencias y a la playa.",
+    zonasDetalle: [
+      { nombre: "Plaza del Cedro y Honduras", tipo: "Epicentro universitario", desc: "Terrazas llenas desde la tarde justo entre los campus de Blasco Ibáñez y Tarongers." },
+      { nombre: "Barrio del Carmen", tipo: "Casco histórico y pubs", desc: "Callejuelas con locales de todo tipo de música y ambiente internacional." },
+      { nombre: "Ruzafa y Marina", tipo: "Tardeo y clubs", desc: "El barrio de moda para cenar, tomar algo y seguir en clubs junto al mar." }
+    ],
+    lat: 39.474,
+    lon: -0.354
+  },
+  {
+    id: "sevilla",
+    puesto: 6,
+    ciudad: "Sevilla",
+    provincia: "Sevilla",
+    indiceFiesta: 90,
+    intensidadCalor: 0.78,
+    nivel: "Nº 6 Nacional · Terrazas Todo el Año",
+    diasClave: "Jueves, Viernes y Sábado",
+    precioMedio: "Bajo-Medio (3,5€ - 9€)",
+    img: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=85",
+    zona: "Alameda de Hércules · Viapol · Alfalfa · Calle Betis",
+    ambiente: "Terrazas todo el año en Viapol junto al campus y noches largas en la Alameda.",
+    porqueTop: "Se sitúa en el #6 por su vida en la calle ininterrumpida: los jueves en Viapol y la Alameda reúnen a miles de universitarios con temperaturas suaves incluso en invierno.",
+    zonasDetalle: [
+      { nombre: "Viapol y San Bernardo", tipo: "Jueves universitarios al salir de clase", desc: "Pegado a las facultades de Economía, Derecho y Turismo." },
+      { nombre: "Alameda de Hércules", tipo: "Ambiente abierto y variado", desc: "Gran bulevar peatonal repleto de bares y pubs alternativos." },
+      { nombre: "Calle Betis (Triana)", tipo: "Copas junto al río Guadalquivir", desc: "Vistas al río y locales animados hasta la madrugada." }
+    ],
+    lat: 37.399,
+    lon: -5.993
+  },
+  {
+    id: "barcelona",
+    puesto: 7,
+    ciudad: "Barcelona",
+    provincia: "Barcelona",
+    indiceFiesta: 89,
+    intensidadCalor: 0.75,
+    nivel: "Nº 7 Nacional · Escena Internacional y Clubs",
+    diasClave: "Miércoles a Domingo",
+    precioMedio: "Alto (10€ - 20€)",
+    img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1400&q=85",
+    zona: "Eixample · Gràcia · Poblenou · Zona Alta",
+    ambiente: "Gran variedad de salas, coctelerías universitarias y sesiones internacionales junto al mar.",
+    porqueTop: "Está en el #7 por tener algunos de los mejores clubs de Europa y una mezcla enorme de estudiantes locales e internacionales, aunque con precios más altos que otras ciudades universitarias.",
+    zonasDetalle: [
+      { nombre: "Gràcia y Eixample", tipo: "Plazas y bares universitarios", desc: "Ambiente cercano y plazas llenas de gente joven al caer la tarde." },
+      { nombre: "Poblenou (Marina)", tipo: "Salas indie, rock y electrónica", desc: "Naves industriales reconvertidas en salas míticas como Razzmatazz." },
+      { nombre: "Zona Alta / Diagonal", tipo: "Sesiones universitarias", desc: "Locales frecuentados por estudiantes de UB, UPC y universidades privadas." }
+    ],
+    lat: 41.394,
+    lon: 2.162
+  },
+  {
+    id: "bilbao",
+    puesto: 8,
+    ciudad: "Bilbao / Bizkaia",
+    provincia: "Bizkaia",
+    indiceFiesta: 87,
+    intensidadCalor: 0.70,
+    nivel: "Nº 8 Nacional · Poteo y Fiestas de Facultad",
+    diasClave: "Jueves, Viernes y Sábado",
+    precioMedio: "Medio (4€ - 9€)",
+    img: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1400&q=85",
+    zona: "Licenciado Poza · Mazarredo · Casco Viejo · Deusto",
+    ambiente: "Poteo por Licenciado Poza tras clase y salas en el centro a un paso de Deusto y Sarriko.",
+    porqueTop: "Entra en el #8 por la cultura del poteo de los jueves en Poza y Casco Viejo, sumada a las macrofiestas universitarias de las facultades de la UPV/EHU y Deusto.",
+    zonasDetalle: [
+      { nombre: "Licenciado Poza y García Rivero", tipo: "Poteo universitario de jueves", desc: "La calle más animada para empezar con zuritos, pintxos y ambiente joven." },
+      { nombre: "Casco Viejo (Somera y Barrenkale)", tipo: "Bares y ambiente cercano", desc: "Calles estrechas con música y precios más económicos." },
+      { nombre: "Alameda Mazarredo y Abando", tipo: "Salas y discotecas", desc: "A 5 minutos andando desde Deusto cruzando la pasarela Zubizuri." }
+    ],
+    lat: 43.263,
+    lon: -2.936
+  },
+  {
+    id: "malaga",
+    puesto: 9,
+    ciudad: "Málaga",
+    provincia: "Málaga",
+    indiceFiesta: 85,
+    intensidadCalor: 0.66,
+    nivel: "Nº 9 Nacional · Tardeo en Teatinos y Centro",
+    diasClave: "Jueves, Viernes y Sábado",
+    precioMedio: "Medio (4€ - 9€)",
+    img: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=85",
+    zona: "Teatinos · Centro Histórico · Plaza Mitjana",
+    ambiente: "Tardeo en Teatinos junto a las facultades y noche en el centro histórico.",
+    porqueTop: "Está en el #9 por la comodidad del metro que conecta el barrio universitario de Teatinos directamente con el centro histórico en pocos minutos.",
+    zonasDetalle: [
+      { nombre: "Barrio de Teatinos", tipo: "Zona universitaria 100%", desc: "Bares y terrazas alrededor del campus de la UMA para salir nada más terminar clase." },
+      { nombre: "Plaza Mitjana y Uncibay", tipo: "Noche en el Centro Histórico", desc: "Pubs y salas concentrados en pleno casco antiguo." }
+    ],
+    lat: 36.721,
+    lon: -4.421
+  },
+  {
+    id: "pamplona",
+    puesto: 10,
+    ciudad: "Pamplona / Navarra",
+    provincia: "Navarra",
+    indiceFiesta: 83,
+    intensidadCalor: 0.62,
+    nivel: "Nº 10 Nacional · Juevintxo en lo Viejo",
+    diasClave: "Jueves y Sábado",
+    precioMedio: "Bajo-Medio (3€ - 7€)",
+    img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1400&q=85",
+    zona: "San Nicolás · Jarauta · Iturrama · Yamaguchi",
+    ambiente: "Jueves de pintxopote en el Casco Antiguo y muy buen ambiente en Iturrama.",
+    porqueTop: "Cierra el Top 10 gracias al famoso 'Juevintxo' del Casco Antiguo y la enorme vida universitaria generada por UPNA y Universidad de Navarra.",
+    zonasDetalle: [
+      { nombre: "Calle San Nicolás y Jarauta", tipo: "Juevintxo universitario", desc: "Pintxo + bebida a precio reducido todos los jueves con ambiente lleno." },
+      { nombre: "Iturrama", tipo: "Barrio estudiante", desc: "Bares y cafeterías entre ambos campus universitarios." }
+    ],
+    lat: 42.816,
+    lon: -1.644
+  },
+  {
+    id: "zaragoza",
+    puesto: 11,
+    ciudad: "Zaragoza",
+    provincia: "Zaragoza",
+    indiceFiesta: 81,
+    intensidadCalor: 0.56,
+    nivel: "Nº 11 Nacional · El Tubo y Campus San Francisco",
+    diasClave: "Jueves, Viernes y Sábado",
+    precioMedio: "Bajo-Medio (3€ - 8€)",
+    img: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1400&q=85",
+    zona: "El Tubo · La Zona · Campus San Francisco",
+    ambiente: "Tapeo en El Tubo y bares universitarios alrededor de la Plaza San Francisco.",
+    porqueTop: "Destaca por tener todos los bares concentrados en distancias cortas y precios muy accesibles para estudiantes.",
+    zonasDetalle: [
+      { nombre: "Breton y Campus San Francisco", tipo: "Ambiente estudiante", desc: "Bares económicos junto al campus principal de UNIZAR." },
+      { nombre: "El Tubo y Casco", tipo: "Tapeo y copas", desc: "Calles estrechas con muchísima vida los fines de semana." }
+    ],
+    lat: 41.648,
+    lon: -0.892
+  },
+  {
+    id: "laguna",
+    puesto: 12,
+    ciudad: "San Cristóbal de La Laguna",
+    provincia: "Santa Cruz de Tenerife",
+    indiceFiesta: 80,
+    intensidadCalor: 0.54,
+    nivel: "Nº 12 Nacional · El Cuadrilátero Canario",
+    diasClave: "Jueves, Viernes y Sábado",
+    precioMedio: "Bajo (2,5€ - 6€)",
+    img: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=85",
+    zona: "El Cuadrilátero · Calle Heraclio Sánchez",
+    ambiente: "Punto de encuentro universitario por excelencia en Tenerife con decenas de locales juntos.",
+    porqueTop: "Es la referencia universitaria de Canarias: cuatro calles formando un cuadrado donde se concentra todo el ambiente estudiantil de la ULL.",
+    zonasDetalle: [
+      { nombre: "El Cuadrilátero", tipo: "Epicentro universitario", desc: "Decenas de pubs y bares puerta con puerta llenos de estudiantes cada jueves." }
+    ],
+    lat: 28.487,
+    lon: -16.316
+  }
 ];
 
 function idCampusUnico(ficha) {
@@ -2788,6 +3098,15 @@ function abrirFichaPantallaCompleta(ficha) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+// ==========================================================================
+// MAPA DE CALOR + RANKING DE FIESTA + PANTALLA DETALLADA POR SITIO
+// ==========================================================================
+function abrirDetalleSitioFiesta(sitioId) {
+  state.sitioFiestaDetalleId = sitioId;
+  renderVistaMapaFiestaPaso5();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function renderVistaMapaFiestaPaso5() {
   const vistaMapa = $("vista-solo-mapa");
   if (!vistaMapa) return;
@@ -2796,80 +3115,264 @@ function renderVistaMapaFiestaPaso5() {
   if (!panelFiesta) {
     panelFiesta = document.createElement("div");
     panelFiesta.id = "panel-mapa-fiesta-unipath";
-    panelFiesta.innerHTML = `
-      <div class="glass-card mb-1">
-        <span class="pill-tag">Vida Universitaria · España</span>
-        <h3 style="margin-top:0.45rem;">Mapa de Ambiente Universitario y Zonas de Fiesta</h3>
-        <p class="muted-text mt-05" style="font-size:0.84rem;">
-          Pulsa en cualquier ciudad universitaria del mapa para ver sus barrios de tardeo, calles de ambiente y vida nocturna estudiantil.
-        </p>
-        <div id="mapa-fiesta-leaflet" class="mt-1"></div>
-      </div>
-      <div class="grid-3 mt-1" id="grid-tarjetas-fiesta"></div>
-    `;
     vistaMapa.parentNode.insertBefore(panelFiesta, vistaMapa.nextSibling);
   }
-
   panelFiesta.classList.remove("hidden");
-  const gridTarjetas = $("grid-tarjetas-fiesta");
-  if (gridTarjetas) {
-    gridTarjetas.innerHTML = ZONAS_FIESTA_UNIVERSITARIA.map(
-      z => `
-      <div class="glass-card spotlight-card" data-fiesta-city="${z.ciudad}" style="cursor:pointer;">
-        <div>
-          <span class="pill-tag">${z.nivel}</span>
-          <h4 style="margin-top:0.45rem;">${z.ciudad}</h4>
-          <p style="font-size:0.78rem; color:#fbbf24; font-weight:600; margin-top:0.2rem;">${z.zona}</p>
-          <p class="muted-text mt-05" style="font-size:0.8rem;">${z.ambiente}</p>
+
+  const rankingOrdenado = [...ZONAS_FIESTA_UNIVERSITARIA].sort((a, b) => a.puesto - b.puesto);
+
+  // SI HAY UN SITIO SELECCIONADO -> PANTALLA DEDICADA DEL SITIO
+  if (state.sitioFiestaDetalleId) {
+    const sitio = rankingOrdenado.find(s => s.id === state.sitioFiestaDetalleId);
+    if (!sitio) {
+      state.sitioFiestaDetalleId = null;
+      renderVistaMapaFiestaPaso5();
+      return;
+    }
+
+    if (state.mapaFiestaLeaflet) {
+      state.mapaFiestaLeaflet.remove();
+      state.mapaFiestaLeaflet = null;
+    }
+
+    panelFiesta.innerHTML = `
+      <div class="metodo-detail-screen">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+          <button type="button" id="btn-volver-mapa-calor-fiesta" class="btn btn-glass">← Volver al mapa de calor y ranking</button>
+          <span class="fiesta-rank-badge ${sitio.puesto <= 3 ? "fiesta-rank-top1" : ""}">
+            Puesto #${sitio.puesto} del Ranking Nacional · Índice Fiesta ${sitio.indiceFiesta}/100
+          </span>
+        </div>
+
+        <div class="fiesta-detalle-hero">
+          <img src="${sitio.img}" alt="${sitio.ciudad}">
+          <div class="fiesta-detalle-hero-overlay">
+            <span class="pill-tag">${sitio.nivel}</span>
+            <h2 style="margin-top:0.55rem; font-size:clamp(1.6rem, 3vw, 2.2rem); color:#ffffff;">
+              #${sitio.puesto} · ${sitio.ciudad} (${sitio.provincia})
+            </h2>
+            <p style="color:#fef3c7; font-size:0.9rem; margin-top:0.35rem; max-width:760px;">
+              ${sitio.ambiente}
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-3 mt-1 mb-1">
+          <div class="glass-card spotlight-card">
+            <span class="metric-label">Posición en el Top</span>
+            <span class="metric-value accent-num">#${sitio.puesto} de ${rankingOrdenado.length}</span>
+          </div>
+          <div class="glass-card spotlight-card">
+            <span class="metric-label">Días fuertes de fiesta</span>
+            <span class="metric-value" style="font-size:1.05rem;">${sitio.diasClave}</span>
+          </div>
+          <div class="glass-card spotlight-card">
+            <span class="metric-label">Nivel de precios</span>
+            <span class="metric-value" style="font-size:1.05rem;">${sitio.precioMedio}</span>
+          </div>
+        </div>
+
+        <div class="glass-card mb-1" style="border-color:rgba(251,191,36,0.42);">
+          <h3 style="color:#fbbf24;">¿Por qué ${sitio.ciudad} está en el #${sitio.puesto} de este Top?</h3>
+          <p style="font-size:0.9rem; color:#f1f5f9; line-height:1.6; margin-top:0.45rem;">
+            ${sitio.porqueTop}
+          </p>
+        </div>
+
+        <div class="glass-card mb-1">
+          <span class="pill-tag">Barrios y Calles Clave</span>
+          <h3 style="margin-top:0.45rem;">Zonas de fiesta en ${sitio.ciudad}</h3>
+          <div class="grid-3 mt-1">
+            ${sitio.zonasDetalle
+              .map(
+                (z, idx) => `
+              <div class="glass-card spotlight-card" style="border-color:rgba(255,46,99,0.32);">
+                <div>
+                  <span class="pill-tag-muted">Zona ${idx + 1} · ${z.tipo}</span>
+                  <h4 style="margin-top:0.5rem; color:#fef3c7;">${z.nombre}</h4>
+                  <p class="muted-text mt-05" style="font-size:0.82rem; line-height:1.48;">${z.desc}</p>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <h4 style="color:#fbbf24; margin-bottom:0.55rem;">Ubicación térmica de ${sitio.ciudad}</h4>
+          <div id="mapa-detalle-fiesta-ciudad"></div>
         </div>
       </div>
-    `
-    ).join("");
-  }
+    `;
 
-  if (typeof L !== "undefined" && $("mapa-fiesta-leaflet")) {
-    if (!state.mapaFiestaLeaflet) {
-      state.mapaFiestaLeaflet = L.map("mapa-fiesta-leaflet", {
-        center: [40.2, -3.7],
-        zoom: 6
+    $("btn-volver-mapa-calor-fiesta").onclick = () => {
+      state.sitioFiestaDetalleId = null;
+      renderVistaMapaFiestaPaso5();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    if (typeof L !== "undefined" && $("mapa-detalle-fiesta-ciudad")) {
+      if (state.mapaCiudadFiestaInstancia) {
+        state.mapaCiudadFiestaInstancia.remove();
+        state.mapaCiudadFiestaInstancia = null;
+      }
+      const mapaCiudad = L.map("mapa-detalle-fiesta-ciudad", {
+        center: [sitio.lat, sitio.lon],
+        zoom: 13
       });
+      state.mapaCiudadFiestaInstancia = mapaCiudad;
+
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap · UNIPATH",
         maxZoom: 18,
         className: "osm-dark-tiles"
-      }).addTo(state.mapaFiestaLeaflet);
+      }).addTo(mapaCiudad);
 
-      ZONAS_FIESTA_UNIVERSITARIA.forEach(z => {
-        const iconFiesta = L.divIcon({
-          className: "unipath-div-icon",
-          html: `<div class="pin-uni-badge pin-fiesta" title="${z.ciudad}">★</div>`,
-          iconSize: [26, 26],
-          iconAnchor: [13, 13]
-        });
-        L.marker([z.lat, z.lon], { icon: iconFiesta })
-          .bindTooltip(
-            `<div style="min-width:200px; line-height:1.4;">
-              <strong style="color:#f472b6;">${z.ciudad} · ${z.nivel}</strong><br>
-              <span style="color:#fef3c7; font-size:0.75rem;">${z.zona}</span><br>
-              <span style="font-size:0.73rem; opacity:0.85;">${z.ambiente}</span>
-            </div>`,
-            { className: "unipath-map-tooltip", direction: "top", offset: [0, -12] }
+      L.circle([sitio.lat, sitio.lon], {
+        radius: 1400,
+        color: "#ff2e63",
+        fillColor: "#ff2e63",
+        fillOpacity: 0.34,
+        weight: 2
+      }).addTo(mapaCiudad);
+
+      const iconPin = L.divIcon({
+        className: "unipath-div-icon",
+        html: `<div class="pin-fiesta-rank">#${sitio.puesto}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+      L.marker([sitio.lat, sitio.lon], { icon: iconPin }).addTo(mapaCiudad);
+      setTimeout(() => mapaCiudad.invalidateSize(true), 120);
+    }
+    return;
+  }
+
+  // VISTA PRINCIPAL: MAPA DE CALOR + RANKING DE SITIOS CON MÁS FIESTA
+  if (state.mapaCiudadFiestaInstancia) {
+    state.mapaCiudadFiestaInstancia.remove();
+    state.mapaCiudadFiestaInstancia = null;
+  }
+
+  panelFiesta.innerHTML = `
+    <div class="glass-card mb-1">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.8rem; flex-wrap:wrap;">
+        <div>
+          <span class="pill-tag">Mapa de Calor · Densidad de Fiesta Universitaria</span>
+          <h3 style="margin-top:0.45rem;">Mapa de Calor y Ranking de Sitios con Más Fiesta</h3>
+          <p class="muted-text mt-05" style="font-size:0.84rem;">
+            Pulsa en cualquier foco de calor del mapa o en cualquier ciudad del ranking para abrir su pantalla completa con sus zonas de fiesta y el motivo de su puesto en el Top.
+          </p>
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; font-size:0.75rem; color:#cbd5e1;">
+          <span style="display:inline-flex;align-items:center;gap:0.3rem;"><i style="width:11px;height:11px;border-radius:50%;background:#ff1e56;display:inline-block;"></i> Máximo calor (95-100)</span>
+          <span style="display:inline-flex;align-items:center;gap:0.3rem;"><i style="width:11px;height:11px;border-radius:50%;background:#f97316;display:inline-block;"></i> Muy alto (88-94)</span>
+          <span style="display:inline-flex;align-items:center;gap:0.3rem;"><i style="width:11px;height:11px;border-radius:50%;background:#facc15;display:inline-block;"></i> Alto (80-87)</span>
+        </div>
+      </div>
+      <div id="mapa-fiesta-leaflet" class="mt-1"></div>
+    </div>
+
+    <div class="glass-card mt-1">
+      <span class="pill-tag">Top 12 Ciudades Universitarias</span>
+      <h3 style="margin-top:0.45rem;">Ranking de sitios con más fiesta (clic para abrir ficha completa)</h3>
+      <div class="grid-3 mt-1" id="grid-tarjetas-fiesta">
+        ${rankingOrdenado
+          .map(
+            z => `
+          <div class="glass-card spotlight-card" data-fiesta-id="${z.id}" style="cursor:pointer;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                <span class="fiesta-rank-badge ${z.puesto <= 3 ? "fiesta-rank-top1" : ""}">#${z.puesto} · ${z.indiceFiesta}/100</span>
+                <span style="font-size:0.72rem; color:#fbbf24; font-weight:700;">${z.provincia}</span>
+              </div>
+              <h4 style="margin-top:0.55rem;">${z.ciudad}</h4>
+              <p style="font-size:0.77rem; color:#fda4af; font-weight:600; margin-top:0.2rem;">${z.zona}</p>
+              <p class="muted-text mt-05" style="font-size:0.8rem;">${z.ambiente}</p>
+            </div>
+            <button type="button" class="btn ${z.puesto <= 3 ? "btn-primary" : "btn-glass"} btn-full mt-05" data-fiesta-id="${z.id}">
+              Ver zonas y por qué es #${z.puesto} →
+            </button>
+          </div>
+        `
           )
-          .addTo(state.mapaFiestaLeaflet);
-      });
+          .join("")}
+      </div>
+    </div>
+  `;
+
+  panelFiesta.querySelectorAll("[data-fiesta-id]").forEach(el => {
+    el.onclick = e => {
+      e.stopPropagation();
+      abrirDetalleSitioFiesta(el.dataset.fiestaId);
+    };
+  });
+
+  if (typeof L !== "undefined" && $("mapa-fiesta-leaflet")) {
+    if (state.mapaFiestaLeaflet) {
+      state.mapaFiestaLeaflet.remove();
+      state.mapaFiestaLeaflet = null;
     }
 
-    if (gridTarjetas) {
-      gridTarjetas.querySelectorAll("[data-fiesta-city]").forEach(card => {
-        card.onclick = () => {
-          const item = ZONAS_FIESTA_UNIVERSITARIA.find(x => x.ciudad === card.dataset.fiestaCity);
-          if (item && state.mapaFiestaLeaflet) {
-            state.mapaFiestaLeaflet.flyTo([item.lat, item.lon], 13, { duration: 0.7 });
-            $("mapa-fiesta-leaflet")?.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
-        };
+    state.mapaFiestaLeaflet = L.map("mapa-fiesta-leaflet", {
+      center: [40.2, -3.7],
+      zoom: 6
+    });
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap · UNIPATH",
+      maxZoom: 18,
+      className: "osm-dark-tiles"
+    }).addTo(state.mapaFiestaLeaflet);
+
+    rankingOrdenado.forEach(z => {
+      const colorCalor =
+        z.indiceFiesta >= 95 ? "#ff1e56" : z.indiceFiesta >= 88 ? "#f97316" : "#facc15";
+      const radioExterior = 36000 + z.intensidadCalor * 64000;
+      const radioNucleo = 16000 + z.intensidadCalor * 28000;
+
+      // Halo exterior de calor difuso
+      L.circle([z.lat, z.lon], {
+        radius: radioExterior,
+        color: colorCalor,
+        fillColor: colorCalor,
+        fillOpacity: 0.22,
+        weight: 1
+      })
+        .addTo(state.mapaFiestaLeaflet)
+        .on("click", () => abrirDetalleSitioFiesta(z.id));
+
+      // Núcleo intenso de calor
+      L.circle([z.lat, z.lon], {
+        radius: radioNucleo,
+        color: colorCalor,
+        fillColor: colorCalor,
+        fillOpacity: 0.45,
+        weight: 1.5
+      })
+        .addTo(state.mapaFiestaLeaflet)
+        .on("click", () => abrirDetalleSitioFiesta(z.id));
+
+      const iconFiesta = L.divIcon({
+        className: "unipath-div-icon",
+        html: `<div class="pin-fiesta-rank" title="#${z.puesto} ${z.ciudad}">#${z.puesto}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
       });
-    }
+
+      L.marker([z.lat, z.lon], { icon: iconFiesta })
+        .bindTooltip(
+          `<div style="min-width:210px; line-height:1.42;">
+            <strong style="color:#fbbf24;">#${z.puesto} · ${z.ciudad} (${z.indiceFiesta}/100)</strong><br>
+            <span style="color:#fda4af; font-size:0.75rem;">${z.zona}</span><br>
+            <span style="font-size:0.73rem; opacity:0.9;">Haz clic para abrir su pantalla y ver por qué está en este puesto →</span>
+          </div>`,
+          { className: "unipath-map-tooltip", direction: "top", offset: [0, -14] }
+        )
+        .on("click", () => abrirDetalleSitioFiesta(z.id))
+        .addTo(state.mapaFiestaLeaflet);
+    });
 
     setTimeout(() => state.mapaFiestaLeaflet.invalidateSize(true), 160);
   }
@@ -2888,24 +3391,26 @@ function renderPaso5() {
     switcher.innerHTML = `
       <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
         <button type="button" id="btn-back-hub-paso5" class="btn btn-glass" style="padding:0.4rem 0.85rem; font-size:0.8rem;">← Inicio</button>
-        <strong style="color:#fef3c7; font-size:0.88rem;">Mapas de Universidad y Ambiente</strong>
+        <strong style="color:#fef3c7; font-size:0.88rem;">Mapas de Universidad y Fiesta</strong>
       </div>
       <div class="asesoria-pills">
         <button type="button" class="asesoria-pill-btn ${state.modoMapaPaso5 === "universidades" ? "active" : ""}" id="tab-mapa-unis">
           Mapa de Universidades
         </button>
         <button type="button" class="asesoria-pill-btn ${state.modoMapaPaso5 === "fiesta" ? "active" : ""}" id="tab-mapa-fiesta">
-          Mapa de Fiesta y Ambiente
+          Mapa de Calor y Ranking de Fiesta
         </button>
       </div>
     `;
     $("btn-back-hub-paso5").onclick = () => abrirHubInicio();
     $("tab-mapa-unis").onclick = () => {
       state.modoMapaPaso5 = "universidades";
+      state.sitioFiestaDetalleId = null;
       renderPaso5();
     };
     $("tab-mapa-fiesta").onclick = () => {
       state.modoMapaPaso5 = "fiesta";
+      state.sitioFiestaDetalleId = null;
       renderPaso5();
     };
   }
@@ -3241,9 +3746,6 @@ function initSugerencias() {
   const STORAGE_KEY_08 = "unipath_top10_votos_mapa_v4";
   const TOP_LIMITE = 10;
 
-  // ------------------------------------------------------------------------
-  // BASE CIENTÍFICA DE MÉTODOS DE ESTUDIO
-  // ------------------------------------------------------------------------
   const CATEGORIAS_METODOS = [
     {
       id: "entender",
@@ -3396,9 +3898,6 @@ function initSugerencias() {
     }
   };
 
-  // ------------------------------------------------------------------------
-  // 18 PREGUNTAS DE ANÁLISIS COGNITIVO
-  // ------------------------------------------------------------------------
   const PREGUNTAS_METODO_ESTUDIO = [
     {
       id: "q01_canal_entrada",
@@ -3668,7 +4167,7 @@ function initSugerencias() {
   const inicial08 = cargarEstado08();
   const estadoNav0708 = {
     pasoActivo: null,
-    subvista07: "cuestionario", // "cuestionario" | "resultados" | "detalle"
+    subvista07: "cuestionario",
     respuestas07: {},
     avisoEnvio07: "",
     metodoDetalleId: null,
@@ -4217,18 +4716,11 @@ function initSugerencias() {
     revisarAnchoEtiquetas0708();
   }
 
-  // ------------------------------------------------------------------------
-  // RENDERIZADO DEL APARTADO 07:
-  // PANTALLA A: CUESTIONARIO LIMPIO (SIN RESULTADOS ARRIBA) + BOTÓN ENVIAR
-  // PANTALLA B: TOP 3 MEJORES MÉTODOS + EXPLICACIÓN + DESPLEGABLE RESTO POR TIPOS
-  // PANTALLA C: PANTALLA ANIMADA CON ESPECIFICACIONES COMPLETAS DEL MÉTODO
-  // ------------------------------------------------------------------------
   function renderApartado07Html() {
     const respondidas = Object.keys(estadoNav0708.respuestas07).length;
     const totalPreg = PREGUNTAS_METODO_ESTUDIO.length;
     const pctProgreso = Math.round((respondidas / totalPreg) * 100);
 
-    // PANTALLA C: DETALLE ANIMADO DEL MÉTODO SELECCIONADO
     if (estadoNav0708.subvista07 === "detalle" && estadoNav0708.metodoDetalleId) {
       const m = METODOS_ESTUDIO[estadoNav0708.metodoDetalleId];
       if (!m) {
@@ -4288,7 +4780,6 @@ function initSugerencias() {
       `;
     }
 
-    // PANTALLA B: RESULTADOS TRAS ENVIAR (TOP 3 + EXPLICACIÓN + DESPLEGABLE POR TIPOS)
     if (estadoNav0708.subvista07 === "resultados") {
       const rankingMetodos = calcularDiagnosticoMetodoEstudio();
       const top3 = rankingMetodos.slice(0, 3);
@@ -4300,44 +4791,44 @@ function initSugerencias() {
       const restoMetodosCategoria = Object.values(METODOS_ESTUDIO).filter(
         m => m.categoria === catInfo.id && !idsTop3.has(m.id)
       );
-      const metodosMostrarCat = restoMetodosCategoria.length
-        ? restoMetodosCategoria
-        : Object.values(METODOS_ESTUDIO).filter(m => m.categoria === catInfo.id);
 
       return `
-        <div class="metodo-detail-screen">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:1rem;">
             <div>
-              <span class="pill-tag">07 · Diagnóstico Cognitivo Completado (${respondidas}/${totalPreg})</span>
-              <h2 style="margin-top:0.45rem;">Tus 3 mejores métodos de estudio</h2>
-              <p class="muted-text mt-05" style="font-size:0.85rem; max-width:760px;">
-                Basado en cómo procesas, retienes y organizas la información. Haz clic en cualquiera de ellos para abrir su guía completa con especificaciones y protocolo paso a paso.
+              <span class="pill-tag">07 · Diagnóstico Completado (${respondidas}/${totalPreg})</span>
+              <h2 style="margin-top:0.5rem;">Tu Top 3 de Métodos de Estudio</h2>
+              <p class="muted-text mt-05">
+                Estos son los tres métodos que mejor encajan con tu forma de pensar y retener. Haz clic en cualquiera para ver cómo aplicarlo paso a paso.
               </p>
             </div>
-            <button type="button" id="btn-repetir-cuestionario-07" class="btn btn-glass">← Repetir cuestionario</button>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" id="btn-volver-inicio-07r" class="btn btn-glass">← Inicio</button>
+              <button type="button" id="btn-repetir-test-07" class="btn btn-glass">Volver al cuestionario</button>
+            </div>
           </div>
 
-          <div class="grid-3 mt-1 mb-1">
+          <div class="grid-3 mt-1">
             ${top3
               .map(
                 (item, idx) => `
               <div class="metodo-top3-card" data-abrir-metodo="${item.metodo.id}">
                 <div>
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-                    <span class="pill-tag">#${idx + 1} · ${item.afinidadPct}% encaje</span>
-                    <span style="font-size:0.72rem; color:#fbbf24; font-weight:700;">${idx === 0 ? "Principal" : idx === 1 ? "Apoyo clave" : "Complemento"}</span>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                    <span class="pill-tag">#${idx + 1} · Afinidad ${item.afinidadPct}%</span>
+                    <span style="font-size:0.72rem; color:#fbbf24; font-weight:700;">Ver guía →</span>
                   </div>
-                  <h3 style="margin-top:0.65rem; color:#fef3c7; font-size:1.08rem;">${item.metodo.nombre}</h3>
-                  <span style="display:block; font-size:0.75rem; color:#fbbf24; margin-top:0.2rem;">${item.metodo.rasgoMental}</span>
-                  <div class="criterio-track" style="margin:0.65rem 0;">
-                    <div class="criterio-fill ${idx === 0 ? "criterio-fill-high" : "criterio-fill-mid"}" style="width:${item.afinidadPct}%;"></div>
-                  </div>
-                  <div class="diagnostico-box" style="margin-top:0.65rem;">
-                    <strong>Por qué encaja contigo:</strong> ${item.metodo.porQueParaTi}
+                  <h3 style="margin-top:0.65rem; font-size:1.12rem; color:#fef3c7;">${item.metodo.nombre}</h3>
+                  <p style="font-size:0.76rem; color:#fbbf24; margin-top:0.2rem;">${item.metodo.rasgoMental}</p>
+                  <p class="muted-text mt-05" style="font-size:0.82rem; line-height:1.45;">
+                    ${item.metodo.resumenCorto}
+                  </p>
+                  <div class="diagnostico-box mt-05" style="font-size:0.78rem;">
+                    ${item.metodo.porQueParaTi}
                   </div>
                 </div>
-                <button type="button" class="btn ${idx === 0 ? "btn-primary" : "btn-glass"} btn-full mt-05" data-abrir-metodo="${item.metodo.id}">
-                  Ver especificaciones →
+                <button type="button" class="btn btn-primary btn-full mt-05" data-abrir-metodo="${item.metodo.id}">
+                  Abrir explicación y protocolo →
                 </button>
               </div>
             `
@@ -4345,23 +4836,23 @@ function initSugerencias() {
               .join("")}
           </div>
 
-          <div class="glass-card mt-1 mb-1" style="border-color:rgba(251,191,36,0.32);">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap;">
+          <div class="glass-card mt-2" style="border-color:rgba(255,255,255,0.14);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; cursor:pointer;" id="toggle-catalogo-otros-07">
               <div>
-                <strong style="color:#fef3c7; font-size:0.92rem;">Resto de métodos separados por tipos</strong>
-                <p class="muted-text" style="font-size:0.78rem; margin-top:0.15rem;">
-                  Despliega el menú para explorar el resto de metodologías científicas según tu objetivo y ver sus especificaciones.
+                <h4 style="margin:0; color:#fef3c7;">Explorar el resto de métodos de estudio por objetivo</h4>
+                <p class="muted-text" style="font-size:0.8rem; margin-top:0.2rem;">
+                  Despliega este catálogo ordenado por categorías (sin repetir los 3 que ya tienes arriba).
                 </p>
               </div>
-              <button type="button" id="btn-toggle-catalogo-metodos" class="btn ${estadoNav0708.desplegableCatalogoAbierto ? "btn-primary" : "btn-glass"}">
-                ${estadoNav0708.desplegableCatalogoAbierto ? "Ocultar resto de métodos ▲" : "Desplegar resto de métodos por tipo ▼"}
+              <button type="button" class="btn btn-glass">
+                ${estadoNav0708.desplegableCatalogoAbierto ? "Ocultar catálogo ▲" : "Desplegar más métodos ▼"}
               </button>
             </div>
 
             ${
               estadoNav0708.desplegableCatalogoAbierto
                 ? `
-              <div style="margin-top:0.95rem; padding-top:0.95rem; border-top:1px solid rgba(255,255,255,0.08);">
+              <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.08);">
                 <div class="metodo-cat-tabs">
                   ${CATEGORIAS_METODOS.map(
                     cat => `
@@ -4371,28 +4862,29 @@ function initSugerencias() {
                   `
                   ).join("")}
                 </div>
-                <p class="muted-text mt-05" style="font-size:0.79rem;">${catInfo.subtitulo}</p>
-                <div class="grid-3 mt-05">
-                  ${metodosMostrarCat
-                    .map(m => {
-                      const match = rankingMetodos.find(r => r.metodo.id === m.id);
-                      return `
+                <p class="muted-text mt-05" style="font-size:0.81rem;">${catInfo.subtitulo}</p>
+
+                <div class="grid-2 mt-1">
+                  ${
+                    restoMetodosCategoria.length
+                      ? restoMetodosCategoria
+                          .map(
+                            m => `
                         <div class="glass-card spotlight-card" style="cursor:pointer;" data-abrir-metodo="${m.id}">
                           <div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
-                              <span class="pill-tag-muted" style="font-size:0.68rem;">${m.etiqueta}</span>
-                              ${match ? `<strong style="font-size:0.74rem; color:#fbbf24;">${match.afinidadPct}%</strong>` : ""}
-                            </div>
-                            <h4 style="margin-top:0.5rem;">${m.nombre}</h4>
-                            <p class="muted-text mt-05" style="font-size:0.79rem;">${m.resumenCorto}</p>
+                            <span class="pill-tag-muted">${m.etiqueta}</span>
+                            <h4 style="margin-top:0.45rem;">${m.nombre}</h4>
+                            <p class="muted-text mt-05" style="font-size:0.82rem;">${m.resumenCorto}</p>
                           </div>
                           <button type="button" class="btn btn-glass btn-full mt-05" data-abrir-metodo="${m.id}">
-                            Ver especificaciones →
+                            Ver detalles del método →
                           </button>
                         </div>
-                      `;
-                    })
-                    .join("")}
+                      `
+                          )
+                          .join("")
+                      : `<div class="glass-card" style="grid-column:1/-1;"><p class="muted-text">Todos los métodos de esta categoría ya están incluidos en tu Top 3 superior.</p></div>`
+                  }
                 </div>
               </div>
             `
@@ -4400,66 +4892,66 @@ function initSugerencias() {
             }
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1rem;">
-            <button type="button" id="btn-volver-inicio-07" class="btn btn-glass">← Volver al inicio</button>
-            <button type="button" id="btn-ir-08-desde-07" class="btn btn-primary">Ir a 08 · Música y Ranking →</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1.2rem;">
+            <button type="button" id="btn-volver-06-desde-07" class="btn btn-glass">← Paso 06 · Sugerencias</button>
+            <button type="button" id="btn-ir-08-desde-07" class="btn btn-primary">Ir al Paso 08 · Top 10 Musical →</button>
           </div>
         </div>
       `;
     }
 
-    // PANTALLA A: CUESTIONARIO DE 18 PREGUNTAS (LIMPIO, SIN RESULTADOS ARRIBA)
     return `
       <div>
-        <div style="display: flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:0.6rem;">
-          <div>
-            <button type="button" id="btn-volver-inicio-07" class="btn btn-glass" style="padding:0.38rem 0.85rem; font-size:0.8rem; margin-bottom:0.65rem;">← Volver al inicio</button>
-            <span class="pill-tag" style="display:inline-block;">07 · Cuestionario de Método de Estudio</span>
-            <h2 style="margin-top:0.45rem;">Descubre cómo funciona tu mente al aprender</h2>
-            <p class="muted-text mt-05" style="font-size:0.85rem; max-width:780px;">
-              Responde estas <strong>18 preguntas</strong> sobre tu atención, memoria y forma de procesar información. Al terminar, pulsa <strong>Enviar cuestionario</strong> para recibir tu Top 3 personalizado.
-            </p>
-          </div>
-          <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-            <span class="pill-tag-muted">${respondidas} / ${totalPreg} respondidas (${pctProgreso}%)</span>
-            ${
-              respondidas > 0
-                ? `<button type="button" id="btn-reiniciar-07" class="btn btn-glass" style="padding:0.35rem 0.75rem; font-size:0.78rem;">Limpiar</button>`
-                : ""
-            }
-          </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+          <button type="button" id="btn-volver-inicio-07q" class="btn btn-glass" style="padding:0.42rem 0.9rem; font-size:0.82rem;">← Volver al inicio</button>
+          <span class="pill-tag">07 · Perfilado Cognitivo de Estudio</span>
         </div>
 
+        <h2 style="margin-top:0.2rem;">Descubre tu Método de Estudio Ideal</h2>
+        <p class="muted-text mt-05">
+          Responde las 18 preguntas rápidas sobre cómo procesas, recuerdas y te concentras. Al terminar, pulsa el botón para ver tu Top 3 personalizado.
+        </p>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:0.95rem;">
+          <span style="font-size:0.84rem; color:#fef3c7; font-weight:700;">
+            Progreso: ${respondidas} de ${totalPreg} preguntas respondidas (${pctProgreso}%)
+          </span>
+          ${
+            respondidas > 0
+              ? `<button type="button" id="btn-reiniciar-test-07" class="btn btn-glass" style="padding:0.35rem 0.75rem; font-size:0.78rem;">Limpiar respuestas</button>`
+              : ""
+          }
+        </div>
         <div class="q07-progress-track">
           <div class="q07-progress-fill" style="width:${pctProgreso}%;"></div>
         </div>
 
-        ${PREGUNTAS_METODO_ESTUDIO.map((p, idx) => {
-          const sel = estadoNav0708.respuestas07[p.id];
-          const yaContestada = typeof sel === "number";
-          return `
-            <div class="q07-box ${yaContestada ? "answered" : ""}" id="box-${p.id}">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-                <span style="font-size:0.74rem; font-weight:800; color:#fbbf24; text-transform:uppercase; letter-spacing:0.05em;">
-                  Pregunta ${idx + 1} de ${totalPreg} · ${p.dimension}
-                </span>
-                ${yaContestada ? `<span style="font-size:0.72rem; color:#34d399; font-weight:700;">✓ Respondida</span>` : ""}
-              </div>
-              <h4 style="margin-top:0.35rem; font-size:0.95rem;">${p.pregunta}</h4>
-              <div>
+        <div id="lista-preguntas-07">
+          ${PREGUNTAS_METODO_ESTUDIO.map((p, idx) => {
+            const sel = estadoNav0708.respuestas07[p.id];
+            const contestada = typeof sel === "number";
+            return `
+              <div class="q07-box ${contestada ? "answered" : ""}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.28rem;">
+                  <span style="font-size:0.72rem; color:#fbbf24; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">
+                    Pregunta ${idx + 1} de ${totalPreg} · ${p.dimension}
+                  </span>
+                  ${contestada ? '<span style="font-size:0.72rem; color:#34d399; font-weight:700;">✓ Respondida</span>' : ""}
+                </div>
+                <strong style="font-size:0.93rem; color:#f8fafc;">${p.pregunta}</strong>
                 ${p.opciones
                   .map(
-                    (o, oIdx) => `
-                  <button type="button" class="q07-choice ${sel === oIdx ? "selected" : ""}" data-qid="${p.id}" data-oidx="${oIdx}">
-                    ${o.texto}
+                    (op, opIdx) => `
+                  <button type="button" class="q07-choice ${sel === opIdx ? "selected" : ""}" data-q07="${p.id}" data-op="${opIdx}">
+                    ${op.texto}
                   </button>
                 `
                   )
                   .join("")}
               </div>
-            </div>
-          `;
-        }).join("")}
+            `;
+          }).join("")}
+        </div>
 
         ${
           estadoNav0708.avisoEnvio07
@@ -4467,70 +4959,255 @@ function initSugerencias() {
             : ""
         }
 
-        <div style="display: flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1.15rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.08);">
-          <span class="muted-text" style="font-size:0.82rem;">
-            ${respondidas === totalPreg ? "¡Todas las preguntas completadas! Listo para analizar." : `Has respondido ${respondidas} de ${totalPreg} preguntas.`}
-          </span>
-          <button type="button" id="btn-enviar-cuestionario-07" class="btn btn-primary" style="padding:0.75rem 1.4rem; font-size:0.92rem;">
-            Enviar cuestionario y ver mi Top 3 →
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1.25rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.1);">
+          <button type="button" id="btn-volver-06-desde-07" class="btn btn-glass">← Paso 06 · Sugerencias</button>
+          <button type="button" id="btn-finalizar-test-07" class="btn btn-primary" style="padding:0.8rem 1.45rem; font-size:0.92rem;">
+            Ver mi Top 3 de métodos de estudio →
           </button>
         </div>
       </div>
     `;
   }
 
-  // ------------------------------------------------------------------------
-  // FUNCIONES DEL PUNTO 08 (TOP 10 MUSICAL + MAPA)
-  // ------------------------------------------------------------------------
-  async function reproducirOAlternarCancion(cancion) {
-    if (!cancion) return;
-    estadoNav0708.cancionMapaSeleccionada = cancion;
-    estadoNav0708.mensajeZonaClic = "";
+  function renderApartado08Html() {
+    const ranking = [...estadoNav0708.canciones].sort((a, b) => b.votos - a.votos);
+    const top10 = ranking.slice(0, TOP_LIMITE);
 
-    if (estadoNav0708.pistaActualId === cancion.id && !reproductor.paused) {
+    if (
+      !estadoNav0708.cancionMapaSeleccionada ||
+      !top10.some(c => c.id === estadoNav0708.cancionMapaSeleccionada.id)
+    ) {
+      estadoNav0708.cancionMapaSeleccionada = top10[0] || ranking[0];
+    }
+
+    const cancionActivaMapa = estadoNav0708.cancionMapaSeleccionada;
+    const totalVotosTop10 = top10.reduce((acc, c) => acc + c.votos, 0);
+    const zonasCancion = cancionActivaMapa ? calcularVotosPorZona(cancionActivaMapa) : [];
+    const notaAnonimaDefecto = cancionActivaMapa
+      ? `${formatearTextoAnonimo(cancionActivaMapa.motivo)} · ${zonasCancion[0]?.ciudad || cancionActivaMapa.provincia} (${zonasCancion[0]?.votosZona || cancionActivaMapa.votos} votos)`
+      : "";
+
+    const avisoVotoDiario = estadoNav0708.votoHoy
+      ? `<div class="status-alert ok mt-05" style="font-size:0.82rem;">Voto diario registrado hoy: <strong>${estadoNav0708.votoHoy.titulo}</strong> — ${estadoNav0708.votoHoy.artista} (${estadoNav0708.votoHoy.provincia}). Mañana se desbloquea otro voto.</div>`
+      : `<div class="status-alert warn mt-05" style="font-size:0.82rem;">Tienes <strong>1 voto disponible hoy</strong>. Elige provincia, escribe a qué te recuerda y vota o sube una canción.</div>`;
+
+    return `
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+          <button type="button" id="btn-volver-inicio-08" class="btn btn-glass" style="padding:0.42rem 0.9rem; font-size:0.82rem;">← Volver al inicio</button>
+          <span class="pill-tag">08 · Top 10 Musical · Spotify + Mapa de Votos</span>
+        </div>
+
+        <h2 style="margin-top:0.2rem;">Top 10 Canciones y Mapa de Calor por Canción</h2>
+        <p class="muted-text mt-05">
+          El ranking muestra únicamente las <strong>10 canciones más votadas</strong>. Haz clic en cualquier canción para escucharla y ver en el mapa qué zonas la han votado más y los comentarios anónimos.
+        </p>
+        ${avisoVotoDiario}
+
+        <div class="music-08-grid mt-1">
+          <div class="glass-card" style="padding:1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <h4 style="margin:0;">Top 10 Más Votadas</h4>
+              <span class="muted-text" style="font-size:0.78rem;">${totalVotosTop10} votos en el Top 10</span>
+            </div>
+
+            <div class="mt-05">
+              ${top10
+                .map((c, idx) => {
+                  const pct = totalVotosTop10 > 0 ? Math.round((c.votos / totalVotosTop10) * 100) : 0;
+                  const sonandoEsta = estadoNav0708.pistaActualId === c.id && estadoNav0708.reproduciendo;
+                  const seleccionadaMapa = cancionActivaMapa && cancionActivaMapa.id === c.id;
+                  const esMiVotoHoy = estadoNav0708.votoHoy && estadoNav0708.votoHoy.cancionId === c.id;
+
+                  return `
+                  <div class="rank-song-card ${seleccionadaMapa ? "is-selected" : ""} ${sonandoEsta ? "is-playing" : ""}" data-select-song-map="${c.id}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                      <div style="display:flex; align-items:center; gap:0.65rem; min-width:0; flex:1;">
+                        <span class="pill-tag" style="min-width:34px; text-align:center;">#${idx + 1}</span>
+                        ${
+                          c.portada
+                            ? `<img src="${c.portada}" alt="" style="width:38px; height:38px; border-radius:8px; object-fit:cover; flex-shrink:0;">`
+                            : ""
+                        }
+                        <div style="min-width:0;">
+                          <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.titulo}</strong>
+                          <span class="muted-text" style="font-size:0.78rem;">${c.artista} · ${c.provincia}</span>
+                        </div>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:0.4rem;">
+                        <button type="button" class="btn btn-glass" style="padding:0.32rem 0.65rem; font-size:0.75rem;" data-play-id="${c.id}">
+                          ${sonandoEsta ? "Pausar" : "Escuchar"}
+                        </button>
+                        <button type="button" class="btn ${esMiVotoHoy ? "btn-primary" : "btn-glass"}" style="padding:0.32rem 0.72rem; font-size:0.75rem;" data-vote-id="${c.id}" ${estadoNav0708.votoHoy ? "disabled" : ""}>
+                          ${esMiVotoHoy ? "Votada hoy" : `Votar (${c.votos})`}
+                        </button>
+                      </div>
+                    </div>
+                    <div style="margin-top:0.45rem; height:5px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
+                      <div style="width:${Math.max(pct, 6)}%; height:100%; background:linear-gradient(90deg, #fbbf24, #f43f5e);"></div>
+                    </div>
+                  </div>
+                `;
+                })
+                .join("")}
+            </div>
+          </div>
+
+          <div>
+            <div class="glass-card" style="padding:1rem;">
+              <span class="pill-tag">Mapa de Calor · ${cancionActivaMapa ? cancionActivaMapa.titulo : ""}</span>
+              <h4 style="margin-top:0.45rem;">Dónde se vota más "${cancionActivaMapa ? cancionActivaMapa.titulo : ""}"</h4>
+              <p class="muted-text mt-05" style="font-size:0.8rem;">
+                Haz clic en una canción del Top 10 para ver su mapa de votos por ciudad y pulsa en cualquier zona de calor para leer el comentario anónimo.
+              </p>
+
+              <div id="nota-anonimo-zona-08" style="margin-top:0.65rem; padding:0.65rem 0.85rem; border-radius:11px; background:rgba(251,191,36,0.12); border:1px solid rgba(251,191,36,0.45); font-size:0.82rem; color:#fef3c7;">
+                ${estadoNav0708.mensajeZonaClic || notaAnonimaDefecto}
+              </div>
+
+              <div id="mapa-calor-cancion-08"></div>
+            </div>
+
+            <div class="glass-card mt-1" style="padding:1rem;">
+              <h4 style="margin:0;">Buscar canción (Spotify / iTunes) y votar</h4>
+              <p class="muted-text mt-05" style="font-size:0.8rem;">
+                Si tu canción supera en votos al #10, entra directamente en el Top 10.
+              </p>
+
+              <div class="song-form-grid">
+                <div>
+                  <label style="display:block; font-size:0.75rem; opacity:0.8; margin-bottom:0.25rem;">Tu provincia</label>
+                  <select id="select-provincia-musica-08" ${estadoNav0708.votoHoy ? "disabled" : ""}>
+                    ${PROVINCIAS_ES.map(
+                      p => `<option value="${p}" ${p === estadoNav0708.provinciaAporte ? "selected" : ""}>${p}</option>`
+                    ).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.75rem; opacity:0.8; margin-bottom:0.25rem;">¿A qué te recuerda?</label>
+                  <input type="text" id="input-motivo-musica-08" maxlength="85" placeholder="Ej. los viajes con mis amigos..." value="${estadoNav0708.motivoAporte}" ${estadoNav0708.votoHoy ? "disabled" : ""}>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:0.5rem; margin-top:0.65rem;">
+                <input type="search" id="input-buscar-spotify-08" placeholder="Busca canción o artista..." value="${estadoNav0708.busquedaQuery}" style="flex:1;">
+                <button type="button" id="btn-buscar-spotify-08" class="btn btn-primary" style="padding:0.55rem 0.95rem;">
+                  ${estadoNav0708.buscando ? "Buscando..." : "Buscar"}
+                </button>
+              </div>
+
+              ${
+                estadoNav0708.mensajeMusica
+                  ? `<p style="font-size:0.8rem; color:#fbbf24; margin-top:0.55rem;">${estadoNav0708.mensajeMusica}</p>`
+                  : ""
+              }
+
+              <div class="mt-05">
+                ${estadoNav0708.resultadosBuscador
+                  .map(
+                    (res, rIdx) => `
+                  <div class="rank-song-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem; margin-top:0.45rem;">
+                    <div style="display:flex; align-items:center; gap:0.6rem; min-width:0; flex:1;">
+                      ${res.portada ? `<img src="${res.portada}" alt="" style="width:36px; height:36px; border-radius:7px;">` : ""}
+                      <div style="min-width:0;">
+                        <strong style="display:block; font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${res.titulo}</strong>
+                        <span class="muted-text" style="font-size:0.75rem;">${res.artista}</span>
+                      </div>
+                    </div>
+                    <div style="display:flex; gap:0.4rem;">
+                      ${
+                        res.previewUrl
+                          ? `<button type="button" class="btn btn-glass" style="padding:0.3rem 0.6rem; font-size:0.74rem;" data-play-search="${rIdx}">Oír</button>`
+                          : ""
+                      }
+                      <button type="button" class="btn btn-primary" style="padding:0.3rem 0.7rem; font-size:0.74rem;" data-add-search="${rIdx}" ${estadoNav0708.votoHoy ? "disabled" : ""}>
+                        Votar (+1)
+                      </button>
+                    </div>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-start; margin-top:1.1rem;">
+          <button type="button" id="btn-volver-07-desde-08" class="btn btn-glass">← Volver al Paso 07 · Método de Estudio</button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function buscarEnCatalogoMusical(query) {
+    const q = query.trim();
+    if (!q) return;
+    estadoNav0708.buscando = true;
+    estadoNav0708.mensajeMusica = "";
+    renderVista0708();
+
+    try {
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=6&country=ES`;
+      const resp = await fetch(url);
+      const data = await resp.json();
+      estadoNav0708.resultadosBuscador = (data.results || []).map(item => ({
+        titulo: item.trackName || "Canción",
+        artista: item.artistName || "Artista",
+        previewUrl: item.previewUrl || "",
+        portada: item.artworkUrl100 || ""
+      }));
+      if (!estadoNav0708.resultadosBuscador.length) {
+        estadoNav0708.mensajeMusica = "No se encontraron canciones con ese nombre.";
+      }
+    } catch (_) {
+      estadoNav0708.mensajeMusica = "No se pudo conectar con el buscador musical ahora mismo.";
+    } finally {
+      estadoNav0708.buscando = false;
+      renderVista0708();
+    }
+  }
+
+  async function reproducirCancionRanking(cancion) {
+    if (estadoNav0708.pistaActualId === cancion.id && estadoNav0708.reproduciendo) {
       reproductor.pause();
       estadoNav0708.reproduciendo = false;
       renderVista0708();
       return;
     }
 
-    let url = cancion.previewUrl;
-    if (!url) {
+    let urlAudio = cancion.previewUrl;
+    if (!urlAudio) {
+      estadoNav0708.mensajeMusica = `Cargando audio de "${cancion.titulo}"...`;
+      renderVista0708();
       try {
-        const q = cancion.term || `${cancion.titulo} ${cancion.artista}`;
-        const res = await fetch(
-          `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=1`
+        const term = cancion.term || `${cancion.artista} ${cancion.titulo}`;
+        const resp = await fetch(
+          `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=1&country=ES`
         );
-        const data = await res.json();
-        const hit = data.results && data.results[0];
-        if (hit && hit.previewUrl) {
-          url = hit.previewUrl;
-          cancion.previewUrl = url;
-          cancion.portada = hit.artworkUrl100 || cancion.portada || "";
+        const data = await resp.json();
+        const hit = data.results?.[0];
+        if (hit?.previewUrl) {
+          cancion.previewUrl = hit.previewUrl;
+          if (!cancion.portada && hit.artworkUrl100) cancion.portada = hit.artworkUrl100;
+          urlAudio = hit.previewUrl;
           guardarEstado08();
         }
       } catch (_) {}
     }
 
-    if (!url) {
-      estadoNav0708.mensajeMusica = `No hay preview disponible para "${cancion.titulo}" ahora mismo; puedes ver su mapa de votaciones.`;
+    if (!urlAudio) {
+      estadoNav0708.mensajeMusica = `Preview no disponible para "${cancion.titulo}".`;
       renderVista0708();
       return;
     }
 
-    estadoNav0708.mensajeMusica = "";
+    reproductor.src = urlAudio;
+    reproductor.play().catch(() => {});
     estadoNav0708.pistaActualId = cancion.id;
-    reproductor.src = url;
-    reproductor
-      .play()
-      .then(() => {
-        estadoNav0708.reproduciendo = true;
-        renderVista0708();
-      })
-      .catch(() => {
-        estadoNav0708.reproduciendo = false;
-        renderVista0708();
-      });
+    estadoNav0708.reproduciendo = true;
+    estadoNav0708.mensajeMusica = `Sonando: ${cancion.titulo} — ${cancion.artista}`;
+    renderVista0708();
   }
 
   reproductor.onended = () => {
@@ -4538,334 +5215,28 @@ function initSugerencias() {
     renderVista0708();
   };
 
-  async function buscarEnCatalogo(texto) {
-    const q = (texto || "").trim();
-    if (!q) return;
-    estadoNav0708.buscando = true;
-    estadoNav0708.mensajeMusica = "";
-    renderVista0708();
-
-    try {
-      const res = await fetch(
-        `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=8`
-      );
-      const data = await res.json();
-      estadoNav0708.resultadosBuscador = (data.results || [])
-        .filter(r => r.previewUrl)
-        .map(r => ({
-          id: `cat-${r.trackId}`,
-          titulo: r.trackName,
-          artista: r.artistName,
-          provincia: estadoNav0708.provinciaAporte,
-          motivo: "las tardes de música y desconexión",
-          votos: 1,
-          portada: r.artworkUrl100 || "",
-          previewUrl: r.previewUrl,
-          term: `${r.trackName} ${r.artistName}`
-        }));
-
-      if (!estadoNav0708.resultadosBuscador.length) {
-        estadoNav0708.mensajeMusica = "No se encontraron canciones con preview para esa búsqueda.";
-      }
-    } catch (_) {
-      estadoNav0708.mensajeMusica = "No se pudo consultar el catálogo en este momento.";
-    } finally {
-      estadoNav0708.buscando = false;
-      renderVista0708();
-    }
-  }
-
-  function votarCancionDiario(cancionId) {
-    const hoy = obtenerFechaHoyClave();
-    if (estadoNav0708.votoHoy && estadoNav0708.votoHoy.fecha !== hoy) {
-      estadoNav0708.votoHoy = null;
-    }
-    if (estadoNav0708.votoHoy) {
-      estadoNav0708.mensajeMusica = `Ya emitiste tu voto diario de hoy (${hoy}). Podrás volver a votar mañana.`;
-      renderVista0708();
-      return;
-    }
-
-    const cancion = estadoNav0708.canciones.find(c => c.id === cancionId);
-    if (!cancion) return;
-
-    const motivoLimpio = (estadoNav0708.motivoAporte || "").trim();
-    cancion.votos = (Number(cancion.votos) || 0) + 1;
-    cancion.provincia = estadoNav0708.provinciaAporte;
-    if (motivoLimpio) cancion.motivo = motivoLimpio;
-
-    estadoNav0708.votoHoy = {
-      fecha: hoy,
-      cancionId: cancion.id,
-      provincia: estadoNav0708.provinciaAporte,
-      motivo: motivoLimpio
-    };
-    estadoNav0708.cancionMapaSeleccionada = cancion;
-    estadoNav0708.mensajeZonaClic = "";
-    estadoNav0708.mensajeMusica = "";
-    guardarEstado08();
-    renderVista0708();
-  }
-
-  function votarDesdeBuscadorDiario(item) {
-    const hoy = obtenerFechaHoyClave();
-    if (estadoNav0708.votoHoy && estadoNav0708.votoHoy.fecha !== hoy) {
-      estadoNav0708.votoHoy = null;
-    }
-    if (estadoNav0708.votoHoy) {
-      estadoNav0708.mensajeMusica = `Ya emitiste tu voto diario de hoy (${hoy}). Podrás volver a votar mañana.`;
-      renderVista0708();
-      return;
-    }
-
-    const motivoLimpio =
-      (estadoNav0708.motivoAporte || "").trim() || "las tardes de música y desconexión";
-    let target = estadoNav0708.canciones.find(
-      c =>
-        c.titulo.toLowerCase() === item.titulo.toLowerCase() &&
-        c.artista.toLowerCase() === item.artista.toLowerCase()
-    );
-
-    if (target) {
-      target.votos = (Number(target.votos) || 0) + 1;
-      target.provincia = estadoNav0708.provinciaAporte;
-      target.motivo = motivoLimpio;
-      if (item.previewUrl) target.previewUrl = item.previewUrl;
-      if (item.portada) target.portada = item.portada;
-    } else {
-      target = {
-        id: `usr-${Date.now()}`,
-        titulo: item.titulo,
-        artista: item.artista,
-        provincia: estadoNav0708.provinciaAporte,
-        motivo: motivoLimpio,
-        votos: 1,
-        previewUrl: item.previewUrl || "",
-        portada: item.portada || "",
-        term: `${item.titulo} ${item.artista}`
-      };
-      estadoNav0708.canciones.push(target);
-    }
-
-    estadoNav0708.votoHoy = {
-      fecha: hoy,
-      cancionId: target.id,
-      provincia: estadoNav0708.provinciaAporte,
-      motivo: motivoLimpio
-    };
-    estadoNav0708.cancionMapaSeleccionada = target;
-    estadoNav0708.mensajeZonaClic = "";
-    estadoNav0708.mensajeMusica = "";
-    guardarEstado08();
-    renderVista0708();
-  }
-
-  function renderApartado08Html() {
-    const hoy = obtenerFechaHoyClave();
-    const yaVotoHoy = Boolean(estadoNav0708.votoHoy && estadoNav0708.votoHoy.fecha === hoy);
-    const top10 = [...estadoNav0708.canciones]
-      .sort((a, b) => (b.votos || 0) - (a.votos || 0))
-      .slice(0, TOP_LIMITE);
-    const cancionMapa = estadoNav0708.cancionMapaSeleccionada || top10[0] || null;
-    const zonasVotos = cancionMapa ? calcularVotosPorZona(cancionMapa) : [];
-    const zonasTop = zonasVotos.slice(0, 4);
-    const pistaActiva =
-      estadoNav0708.canciones.find(c => c.id === estadoNav0708.pistaActualId) ||
-      estadoNav0708.resultadosBuscador.find(c => c.id === estadoNav0708.pistaActualId) ||
-      null;
-
-    return `
-      <div>
-        <div style="display: flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1.1rem;">
-          <div>
-            <button type="button" id="btn-volver-inicio-08" class="btn btn-glass" style="padding:0.38rem 0.85rem; font-size:0.8rem; margin-bottom:0.65rem;">← Volver al inicio</button>
-            <span class="pill-tag" style="display:inline-block;">08 · Top 10 Musical y Mapa por Votaciones</span>
-            <h2 style="margin-top:0.45rem;">Top 10 por votos · 1 voto al día · Mapa de votaciones por zona</h2>
-            <p class="muted-text mt-05" style="font-size:0.85rem; max-width:760px;">
-              Haz clic en cualquier canción para desplegar su <strong>mapa por votaciones</strong> y haz clic en cualquier zona para leer lo que ha puesto Anónimo. Solo entran las <strong>10 más votadas</strong> y cada persona tiene <strong>1 voto diario</strong> (${hoy}).
-            </p>
-          </div>
-          <span class="pill-tag-muted">${yaVotoHoy ? "Voto de hoy usado (1/1)" : "Voto de hoy disponible (0/1)"}</span>
-        </div>
-
-        <div class="glass-card mb-1" style="border-color:rgba(251,191,36,0.35);">
-          <strong style="color:#fbbf24; font-size:0.85rem;">Datos de tu voto diario</strong>
-          <div class="song-form-grid">
-            <div>
-              <label style="display:block; font-size:0.75rem; color:#cbd5e1; margin-bottom:0.25rem;">Tu provincia</label>
-              <select id="sel-08-provincia">
-                ${PROVINCIAS_ES.map(
-                  prov =>
-                    `<option value="${prov}" ${estadoNav0708.provinciaAporte === prov ? "selected" : ""}>${prov}</option>`
-                ).join("")}
-              </select>
-            </div>
-            <div>
-              <label style="display:block; font-size:0.75rem; color:#cbd5e1; margin-bottom:0.25rem;">¿A qué te recuerda o por qué te gusta?</label>
-              <input type="text" id="inp-08-motivo" value="${estadoNav0708.motivoAporte.replace(/"/g, "&quot;")}" placeholder="Ej: los viajes en coche con colegas...">
-            </div>
-          </div>
-        </div>
-
-        <div class="music-08-grid">
-          <div class="glass-card">
-            <h4 style="color:#fbbf24; margin-bottom:0.7rem;">Top 10 canciones más votadas (clic para ver mapa)</h4>
-            ${top10
-              .map((c, idx) => {
-                const esMiVotoHoy = yaVotoHoy && estadoNav0708.votoHoy.cancionId === c.id;
-                const sonando =
-                  estadoNav0708.pistaActualId === c.id && estadoNav0708.reproduciendo;
-                const esMapaActual = cancionMapa && cancionMapa.id === c.id;
-                return `
-                  <div class="rank-song-card ${sonando ? "is-playing" : ""} ${esMapaActual ? "is-selected" : ""}" data-sel-mapa="${c.id}">
-                    <div style="display: flex; justify-content:space-between; align-items:flex-start; gap:0.65rem;">
-                      <div style="display: flex; align-items:flex-start; gap:0.65rem; min-width:0;">
-                        <span class="rank-pos-badge ${idx < 3 ? `rank-pos-${idx + 1}` : ""}">#${idx + 1}</span>
-                        <div style="min-width:0;">
-                          <strong style="display:block; font-size:0.88rem;">${c.titulo}</strong>
-                          <span style="font-size:0.76rem; color:#94a3b8;">
-                            ${c.artista} · Provincia: <strong style="color:#fef3c7;">${c.provincia}</strong>
-                          </span>
-                        </div>
-                      </div>
-                      <div style="display: flex; align-items:center; gap:0.4rem; flex-shrink:0;">
-                        <button type="button" class="btn btn-glass btn-08-preview" data-cid="${c.id}" style="padding:0.36rem 0.65rem; font-size:0.75rem;">
-                          ${sonando ? "Pausa" : "Preview"}
-                        </button>
-                        <button type="button" class="btn ${esMiVotoHoy ? "btn-primary" : "btn-glass"} btn-08-votar"
-                          data-cid="${c.id}" ${yaVotoHoy ? "disabled" : ""}
-                          style="padding:0.36rem 0.68rem; font-size:0.75rem; ${yaVotoHoy && !esMiVotoHoy ? "opacity:0.5;cursor:not-allowed;" : ""}">
-                          ▲ ${c.votos}
-                        </button>
-                      </div>
-                    </div>
-                    <p style="margin:0.45rem 0 0 2.55rem; font-size:0.78rem; color:#cbd5e1; line-height:1.4;">
-                      <em>${formatearTextoAnonimo(c.motivo)}</em>
-                    </p>
-                  </div>
-                `;
-              })
-              .join("")}
-          </div>
-
-          <div class="glass-card">
-            <h4 style="color:#fbbf24;">Buscar canción y escuchar preview</h4>
-            <div style="display: flex; gap:0.5rem; margin-top:0.6rem;">
-              <input type="search" id="inp-08-buscar" value="${estadoNav0708.busquedaQuery.replace(/"/g, "&quot;")}" placeholder="Escribe canción o artista...">
-              <button type="button" id="btn-08-buscar" class="btn btn-primary" style="white-space:nowrap;">Buscar</button>
-            </div>
-            ${estadoNav0708.buscando ? `<p class="muted-text mt-05" style="font-size:0.8rem;">Buscando en catálogo...</p>` : ""}
-            ${estadoNav0708.mensajeMusica ? `<div class="status-alert warn mt-05">${estadoNav0708.mensajeMusica}</div>` : ""}
-
-            ${
-              pistaActiva
-                ? `
-              <div style="margin-top:0.8rem; padding:0.75rem; border-radius:12px; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.35);">
-                <div style="display: flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-                  <div>
-                    <strong style="font-size:0.83rem; color:#fef3c7;">${pistaActiva.titulo}</strong>
-                    <span style="display:block; font-size:0.74rem; color:#94a3b8;">${pistaActiva.artista} · Preview</span>
-                  </div>
-                  <button type="button" id="btn-08-toggle-player" class="btn btn-primary" style="padding:0.35rem 0.75rem; font-size:0.76rem;">
-                    ${estadoNav0708.reproduciendo ? "Pausar" : "Reproducir"}
-                  </button>
-                </div>
-              </div>
-            `
-                : ""
-            }
-
-            ${
-              estadoNav0708.resultadosBuscador.length
-                ? `
-              <div style="margin-top:0.75rem;">
-                ${estadoNav0708.resultadosBuscador
-                  .map((r, i) => {
-                    const sonando =
-                      estadoNav0708.pistaActualId === r.id && estadoNav0708.reproduciendo;
-                    return `
-                    <div class="rank-song-card ${sonando ? "is-playing" : ""}" style="cursor:default;">
-                      <div style="display: flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-                        <div style="min-width:0;">
-                          <strong style="display:block; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r.titulo}</strong>
-                          <span style="font-size:0.74rem; color:#94a3b8;">${r.artista}</span>
-                        </div>
-                        <div style="display: flex; gap:0.35rem; flex-shrink:0;">
-                          <button type="button" class="btn btn-glass btn-08-res-play" data-ridx="${i}" style="padding:0.32rem 0.6rem; font-size:0.73rem;">
-                            ${sonando ? "Pausa" : "Preview"}
-                          </button>
-                          <button type="button" class="btn btn-primary btn-08-res-votar" data-ridx="${i}" ${yaVotoHoy ? "disabled" : ""}
-                            style="padding:0.32rem 0.65rem; font-size:0.73rem; ${yaVotoHoy ? "opacity:0.5;cursor:not-allowed;" : ""}">
-                            ${yaVotoHoy ? "Ya votaste hoy" : "Votar hoy"}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  `;
-                  })
-                  .join("")}
-              </div>
-            `
-                : ""
-            }
-          </div>
-        </div>
-
-        ${
-          cancionMapa
-            ? `
-          <div class="glass-card mt-1" style="border-color:rgba(251,191,36,0.4);">
-            <div style="display: flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; flex-wrap:wrap;">
-              <div>
-                <span class="pill-tag">Mapa de votaciones por zonas · ${cancionMapa.votos} votos totales</span>
-                <h4 style="margin-top:0.4rem;">"${cancionMapa.titulo}" — ${cancionMapa.artista}</h4>
-                <p id="nota-anonimo-zona-08" class="muted-text mt-05" style="font-size:0.82rem; color:#fef3c7;">
-                  ${estadoNav0708.mensajeZonaClic || `${formatearTextoAnonimo(cancionMapa.motivo)} (pulsa una zona del mapa para ver su detalle)`}
-                </p>
-              </div>
-              <div style="display: flex; gap:0.4rem; flex-wrap:wrap;">
-                ${zonasTop
-                  .map(
-                    z =>
-                      `<span class="pill-tag-muted" style="font-size:0.72rem;">${z.ciudad.split("/")[0].trim()}: ${z.votosZona} votos</span>`
-                  )
-                  .join("")}
-              </div>
-            </div>
-            <div id="mapa-calor-cancion-08"></div>
-          </div>
-        `
-            : ""
-        }
-
-        <div style="display: flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1.1rem;">
-          <button type="button" id="btn-ir-07-desde-08" class="btn btn-glass">← Volver a 07 · Método de Estudio</button>
-          <button type="button" id="btn-volver-inicio-08-bottom" class="btn btn-primary">Volver al inicio</button>
-        </div>
-      </div>
-    `;
-  }
-
   function renderVista0708() {
     const vista = document.getElementById("unipath-vista-0708");
     if (!vista || estadoNav0708.pasoActivo === null) return;
 
+    vista.innerHTML =
+      estadoNav0708.pasoActivo === 7 ? renderApartado07Html() : renderApartado08Html();
+
     if (estadoNav0708.pasoActivo === 7) {
-      vista.innerHTML = renderApartado07Html();
+      const irInicio07q = document.getElementById("btn-volver-inicio-07q");
+      if (irInicio07q) irInicio07q.onclick = () => abrirHubInicio();
+      const irInicio07r = document.getElementById("btn-volver-inicio-07r");
+      if (irInicio07r) irInicio07r.onclick = () => abrirHubInicio();
 
-      const btnHome = document.getElementById("btn-volver-inicio-07");
-      if (btnHome) btnHome.onclick = () => abrirHubInicio();
-
-      // Eventos Pantalla A (Cuestionario)
-      vista.querySelectorAll(".q07-choice").forEach(btn => {
+      vista.querySelectorAll("[data-q07]").forEach(btn => {
         btn.onclick = () => {
-          estadoNav0708.respuestas07[btn.dataset.qid] = Number(btn.dataset.oidx);
+          estadoNav0708.respuestas07[btn.dataset.q07] = Number(btn.dataset.op);
           estadoNav0708.avisoEnvio07 = "";
           renderVista0708();
         };
       });
 
-      const btnReset07 = document.getElementById("btn-reiniciar-07");
+      const btnReset07 = document.getElementById("btn-reiniciar-test-07");
       if (btnReset07) {
         btnReset07.onclick = () => {
           estadoNav0708.respuestas07 = {};
@@ -4874,52 +5245,22 @@ function initSugerencias() {
         };
       }
 
-      const btnEnviar07 = document.getElementById("btn-enviar-cuestionario-07");
-      if (btnEnviar07) {
-        btnEnviar07.onclick = () => {
-          const faltan = PREGUNTAS_METODO_ESTUDIO.filter(
-            p => typeof estadoNav0708.respuestas07[p.id] !== "number"
-          );
-          if (faltan.length > 0) {
-            estadoNav0708.avisoEnvio07 = `Te faltan ${faltan.length} preguntas por responder (primera pendiente: Pregunta ${PREGUNTAS_METODO_ESTUDIO.indexOf(faltan[0]) + 1}). Respóndelas todas para enviar el cuestionario.`;
+      const btnFin07 = document.getElementById("btn-finalizar-test-07");
+      if (btnFin07) {
+        btnFin07.onclick = () => {
+          const totalRespondidas = Object.keys(estadoNav0708.respuestas07).length;
+          if (totalRespondidas < PREGUNTAS_METODO_ESTUDIO.length) {
+            const faltan = PREGUNTAS_METODO_ESTUDIO.length - totalRespondidas;
+            estadoNav0708.avisoEnvio07 = `Te faltan ${faltan} pregunta${faltan === 1 ? "" : "s"} por responder para generar tu diagnóstico preciso.`;
             renderVista0708();
-            document.getElementById(`box-${faltan[0].id}`)?.scrollIntoView({
-              behavior: "smooth",
-              block: "center"
-            });
             return;
           }
-          estadoNav0708.avisoEnvio07 = "";
           estadoNav0708.subvista07 = "resultados";
+          estadoNav0708.metodoDetalleId = null;
           renderVista0708();
           window.scrollTo({ top: 0, behavior: "smooth" });
         };
       }
-
-      // Eventos Pantalla B (Resultados Top 3 + Desplegable)
-      const btnRepetir = document.getElementById("btn-repetir-cuestionario-07");
-      if (btnRepetir) {
-        btnRepetir.onclick = () => {
-          estadoNav0708.subvista07 = "cuestionario";
-          renderVista0708();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        };
-      }
-
-      const btnToggleCat = document.getElementById("btn-toggle-catalogo-metodos");
-      if (btnToggleCat) {
-        btnToggleCat.onclick = () => {
-          estadoNav0708.desplegableCatalogoAbierto = !estadoNav0708.desplegableCatalogoAbierto;
-          renderVista0708();
-        };
-      }
-
-      vista.querySelectorAll("[data-cat-metodo]").forEach(btn => {
-        btn.onclick = () => {
-          estadoNav0708.categoriaCatalogoActiva = btn.dataset.catMetodo;
-          renderVista0708();
-        };
-      });
 
       vista.querySelectorAll("[data-abrir-metodo]").forEach(el => {
         el.onclick = e => {
@@ -4931,129 +5272,234 @@ function initSugerencias() {
         };
       });
 
-      // Eventos Pantalla C (Detalle animado)
-      const volverARes = () => {
-        estadoNav0708.subvista07 = "resultados";
-        renderVista0708();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      };
-      const btnVolverRes1 = document.getElementById("btn-volver-resultados-07");
-      const btnVolverRes2 = document.getElementById("btn-volver-resultados-07-bottom");
-      if (btnVolverRes1) btnVolverRes1.onclick = volverARes;
-      if (btnVolverRes2) btnVolverRes2.onclick = volverARes;
-
-      const btnIr08 = document.getElementById("btn-ir-08-desde-07") || document.getElementById("btn-ir-08-desde-detalle");
-      if (btnIr08) btnIr08.onclick = () => activarPasoPropio(8);
-    } else if (estadoNav0708.pasoActivo === 8) {
-      vista.innerHTML = renderApartado08Html();
-
-      const btnHome08 = document.getElementById("btn-volver-inicio-08");
-      const btnHome08Bottom = document.getElementById("btn-volver-inicio-08-bottom");
-      if (btnHome08) btnHome08.onclick = () => abrirHubInicio();
-      if (btnHome08Bottom) btnHome08Bottom.onclick = () => abrirHubInicio();
-
-      const selProv = document.getElementById("sel-08-provincia");
-      if (selProv) {
-        selProv.onchange = () => {
-          estadoNav0708.provinciaAporte = selProv.value;
-        };
-      }
-
-      const inpMotivo = document.getElementById("inp-08-motivo");
-      if (inpMotivo) {
-        inpMotivo.oninput = () => {
-          estadoNav0708.motivoAporte = inpMotivo.value;
-        };
-      }
-
-      vista.querySelectorAll(".rank-song-card[data-sel-mapa]").forEach(card => {
-        card.onclick = e => {
-          if (e.target.closest("button")) return;
-          const c = estadoNav0708.canciones.find(x => x.id === card.dataset.selMapa);
-          if (c) {
-            estadoNav0708.cancionMapaSeleccionada = c;
-            estadoNav0708.mensajeZonaClic = "";
+      const volverResTop = document.getElementById("btn-volver-resultados-07");
+      const volverResBot = document.getElementById("btn-volver-resultados-07-bottom");
+      [volverResTop, volverResBot].forEach(btn => {
+        if (btn) {
+          btn.onclick = () => {
+            estadoNav0708.subvista07 = "resultados";
+            estadoNav0708.metodoDetalleId = null;
             renderVista0708();
-          }
-        };
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          };
+        }
       });
 
-      vista.querySelectorAll(".btn-08-preview").forEach(btn => {
+      const btnRepetir = document.getElementById("btn-repetir-test-07");
+      if (btnRepetir) {
+        btnRepetir.onclick = () => {
+          estadoNav0708.subvista07 = "cuestionario";
+          renderVista0708();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+      }
+
+      const toggleCat = document.getElementById("toggle-catalogo-otros-07");
+      if (toggleCat) {
+        toggleCat.onclick = () => {
+          estadoNav0708.desplegableCatalogoAbierto = !estadoNav0708.desplegableCatalogoAbierto;
+          renderVista0708();
+        };
+      }
+
+      vista.querySelectorAll("[data-cat-metodo]").forEach(btn => {
         btn.onclick = e => {
           e.stopPropagation();
-          const c = estadoNav0708.canciones.find(x => x.id === btn.dataset.cid);
-          if (c) reproducirOAlternarCancion(c);
+          estadoNav0708.categoriaCatalogoActiva = btn.dataset.catMetodo;
+          renderVista0708();
         };
       });
 
-      vista.querySelectorAll(".btn-08-votar").forEach(btn => {
-        btn.onclick = e => {
-          e.stopPropagation();
-          votarCancionDiario(btn.dataset.cid);
-        };
-      });
+      const btnIr08 = document.getElementById("btn-ir-08-desde-07");
+      if (btnIr08) btnIr08.onclick = () => activarPasoPropio(8);
+      const btnIr08Det = document.getElementById("btn-ir-08-desde-detalle");
+      if (btnIr08Det) btnIr08Det.onclick = () => activarPasoPropio(8);
 
-      const inpBusq = document.getElementById("inp-08-buscar");
-      const btnBusq = document.getElementById("btn-08-buscar");
-      if (inpBusq) {
-        inpBusq.oninput = () => {
-          estadoNav0708.busquedaQuery = inpBusq.value;
-        };
-        inpBusq.onkeydown = e => {
-          if (e.key === "Enter") buscarEnCatalogo(inpBusq.value);
+      const btnVolver06 = document.getElementById("btn-volver-06-desde-07");
+      if (btnVolver06) {
+        btnVolver06.onclick = () => {
+          estadoNav0708.pasoActivo = null;
+          ocultarVistasPrincipales(false);
+          vista.style.display = "none";
+          if (typeof irAPaso === "function") irAPaso(6, true);
         };
       }
-      if (btnBusq) btnBusq.onclick = () => buscarEnCatalogo(estadoNav0708.busquedaQuery);
-
-      const btnPlayer = document.getElementById("btn-08-toggle-player");
-      if (btnPlayer) {
-        btnPlayer.onclick = () => {
-          const actual =
-            estadoNav0708.canciones.find(c => c.id === estadoNav0708.pistaActualId) ||
-            estadoNav0708.resultadosBuscador.find(c => c.id === estadoNav0708.pistaActualId);
-          if (actual) reproducirOAlternarCancion(actual);
-        };
-      }
-
-      vista.querySelectorAll(".btn-08-res-play").forEach(btn => {
-        btn.onclick = () => {
-          const it = estadoNav0708.resultadosBuscador[Number(btn.dataset.ridx)];
-          if (it) reproducirOAlternarCancion(it);
-        };
-      });
-
-      vista.querySelectorAll(".btn-08-res-votar").forEach(btn => {
-        btn.onclick = () => {
-          const it = estadoNav0708.resultadosBuscador[Number(btn.dataset.ridx)];
-          if (it) votarDesdeBuscadorDiario(it);
-        };
-      });
-
-      const btnIr07 = document.getElementById("btn-ir-07-desde-08");
-      if (btnIr07) btnIr07.onclick = () => activarPasoPropio(7);
-
-      const top10Actual = [...estadoNav0708.canciones]
-        .sort((a, b) => (b.votos || 0) - (a.votos || 0))
-        .slice(0, TOP_LIMITE);
-      const cancionMapa = estadoNav0708.cancionMapaSeleccionada || top10Actual[0] || null;
-      if (cancionMapa) {
-        setTimeout(() => montarMapaVotacionesCancion(cancionMapa), 60);
-      }
+      return;
     }
+
+    // EVENTOS DEL PASO 08
+    const btnInicio08 = document.getElementById("btn-volver-inicio-08");
+    if (btnInicio08) btnInicio08.onclick = () => abrirHubInicio();
+
+    if (estadoNav0708.cancionMapaSeleccionada) {
+      montarMapaVotacionesCancion(estadoNav0708.cancionMapaSeleccionada);
+    }
+
+    vista.querySelectorAll("[data-select-song-map]").forEach(card => {
+      card.onclick = e => {
+        if (e.target.closest("button")) return;
+        const cancion = estadoNav0708.canciones.find(x => x.id === card.dataset.selectSongMap);
+        if (cancion) {
+          estadoNav0708.cancionMapaSeleccionada = cancion;
+          estadoNav0708.mensajeZonaClic = "";
+          renderVista0708();
+        }
+      };
+    });
+
+    vista.querySelectorAll("[data-play-id]").forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const cancion = estadoNav0708.canciones.find(x => x.id === btn.dataset.playId);
+        if (cancion) {
+          estadoNav0708.cancionMapaSeleccionada = cancion;
+          reproducirCancionRanking(cancion);
+        }
+      };
+    });
+
+    vista.querySelectorAll("[data-vote-id]").forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        if (estadoNav0708.votoHoy) return;
+        const cancion = estadoNav0708.canciones.find(x => x.id === btn.dataset.voteId);
+        if (!cancion) return;
+        const prov =
+          document.getElementById("select-provincia-musica-08")?.value ||
+          estadoNav0708.provinciaAporte;
+        const mot = document.getElementById("input-motivo-musica-08")?.value.trim();
+
+        cancion.votos += 1;
+        cancion.provincia = prov;
+        if (mot) cancion.motivo = mot;
+
+        estadoNav0708.votoHoy = {
+          fecha: obtenerFechaHoyClave(),
+          cancionId: cancion.id,
+          titulo: cancion.titulo,
+          artista: cancion.artista,
+          provincia: prov,
+          motivo: cancion.motivo
+        };
+        estadoNav0708.cancionMapaSeleccionada = cancion;
+        estadoNav0708.mensajeZonaClic = `${formatearTextoAnonimo(cancion.motivo)} · ${prov}`;
+        guardarEstado08();
+        renderVista0708();
+      };
+    });
+
+    const selProv = document.getElementById("select-provincia-musica-08");
+    if (selProv) {
+      selProv.onchange = () => {
+        estadoNav0708.provinciaAporte = selProv.value;
+      };
+    }
+
+    const inpMot = document.getElementById("input-motivo-musica-08");
+    if (inpMot) {
+      inpMot.oninput = () => {
+        estadoNav0708.motivoAporte = inpMot.value;
+      };
+    }
+
+    const inpBusq = document.getElementById("input-buscar-spotify-08");
+    const btnBusq = document.getElementById("btn-buscar-spotify-08");
+    if (inpBusq) {
+      inpBusq.oninput = () => {
+        estadoNav0708.busquedaQuery = inpBusq.value;
+      };
+      inpBusq.onkeydown = e => {
+        if (e.key === "Enter") buscarEnCatalogoMusical(inpBusq.value);
+      };
+    }
+    if (btnBusq && inpBusq) {
+      btnBusq.onclick = () => buscarEnCatalogoMusical(inpBusq.value);
+    }
+
+    vista.querySelectorAll("[data-play-search]").forEach(btn => {
+      btn.onclick = () => {
+        const res = estadoNav0708.resultadosBuscador[Number(btn.dataset.playSearch)];
+        if (!res?.previewUrl) return;
+        reproductor.src = res.previewUrl;
+        reproductor.play().catch(() => {});
+        estadoNav0708.pistaActualId = null;
+        estadoNav0708.reproduciendo = true;
+        estadoNav0708.mensajeMusica = `Preview: ${res.titulo} — ${res.artista}`;
+        renderVista0708();
+      };
+    });
+
+    vista.querySelectorAll("[data-add-search]").forEach(btn => {
+      btn.onclick = () => {
+        if (estadoNav0708.votoHoy) return;
+        const res = estadoNav0708.resultadosBuscador[Number(btn.dataset.addSearch)];
+        if (!res) return;
+        const prov =
+          document.getElementById("select-provincia-musica-08")?.value ||
+          estadoNav0708.provinciaAporte;
+        const mot =
+          document.getElementById("input-motivo-musica-08")?.value.trim() ||
+          "buenos momentos con su gente";
+
+        let objetivo = estadoNav0708.canciones.find(
+          c =>
+            c.titulo.toLowerCase() === res.titulo.toLowerCase() &&
+            c.artista.toLowerCase() === res.artista.toLowerCase()
+        );
+
+        if (objetivo) {
+          objetivo.votos += 1;
+          objetivo.provincia = prov;
+          objetivo.motivo = mot;
+          if (res.previewUrl) objetivo.previewUrl = res.previewUrl;
+          if (res.portada) objetivo.portada = res.portada;
+        } else {
+          objetivo = {
+            id: "u_" + Date.now(),
+            titulo: res.titulo,
+            artista: res.artista,
+            provincia: prov,
+            motivo: mot,
+            votos: 1,
+            previewUrl: res.previewUrl,
+            portada: res.portada,
+            term: `${res.artista} ${res.titulo}`
+          };
+          estadoNav0708.canciones.push(objetivo);
+        }
+
+        estadoNav0708.votoHoy = {
+          fecha: obtenerFechaHoyClave(),
+          cancionId: objetivo.id,
+          titulo: objetivo.titulo,
+          artista: objetivo.artista,
+          provincia: prov,
+          motivo: mot
+        };
+        estadoNav0708.cancionMapaSeleccionada = objetivo;
+        estadoNav0708.mensajeZonaClic = `${formatearTextoAnonimo(mot)} · ${prov}`;
+        guardarEstado08();
+        renderVista0708();
+      };
+    });
+
+    const btnVolver07 = document.getElementById("btn-volver-07-desde-08");
+    if (btnVolver07) btnVolver07.onclick = () => activarPasoPropio(7);
   }
 
-  function arrancarMenu0708() {
-    insertarEnMenuLateral();
-    window.addEventListener("resize", revisarAnchoEtiquetas0708);
-    const obs = new MutationObserver(() => {
-      insertarEnMenuLateral();
-    });
-    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
-  }
+  let obsTimer = null;
+  const observer = new MutationObserver(() => {
+    clearTimeout(obsTimer);
+    obsTimer = setTimeout(insertarEnMenuLateral, 100);
+  });
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", arrancarMenu0708);
+    document.addEventListener("DOMContentLoaded", () => {
+      insertarEnMenuLateral();
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
   } else {
-    arrancarMenu0708();
+    insertarEnMenuLateral();
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 })();
