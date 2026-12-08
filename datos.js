@@ -1,5 +1,5 @@
 // ==========================================================================
-// UNIPATH · MOTOR DE DATOS DEFINITIVO CONECTADO A ./qedu.csv (5.486 GRADOS)
+// UNIPATH · MOTOR DE DATOS CONECTADO A ./qedu.csv + RESPALDO OFICIAL
 // ==========================================================================
 
 let DATOS_CORTES = [];
@@ -92,6 +92,19 @@ const PONDS_POR_RAMA = {
   ]
 };
 
+const DATASET_RESPALDO = [
+  { grado: "Grado en Medicina", universidad: "Universidad del País Vasco / Euskal Herriko Unibertsitatea (Facultad de Medicina y Enfermería - Leioa)", tipo_universidad: "Pública", provincia: "Bizkaia", rama: "Ciencias de la Salud", nota_corte: 12.84, nota_oficial: true, modalidad: "Presencial", bilingue: true, precio_anual_eur: 1374, lat: 43.3312, lon: -2.9685 },
+  { grado: "Grado en Medicina", universidad: "Universidad Complutense de Madrid (Facultad de Medicina)", tipo_universidad: "Pública", provincia: "Madrid", rama: "Ciencias de la Salud", nota_corte: 13.26, nota_oficial: true, modalidad: "Presencial", bilingue: false, precio_anual_eur: 1283, lat: 40.4445, lon: -3.7268 },
+  { grado: "Grado en Ingeniería Informática", universidad: "Universidad del País Vasco / Euskal Herriko Unibertsitatea (Escuela de Ingeniería de Bilbao)", tipo_universidad: "Pública", provincia: "Bizkaia", rama: "Ingeniería y Arquitectura", nota_corte: 10.65, nota_oficial: true, modalidad: "Presencial", bilingue: true, precio_anual_eur: 1374, lat: 43.2634, lon: -2.9488 },
+  { grado: "Grado en Ingeniería Informática", universidad: "Universidad de Deusto (Facultad de Ingeniería - Bilbao)", tipo_universidad: "Privada", provincia: "Bizkaia", rama: "Ingeniería y Arquitectura", nota_corte: 5.00, nota_oficial: false, modalidad: "Presencial", bilingue: true, precio_anual_eur: 9500, lat: 43.2712, lon: -2.9389 },
+  { grado: "Grado en Ingeniería en Inteligencia Artificial", universidad: "Universidad Politécnica de Madrid (ETSI Informáticos)", tipo_universidad: "Pública", provincia: "Madrid", rama: "Ingeniería y Arquitectura", nota_corte: 12.18, nota_oficial: true, modalidad: "Presencial", bilingue: true, precio_anual_eur: 1283, lat: 40.4052, lon: -3.8394 },
+  { grado: "Grado en Biotecnología", universidad: "Universitat Politècnica de València (ETSI Agronómica y del Medio Natural)", tipo_universidad: "Pública", provincia: "Valencia/València", rama: "Ciencias", nota_corte: 12.54, nota_oficial: true, modalidad: "Presencial", bilingue: false, precio_anual_eur: 1040, lat: 39.4811, lon: -0.3408 },
+  { grado: "Grado en Administración y Dirección de Empresas (ADE)", universidad: "Universidad Carlos III de Madrid (Campus Getafe)", tipo_universidad: "Pública", provincia: "Madrid", rama: "Ciencias Sociales y Jurídicas", nota_corte: 11.42, nota_oficial: true, modalidad: "Presencial", bilingue: true, precio_anual_eur: 1015, lat: 40.3168, lon: -3.7275 },
+  { grado: "Grado en Derecho", universidad: "Universidad de Granada (Facultad de Derecho)", tipo_universidad: "Pública", provincia: "Granada", rama: "Ciencias Sociales y Jurídicas", nota_corte: 9.85, nota_oficial: true, modalidad: "Presencial", bilingue: false, precio_anual_eur: 757, lat: 37.1815, lon: -3.6022 },
+  { grado: "Grado en Bellas Artes", universidad: "Universidad del País Vasco / Euskal Herriko Unibertsitatea (Facultad de Bellas Artes - Leioa)", tipo_universidad: "Pública", provincia: "Bizkaia", rama: "Artes y Humanidades", nota_corte: 8.92, nota_oficial: true, modalidad: "Presencial", bilingue: true, precio_anual_eur: 984, lat: 43.3325, lon: -2.9698 },
+  { grado: "Grado en Diseño", universidad: "Universitat de Barcelona (Facultad de Bellas Artes)", tipo_universidad: "Pública", provincia: "Barcelona", rama: "Artes y Humanidades", nota_corte: 10.45, nota_oficial: true, modalidad: "Presencial", bilingue: false, precio_anual_eur: 1061, lat: 41.3842, lon: 2.1156 }
+];
+
 function detectarRama(titulo) {
   const t = titulo.toLowerCase();
   if (/(medicina|enfermer|fisioterap|farmacia|odontolog|veterinar|biomedic|nutrici|psicolog|óptica|logoped|podolog|terapia ocupacional)/.test(t)) {
@@ -109,7 +122,7 @@ function detectarRama(titulo) {
   return { rama: "Ciencias Sociales y Jurídicas", exp: false };
 }
 
-function parsearLineaCSV(linea) {
+function parsearLineaCSV(linea, separador = ",") {
   const cols = [];
   let actual = "";
   let enComillas = false;
@@ -118,7 +131,7 @@ function parsearLineaCSV(linea) {
     if (c === '"') {
       if (enComillas && linea[i + 1] === '"') { actual += '"'; i++; }
       else enComillas = !enComillas;
-    } else if (c === "," && !enComillas) {
+    } else if (c === separador && !enComillas) {
       cols.push(actual.trim());
       actual = "";
     } else {
@@ -144,22 +157,43 @@ function coordsCentro(provincia, centro) {
   };
 }
 
+function generarPonderacionesDesdeCortes(cortes) {
+  const pondsSet = new Set();
+  const ponds = [];
+  cortes.forEach(c => {
+    const clavePond = `${c.grado}__${c.provincia}`;
+    if (!pondsSet.has(clavePond)) {
+      pondsSet.add(clavePond);
+      (PONDS_POR_RAMA[c.rama] || []).forEach(p => {
+        ponds.push({
+          grado: c.grado,
+          provincia: c.provincia,
+          asignatura: p.asignatura,
+          ponderacion: p.ponderacion
+        });
+      });
+    }
+  });
+  return ponds;
+}
+
 window.CARGAR_DATOS_UNIPATH = (async function () {
   try {
-    const res = await fetch("./qedu.csv?v=1");
-    if (!res.ok) throw new Error("No se encontró ./qedu.csv");
+    const res = await fetch("./qedu.csv?v=" + Date.now());
+    if (!res.ok) throw new Error(`HTTP ${res.status} al leer ./qedu.csv`);
     const raw = await res.text();
-    const lineas = raw.replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
+    const lineas = raw.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim().length > 0);
+
+    if (lineas.length <= 1) throw new Error("qedu.csv está vacío o solo tiene cabecera");
+
+    const separador = (lineas[0].match(/;/g) || []).length > (lineas[0].match(/,/g) || []).length ? ";" : ",";
 
     const cortes = [];
-    const pondsSet = new Set();
-    const ponds = [];
-
     for (let i = 1; i < lineas.length; i++) {
       const [
         nivel, ccaa, tipoUni, universidad, modalidad,
         tipoCentro, provincia, centro, titulacion, idioma, notaRaw
-      ] = parsearLineaCSV(lineas[i]);
+      ] = parsearLineaCSV(lineas[i], separador);
 
       if (!titulacion || !universidad) continue;
 
@@ -170,8 +204,8 @@ window.CARGAR_DATOS_UNIPATH = (async function () {
         ? Math.round(tarifa.priv * factorDoble)
         : Math.round((exp ? tarifa.exp : tarifa.base) * factorDoble);
 
-      // Si no tiene nota de corte oficial (ej. privadas), ponemos 5.00 de acceso mínimo para no romper el simulador
-      const notaNum = notaRaw && !isNaN(parseFloat(notaRaw)) ? parseFloat(notaRaw) : 5.0;
+      const notaLimpia = String(notaRaw || "").replace(",", ".");
+      const notaNum = notaLimpia && !isNaN(parseFloat(notaLimpia)) ? parseFloat(notaLimpia) : 5.0;
       const { lat, lon } = coordsCentro(provincia, centro || universidad);
       const uniConCentro = centro ? `${universidad} (${centro})` : universidad;
 
@@ -182,34 +216,27 @@ window.CARGAR_DATOS_UNIPATH = (async function () {
         provincia: provincia || "Madrid",
         rama,
         nota_corte: notaNum,
-        nota_oficial: notaRaw && !isNaN(parseFloat(notaRaw)),
+        nota_oficial: Boolean(notaLimpia && !isNaN(parseFloat(notaLimpia))),
         modalidad: modalidad || "Presencial",
         bilingue: idioma === "Sí",
         precio_anual_eur: precioAnual,
         lat,
         lon
       });
-
-      const clavePond = `${titulacion}__${provincia}`;
-      if (!pondsSet.has(clavePond)) {
-        pondsSet.add(clavePond);
-        (PONDS_POR_RAMA[rama] || []).forEach(p => {
-          ponds.push({
-            grado: titulacion,
-            provincia,
-            asignatura: p.asignatura,
-            ponderacion: p.ponderacion
-          });
-        });
-      }
     }
 
+    if (!cortes.length) throw new Error("Sin filas válidas en qedu.csv");
+
     DATOS_CORTES = cortes;
-    DATOS_PONDERACIONES = ponds;
+    DATOS_PONDERACIONES = generarPonderacionesDesdeCortes(cortes);
     window.DATOS_CORTES = DATOS_CORTES;
     window.DATOS_PONDERACIONES = DATOS_PONDERACIONES;
-    console.log(`✅ UNIPATH: ${DATOS_CORTES.length} titulaciones oficiales cargadas desde qedu.csv`);
+    console.log(`✅ UNIPATH: ${DATOS_CORTES.length} titulaciones oficiales cargadas desde ./qedu.csv`);
   } catch (err) {
-    console.error("❌ Error cargando qedu.csv:", err);
+    console.error("❌ Error cargando ./qedu.csv (¿abriste sin servidor local?):", err.message);
+    DATOS_CORTES = DATASET_RESPALDO;
+    DATOS_PONDERACIONES = generarPonderacionesDesdeCortes(DATASET_RESPALDO);
+    window.DATOS_CORTES = DATOS_CORTES;
+    window.DATOS_PONDERACIONES = DATOS_PONDERACIONES;
   }
 })();
