@@ -1,5 +1,5 @@
 // ==========================================================================
-// UNIPATH · CINEMÁTICA DE ENTRADA LIMPIA + ESCENARIO CAMPUS UNIVERSITARIO
+// UNIPATH · CINEMÁTICA INTEGRADA + ESCENARIO CAMPUS UNIVERSITARIO
 // ==========================================================================
 (function () {
     let rafFxId = null;
@@ -7,18 +7,23 @@
     const style = document.createElement("style");
     style.id = "unipath-campus-principal-css";
     style.textContent = `
-        /* 1. ANULAR LA ANTIGUA INTRO DE CIELO/PALOMAS Y SUS LIENZOS */
+        /* 1. ANULAR SOLO LA ANTIGUA INTRO SIN OCULTAR EL CANVAS DEL MAPA */
         #intro-sky-overlay,
         .intro-sky-overlay,
         #btn-skip-intro,
         #intro-canvas,
         #cielo-vivo,
-        #capa-efectos,
-        body canvas:not(#campus-fx-canvas) {
+        #capa-efectos {
             display: none !important;
             opacity: 0 !important;
             visibility: hidden !important;
             pointer-events: none !important;
+        }
+        #mapa-leaflet canvas,
+        .leaflet-container canvas {
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
         }
 
         /* 2. FONDO PRINCIPAL DEL CAMPUS CON PARALLAX 3D */
@@ -36,7 +41,7 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            filter: saturate(1.12) contrast(1.06) brightness(0.56);
+            filter: saturate(1.1) contrast(1.06) brightness(0.54);
             transition: transform 0.22s ease-out;
             will-change: transform;
         }
@@ -45,8 +50,8 @@
             position: absolute;
             inset: 0;
             background:
-                radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.16), transparent 58%),
-                linear-gradient(180deg, rgba(16, 14, 30, 0.55) 0%, rgba(16, 14, 30, 0.42) 55%, rgba(10, 9, 20, 0.86) 100%);
+                radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.14), transparent 58%),
+                linear-gradient(180deg, rgba(16, 14, 30, 0.58) 0%, rgba(16, 14, 30, 0.45) 55%, rgba(10, 9, 20, 0.88) 100%);
         }
 
         /* 3. CANVAS DE RAYOS DE SOL, HOJAS DE ARCE Y ESTELA DEL CURSOR */
@@ -62,18 +67,18 @@
         /* 4. ENCABEZADO EDITORIAL SUPERIOR SIN EMOJIS */
         #unipath-bienvenida-top {
             position: fixed;
-            top: 26px;
-            left: 50%;
+            top: 22px;
+            left: calc(50% + 32px);
             transform: translateX(-50%) translateY(-8px);
-            z-index: 100000;
+            z-index: 2500;
             pointer-events: none;
             text-align: center;
-            padding: 10px 28px;
+            padding: 9px 26px;
             border-radius: 999px;
-            background: rgba(14, 11, 24, 0.62);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(251, 191, 36, 0.3);
+            background: rgba(14, 11, 24, 0.68);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(251, 191, 36, 0.28);
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
             opacity: 0;
             transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
@@ -89,7 +94,7 @@
         }
         #unipath-bienvenida-top .unipath-eyebrow {
             display: block;
-            font-size: 0.66rem;
+            font-size: 0.64rem;
             letter-spacing: 0.28em;
             text-transform: uppercase;
             color: rgba(253, 230, 138, 0.72);
@@ -98,32 +103,31 @@
         }
         #unipath-bienvenida-top .unipath-titulo {
             margin: 0;
-            font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+            font-size: clamp(1.05rem, 2vw, 1.5rem);
             font-weight: 700;
             letter-spacing: 0.14em;
             text-transform: uppercase;
             color: #fef3c7;
-            text-shadow: 0 2px 18px rgba(251, 191, 36, 0.22);
         }
         #unipath-bienvenida-top .unipath-titulo span {
             color: #fbbf24;
         }
 
-        /* 5. VÍDEO DE ENTRADA A PANTALLA COMPLETA (LIMPIO + DESVANECIDO SUAVE) */
+        /* 5. VÍDEO DE ENTRADA INTEGRADO (NO TAPA EL MENÚ IZQUIERDO) */
         #campus-cine-intro {
             position: fixed;
-            inset: 0;
-            z-index: 99999;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 68px;
+            z-index: 2200;
             background: #080712;
             overflow: hidden;
             opacity: 1;
-            transform: scale(1);
-            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-                        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
         }
         #campus-cine-intro.desvanecer {
             opacity: 0 !important;
-            transform: scale(1.06);
             pointer-events: none !important;
         }
         #video-campus-entrada {
@@ -138,39 +142,90 @@
             position: absolute;
             inset: 0;
             pointer-events: none;
-            box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.55);
+            background: linear-gradient(180deg, rgba(10, 8, 20, 0.35) 0%, transparent 25%, transparent 75%, rgba(10, 8, 20, 0.65) 100%);
+            box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.5);
+        }
+
+        /* BOTÓN EDITORIAL DISCRETO PARA SALTAR INTRO */
+        #btn-saltar-cinematica {
+            position: absolute;
+            bottom: 26px;
+            right: 28px;
+            z-index: 10;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: rgba(14, 11, 24, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(254, 243, 199, 0.22);
+            color: rgba(254, 243, 199, 0.86);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+        }
+        #btn-saltar-cinematica:hover {
+            background: rgba(28, 20, 44, 0.88);
+            border-color: rgba(251, 191, 36, 0.65);
+            color: #fbbf24;
+        }
+        #btn-saltar-cinematica svg {
+            width: 13px;
+            height: 13px;
+            stroke: currentColor;
+            transition: transform 0.25s ease;
+        }
+        #btn-saltar-cinematica:hover svg {
+            transform: translateX(2px);
         }
 
         /* 6. PALETA PRINCIPAL UNIVERSITARIA (BURDEOS · COBALTO · ORO OTOÑO) */
         body {
             --cyan-accent: #fbbf24 !important;
-            --primary-glow: rgba(251, 191, 36, 0.38) !important;
+            --primary-glow: rgba(251, 191, 36, 0.35) !important;
             background: #140e1d !important;
         }
         body .glass-card {
-            background: linear-gradient(160deg, rgba(28, 20, 44, 0.76), rgba(14, 12, 26, 0.88)) !important;
-            border: 1px solid rgba(251, 191, 36, 0.34) !important;
-            box-shadow: 0 18px 42px rgba(5, 4, 14, 0.68), inset 0 1px 0 rgba(254, 243, 199, 0.16) !important;
+            background: linear-gradient(160deg, rgba(24, 18, 38, 0.82), rgba(13, 11, 24, 0.92)) !important;
+            border: 1px solid rgba(251, 191, 36, 0.24) !important;
+            box-shadow: 0 18px 42px rgba(5, 4, 14, 0.62), inset 0 1px 0 rgba(254, 243, 199, 0.1) !important;
         }
         body .btn-primary {
             background: linear-gradient(135deg, #9f1239 0%, #7f1d1d 100%) !important;
-            border: 1px solid rgba(251, 191, 36, 0.75) !important;
+            border: 1px solid rgba(251, 191, 36, 0.65) !important;
             color: #fef3c7 !important;
-            box-shadow: 0 8px 24px rgba(159, 18, 57, 0.48) !important;
+            box-shadow: 0 8px 24px rgba(159, 18, 57, 0.42) !important;
         }
         body .btn-primary:hover {
             background: linear-gradient(135deg, #be123c 0%, #991b1b 100%) !important;
             transform: translateY(-1px);
         }
         body .pill-tag {
-            background: rgba(251, 191, 36, 0.18) !important;
+            background: rgba(251, 191, 36, 0.14) !important;
             color: #fde68a !important;
-            border: 1px solid rgba(251, 191, 36, 0.45) !important;
+            border: 1px solid rgba(251, 191, 36, 0.36) !important;
+        }
+
+        @media (max-width: 720px) {
+            #campus-cine-intro {
+                left: 0;
+                bottom: 64px;
+            }
+            #unipath-bienvenida-top {
+                left: 50%;
+                top: 14px;
+                padding: 8px 18px;
+            }
         }
     `;
     document.head.appendChild(style);
 
-    // Escenario de fondo con ./media/campus_fondo.jpg
     const IMAGEN_RESPALDO = "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=2000&q=90";
     const bgWrap = document.createElement("div");
     bgWrap.id = "campus-cine-bg";
@@ -181,7 +236,6 @@
     bgImg.onerror = () => { bgImg.src = IMAGEN_RESPALDO; };
     bgWrap.appendChild(bgImg);
 
-    // Canvas de rayos de sol, hojas de arce y estela del cursor
     const fxCanvas = document.createElement("canvas");
     fxCanvas.id = "campus-fx-canvas";
     const fxCtx = fxCanvas.getContext("2d");
@@ -353,7 +407,16 @@
 
         const cineIntro = document.createElement("div");
         cineIntro.id = "campus-cine-intro";
-        cineIntro.innerHTML = `<video id="video-campus-entrada" src="./media/campus_entrada.mp4" muted playsinline autoplay preload="auto"></video>`;
+        cineIntro.innerHTML = `
+            <video id="video-campus-entrada" src="./media/campus_entrada.mp4" muted playsinline autoplay preload="auto"></video>
+            <button type="button" id="btn-saltar-cinematica" aria-label="Saltar introducción">
+                <span>Saltar intro</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </button>
+        `;
         document.body.appendChild(cineIntro);
 
         const cartelTop = document.createElement("header");
@@ -369,6 +432,7 @@
         });
 
         const videoEl = cineIntro.querySelector("#video-campus-entrada");
+        const btnSaltar = cineIntro.querySelector("#btn-saltar-cinematica");
         let desvaneciendo = false;
 
         const iniciarDesvanecido = () => {
@@ -385,8 +449,18 @@
                 if (videoEl) videoEl.pause();
                 cineIntro.remove();
                 cartelTop.remove();
-            }, 880);
+            }, 850);
         };
+
+        if (btnSaltar) {
+            btnSaltar.onclick = iniciarDesvanecido;
+        }
+
+        document.querySelectorAll(".nav-drop-item").forEach(item => {
+            item.addEventListener("click", () => {
+                if (!item.disabled) iniciarDesvanecido();
+            });
+        });
 
         if (videoEl) {
             videoEl.currentTime = 0;
@@ -400,7 +474,7 @@
             videoEl.play().catch(iniciarDesvanecido);
         }
 
-        const timerRespaldo = setTimeout(iniciarDesvanecido, 3800);
+        const timerRespaldo = setTimeout(iniciarDesvanecido, 4200);
     }
 
     function montar() {
