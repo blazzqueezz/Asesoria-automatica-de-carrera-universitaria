@@ -176,6 +176,7 @@
       border-radius: 14px;
       position: relative;
       z-index: 1;
+      display: block !important;
     }
     #mapa-detalle-fiesta-ciudad {
       width: 100% !important;
@@ -186,6 +187,7 @@
       position: relative;
       z-index: 1;
       border: 1px solid rgba(251, 191, 36, 0.35);
+      display: block !important;
     }
     .leaflet-container { background: #090811 !important; }
     .leaflet-tile-pane img { max-width: none !important; }
@@ -224,8 +226,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #ff2e63, #b91c1c);
       color: #ffffff;
@@ -273,16 +275,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0.22rem 0.65rem;
+      padding: 0.24rem 0.7rem;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 800;
-      background: linear-gradient(135deg, rgba(255, 46, 99, 0.26), rgba(249, 115, 22, 0.28));
-      border: 1px solid rgba(255, 110, 145, 0.55);
+      background: linear-gradient(135deg, rgba(255, 46, 99, 0.28), rgba(249, 115, 22, 0.3));
+      border: 1px solid rgba(255, 110, 145, 0.6);
       color: #ffe4e6;
     }
     .fiesta-rank-top1 {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.34), rgba(225, 29, 72, 0.36));
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.36), rgba(225, 29, 72, 0.38));
       border-color: #fbbf24;
       color: #fef3c7;
     }
@@ -647,7 +649,7 @@ const state = {
   favoritos: [],
   mapaLeaflet: null,
   marcadoresLayer: null,
-  modoMapaPaso5: "universidades",
+  modoMapaPaso5: "fiesta",
   mapaFiestaLeaflet: null,
   sitioFiestaDetalleId: null,
   mapaCiudadFiestaInstancia: null
@@ -796,7 +798,7 @@ function abrirHubInicio() {
         ¿Qué quieres explorar hoy?
       </h1>
       <p class="muted-text mt-05" style="max-width:690px; font-size:0.92rem;">
-        Elige un bloque para empezar: busca tu grado ideal con tus notas de Batxi y Selectividad, explora mapas de universidades y fiesta, haz el test de métodos de estudio, vota en el Top 10 musical o deja tu sugerencia.
+        Elige un bloque para empezar: busca tu grado ideal con tus notas de Batxi y Selectividad, explora mapas de universidades y mapa de calor de fiesta, haz el test de métodos de estudio, vota en el Top 10 musical o deja tu sugerencia.
       </p>
     </div>
 
@@ -820,12 +822,12 @@ function abrirHubInicio() {
         <img class="hub-card-bg" src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=85" alt="Ambiente universitario y ciudad">
         <div class="hub-card-gradient"></div>
         <div class="hub-card-content">
-          <span class="hub-card-num">02 · Territorio y Vida Campus</span>
-          <h3 class="hub-card-title">Mapas de universidad y de fiesta</h3>
+          <span class="hub-card-num">02 · Mapa de Calor + Ranking Fiesta + Campus</span>
+          <h3 class="hub-card-title">Mapa de Fiesta y Universidades</h3>
           <p class="hub-card-desc">
-            Consulta el mapa oficial de facultades públicas y privadas junto con el mapa de calor y ranking de fiesta universitaria.
+            Explora el mapa de calor y ranking Top 12 de sitios con más fiesta (clic en cada ciudad para ver zonas y motivos) y el mapa de campus.
           </p>
-          <span class="hub-card-cta">Abrir mapas interactivos →</span>
+          <span class="hub-card-cta">Abrir mapa de calor y ranking →</span>
         </div>
       </article>
 
@@ -884,7 +886,7 @@ function abrirHubInicio() {
 
   $("hub-go-grado").onclick = () => irAPaso(1, true);
   $("hub-go-mapas").onclick = () => {
-    state.modoMapaPaso5 = "universidades";
+    state.modoMapaPaso5 = "fiesta";
     state.sitioFiestaDetalleId = null;
     irAPaso(5, true);
   };
@@ -1126,7 +1128,7 @@ function irAPaso(nuevoPaso, explicitoUsuario = false) {
 
   const panelDestino = $(`paso-${nuevoPaso}`);
   if (!panelDestino) return;
-  panelDestino.style.removeProperty("display");
+  panelDestino.style.setProperty("display", "block", "important");
   void panelDestino.offsetWidth;
   panelDestino.classList.add("active", direccion);
 
@@ -2980,8 +2982,14 @@ function renderComparadorFavoritos() {
 function volverAVistaMapa() {
   const vistaMapa = $("vista-solo-mapa");
   const vistaFicha = $("vista-ficha-fullscreen");
-  if (vistaFicha) vistaFicha.classList.add("hidden");
-  if (vistaMapa) vistaMapa.classList.remove("hidden");
+  if (vistaFicha) {
+    vistaFicha.classList.add("hidden");
+    vistaFicha.style.setProperty("display", "none", "important");
+  }
+  if (vistaMapa) {
+    vistaMapa.classList.remove("hidden");
+    vistaMapa.style.setProperty("display", "block", "important");
+  }
   renderComparadorFavoritos();
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (state.mapaLeaflet) {
@@ -3093,8 +3101,14 @@ function abrirFichaPantallaCompleta(ficha) {
     `;
   }
 
-  if (vistaMapa) vistaMapa.classList.add("hidden");
-  if (vistaFicha) vistaFicha.classList.remove("hidden");
+  if (vistaMapa) {
+    vistaMapa.classList.add("hidden");
+    vistaMapa.style.setProperty("display", "none", "important");
+  }
+  if (vistaFicha) {
+    vistaFicha.classList.remove("hidden");
+    vistaFicha.style.setProperty("display", "block", "important");
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -3108,16 +3122,17 @@ function abrirDetalleSitioFiesta(sitioId) {
 }
 
 function renderVistaMapaFiestaPaso5() {
-  const vistaMapa = $("vista-solo-mapa");
-  if (!vistaMapa) return;
+  const paso5El = $("paso-5");
+  if (!paso5El) return;
 
   let panelFiesta = $("panel-mapa-fiesta-unipath");
   if (!panelFiesta) {
     panelFiesta = document.createElement("div");
     panelFiesta.id = "panel-mapa-fiesta-unipath";
-    vistaMapa.parentNode.insertBefore(panelFiesta, vistaMapa.nextSibling);
+    paso5El.appendChild(panelFiesta);
   }
   panelFiesta.classList.remove("hidden");
+  panelFiesta.style.setProperty("display", "block", "important");
 
   const rankingOrdenado = [...ZONAS_FIESTA_UNIVERSITARIA].sort((a, b) => a.puesto - b.puesto);
 
@@ -3240,11 +3255,12 @@ function renderVistaMapaFiestaPaso5() {
       const iconPin = L.divIcon({
         className: "unipath-div-icon",
         html: `<div class="pin-fiesta-rank">#${sitio.puesto}</div>`,
-        iconSize: [28, 28],
-        iconAnchor: [14, 14]
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
       });
       L.marker([sitio.lat, sitio.lon], { icon: iconPin }).addTo(mapaCiudad);
-      setTimeout(() => mapaCiudad.invalidateSize(true), 120);
+      setTimeout(() => mapaCiudad.invalidateSize(true), 140);
+      setTimeout(() => mapaCiudad.invalidateSize(true), 420);
     }
     return;
   }
@@ -3337,7 +3353,7 @@ function renderVistaMapaFiestaPaso5() {
         radius: radioExterior,
         color: colorCalor,
         fillColor: colorCalor,
-        fillOpacity: 0.22,
+        fillOpacity: 0.24,
         weight: 1
       })
         .addTo(state.mapaFiestaLeaflet)
@@ -3348,7 +3364,7 @@ function renderVistaMapaFiestaPaso5() {
         radius: radioNucleo,
         color: colorCalor,
         fillColor: colorCalor,
-        fillOpacity: 0.45,
+        fillOpacity: 0.48,
         weight: 1.5
       })
         .addTo(state.mapaFiestaLeaflet)
@@ -3357,8 +3373,8 @@ function renderVistaMapaFiestaPaso5() {
       const iconFiesta = L.divIcon({
         className: "unipath-div-icon",
         html: `<div class="pin-fiesta-rank" title="#${z.puesto} ${z.ciudad}">#${z.puesto}</div>`,
-        iconSize: [28, 28],
-        iconAnchor: [14, 14]
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
       });
 
       L.marker([z.lat, z.lon], { icon: iconFiesta })
@@ -3374,61 +3390,80 @@ function renderVistaMapaFiestaPaso5() {
         .addTo(state.mapaFiestaLeaflet);
     });
 
-    setTimeout(() => state.mapaFiestaLeaflet.invalidateSize(true), 160);
+    setTimeout(() => state.mapaFiestaLeaflet?.invalidateSize(true), 140);
+    setTimeout(() => state.mapaFiestaLeaflet?.invalidateSize(true), 450);
   }
 }
 
 function renderPaso5() {
   const paso5El = $("paso-5");
-  if (paso5El) {
-    let switcher = $("bar-switcher-mapas-paso5");
-    if (!switcher) {
-      switcher = document.createElement("div");
-      switcher.id = "bar-switcher-mapas-paso5";
-      switcher.className = "map-switcher-bar";
-      paso5El.insertBefore(switcher, paso5El.firstChild);
-    }
-    switcher.innerHTML = `
-      <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-        <button type="button" id="btn-back-hub-paso5" class="btn btn-glass" style="padding:0.4rem 0.85rem; font-size:0.8rem;">← Inicio</button>
-        <strong style="color:#fef3c7; font-size:0.88rem;">Mapas de Universidad y Fiesta</strong>
-      </div>
-      <div class="asesoria-pills">
-        <button type="button" class="asesoria-pill-btn ${state.modoMapaPaso5 === "universidades" ? "active" : ""}" id="tab-mapa-unis">
-          Mapa de Universidades
-        </button>
-        <button type="button" class="asesoria-pill-btn ${state.modoMapaPaso5 === "fiesta" ? "active" : ""}" id="tab-mapa-fiesta">
-          Mapa de Calor y Ranking de Fiesta
-        </button>
-      </div>
-    `;
-    $("btn-back-hub-paso5").onclick = () => abrirHubInicio();
-    $("tab-mapa-unis").onclick = () => {
-      state.modoMapaPaso5 = "universidades";
-      state.sitioFiestaDetalleId = null;
-      renderPaso5();
-    };
-    $("tab-mapa-fiesta").onclick = () => {
-      state.modoMapaPaso5 = "fiesta";
-      state.sitioFiestaDetalleId = null;
-      renderPaso5();
-    };
+  if (!paso5El) return;
+
+  paso5El.classList.remove("hidden");
+  paso5El.style.setProperty("display", "block", "important");
+
+  let switcher = $("bar-switcher-mapas-paso5");
+  if (!switcher) {
+    switcher = document.createElement("div");
+    switcher.id = "bar-switcher-mapas-paso5";
+    switcher.className = "map-switcher-bar";
+    paso5El.insertBefore(switcher, paso5El.firstChild);
   }
+  switcher.innerHTML = `
+    <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+      <button type="button" id="btn-back-hub-paso5" class="btn btn-glass" style="padding:0.4rem 0.85rem; font-size:0.8rem;">← Inicio</button>
+      <strong style="color:#fef3c7; font-size:0.88rem;">Mapas de Universidad y Fiesta</strong>
+    </div>
+    <div class="asesoria-pills">
+      <button type="button" class="asesoria-pill-btn ${state.modoMapaPaso5 === "fiesta" ? "active" : ""}" id="tab-mapa-fiesta">
+        Mapa de Calor y Ranking de Fiesta
+      </button>
+      <button type="button" class="asesoria-pill-btn ${state.modoMapaPaso5 === "universidades" ? "active" : ""}" id="tab-mapa-unis">
+        Mapa de Universidades
+      </button>
+    </div>
+  `;
+  $("btn-back-hub-paso5").onclick = () => abrirHubInicio();
+  $("tab-mapa-fiesta").onclick = () => {
+    state.modoMapaPaso5 = "fiesta";
+    state.sitioFiestaDetalleId = null;
+    renderPaso5();
+  };
+  $("tab-mapa-unis").onclick = () => {
+    state.modoMapaPaso5 = "universidades";
+    state.sitioFiestaDetalleId = null;
+    renderPaso5();
+  };
 
   const vistaMapa = $("vista-solo-mapa");
   const vistaFicha = $("vista-ficha-fullscreen");
   const panelFiesta = $("panel-mapa-fiesta-unipath");
 
   if (state.modoMapaPaso5 === "fiesta") {
-    if (vistaMapa) vistaMapa.classList.add("hidden");
-    if (vistaFicha) vistaFicha.classList.add("hidden");
+    if (vistaMapa) {
+      vistaMapa.classList.add("hidden");
+      vistaMapa.style.setProperty("display", "none", "important");
+    }
+    if (vistaFicha) {
+      vistaFicha.classList.add("hidden");
+      vistaFicha.style.setProperty("display", "none", "important");
+    }
     renderVistaMapaFiestaPaso5();
     return;
   }
 
-  if (panelFiesta) panelFiesta.classList.add("hidden");
-  if (vistaMapa) vistaMapa.classList.remove("hidden");
-  if (vistaFicha) vistaFicha.classList.add("hidden");
+  if (panelFiesta) {
+    panelFiesta.classList.add("hidden");
+    panelFiesta.style.setProperty("display", "none", "important");
+  }
+  if (vistaMapa) {
+    vistaMapa.classList.remove("hidden");
+    vistaMapa.style.setProperty("display", "block", "important");
+  }
+  if (vistaFicha) {
+    vistaFicha.classList.add("hidden");
+    vistaFicha.style.setProperty("display", "none", "important");
+  }
   if ($("btn-volver-mapa")) $("btn-volver-mapa").onclick = volverAVistaMapa;
   renderComparadorFavoritos();
 
@@ -4767,14 +4802,9 @@ function initSugerencias() {
               ${m.pasos.map(paso => `<li style="margin-bottom:0.45rem;">${paso}</li>`).join("")}
             </ol>
 
-            <div style="margin-top:1.2rem; padding:0.8rem 1rem; border-radius:12px; background:rgba(244,63,94,0.1); border:1px solid rgba(251,113,133,0.38); font-size:0.83rem; color:#ffe4e6;">
-              <strong>Error habitual a evitar:</strong> ${m.evitar}
+            <div style="margin-top:1.1rem; padding:0.75rem 0.95rem; border-radius:12px; background:rgba(244,63,94,0.12); border:1px solid rgba(251,113,133,0.4); color:#ffe4e6; font-size:0.83rem;">
+              <strong>Error crítico a evitar:</strong> ${m.evitar}
             </div>
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1.1rem;">
-            <button type="button" id="btn-volver-resultados-07-bottom" class="btn btn-primary">← Volver a mi diagnóstico</button>
-            <button type="button" id="btn-ir-08-desde-detalle" class="btn btn-glass">Ir a 08 · Top 10 Musical →</button>
           </div>
         </div>
       `;
@@ -4783,118 +4813,97 @@ function initSugerencias() {
     if (estadoNav0708.subvista07 === "resultados") {
       const rankingMetodos = calcularDiagnosticoMetodoEstudio();
       const top3 = rankingMetodos.slice(0, 3);
-      const idsTop3 = new Set(top3.map(item => item.metodo.id));
-
+      const metodosDeCategoria = Object.values(METODOS_ESTUDIO).filter(
+        m => m.categoria === estadoNav0708.categoriaCatalogoActiva
+      );
       const catInfo =
         CATEGORIAS_METODOS.find(c => c.id === estadoNav0708.categoriaCatalogoActiva) ||
         CATEGORIAS_METODOS[0];
-      const restoMetodosCategoria = Object.values(METODOS_ESTUDIO).filter(
-        m => m.categoria === catInfo.id && !idsTop3.has(m.id)
-      );
 
       return `
         <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
             <div>
-              <span class="pill-tag">07 · Diagnóstico Completado (${respondidas}/${totalPreg})</span>
-              <h2 style="margin-top:0.5rem;">Tu Top 3 de Métodos de Estudio</h2>
-              <p class="muted-text mt-05">
-                Estos son los tres métodos que mejor encajan con tu forma de pensar y retener. Haz clic en cualquiera para ver cómo aplicarlo paso a paso.
+              <span class="pill-tag">07 · Diagnóstico Cognitivo Completado</span>
+              <h2 style="margin-top:0.45rem;">Tus 3 mejores métodos de estudio</h2>
+              <p class="muted-text mt-05" style="font-size:0.86rem;">
+                Selecciona cualquiera de tus 3 métodos recomendados para entrar en su guía completa con protocolo paso a paso.
               </p>
             </div>
-            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-              <button type="button" id="btn-volver-inicio-07r" class="btn btn-glass">← Inicio</button>
-              <button type="button" id="btn-repetir-test-07" class="btn btn-glass">Volver al cuestionario</button>
-            </div>
+            <button type="button" id="btn-repetir-cuestionario-07" class="btn btn-glass">Volver al cuestionario</button>
           </div>
 
-          <div class="grid-3 mt-1">
+          <div class="grid-3 mt-1 mb-1">
             ${top3
               .map(
                 (item, idx) => `
-              <div class="metodo-top3-card" data-abrir-metodo="${item.metodo.id}">
+              <article class="metodo-top3-card" data-open-metodo="${item.metodo.id}">
                 <div>
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
-                    <span class="pill-tag">#${idx + 1} · Afinidad ${item.afinidadPct}%</span>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                    <span class="pill-tag">#${idx + 1} · ${item.afinidadPct}% afinidad</span>
                     <span style="font-size:0.72rem; color:#fbbf24; font-weight:700;">Ver guía →</span>
                   </div>
-                  <h3 style="margin-top:0.65rem; font-size:1.12rem; color:#fef3c7;">${item.metodo.nombre}</h3>
-                  <p style="font-size:0.76rem; color:#fbbf24; margin-top:0.2rem;">${item.metodo.rasgoMental}</p>
-                  <p class="muted-text mt-05" style="font-size:0.82rem; line-height:1.45;">
+                  <h3 style="margin-top:0.65rem; font-size:1.08rem; color:#fef3c7;">${item.metodo.nombre}</h3>
+                  <p style="font-size:0.78rem; color:#fda4af; font-weight:600; margin-top:0.25rem;">${item.metodo.rasgoMental}</p>
+                  <p class="muted-text mt-05" style="font-size:0.81rem; line-height:1.45;">
                     ${item.metodo.resumenCorto}
                   </p>
-                  <div class="diagnostico-box mt-05" style="font-size:0.78rem;">
-                    ${item.metodo.porQueParaTi}
-                  </div>
                 </div>
-                <button type="button" class="btn btn-primary btn-full mt-05" data-abrir-metodo="${item.metodo.id}">
-                  Abrir explicación y protocolo →
-                </button>
-              </div>
+                <div style="margin-top:0.85rem; padding-top:0.65rem; border-top:1px solid rgba(255,255,255,0.08); font-size:0.77rem; color:#e2e8f0;">
+                  <strong>Por qué encaja contigo:</strong> ${item.metodo.porQueParaTi}
+                </div>
+              </article>
             `
               )
               .join("")}
           </div>
 
-          <div class="glass-card mt-2" style="border-color:rgba(255,255,255,0.14);">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; cursor:pointer;" id="toggle-catalogo-otros-07">
+          <div class="glass-card mt-1" style="border-color:rgba(251,191,36,0.28);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap;">
               <div>
-                <h4 style="margin:0; color:#fef3c7;">Explorar el resto de métodos de estudio por objetivo</h4>
-                <p class="muted-text" style="font-size:0.8rem; margin-top:0.2rem;">
-                  Despliega este catálogo ordenado por categorías (sin repetir los 3 que ya tienes arriba).
+                <h4 style="color:#fef3c7; margin:0;">Explorar todos los métodos de estudio según su finalidad</h4>
+                <p class="muted-text" style="font-size:0.79rem; margin-top:0.2rem;">
+                  Despliega el catálogo organizado por para qué sirve cada técnica y entra en cualquiera.
                 </p>
               </div>
-              <button type="button" class="btn btn-glass">
-                ${estadoNav0708.desplegableCatalogoAbierto ? "Ocultar catálogo ▲" : "Desplegar más métodos ▼"}
+              <button type="button" id="btn-toggle-catalogo-metodos" class="btn ${estadoNav0708.desplegableCatalogoAbierto ? "btn-primary" : "btn-glass"}">
+                ${estadoNav0708.desplegableCatalogoAbierto ? "Ocultar catálogo ▲" : "Desplegar todos los métodos ▼"}
               </button>
             </div>
 
             ${
               estadoNav0708.desplegableCatalogoAbierto
                 ? `
-              <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.08);">
-                <div class="metodo-cat-tabs">
-                  ${CATEGORIAS_METODOS.map(
-                    cat => `
-                    <button type="button" class="metodo-cat-btn ${cat.id === catInfo.id ? "active" : ""}" data-cat-metodo="${cat.id}">
-                      ${cat.titulo}
-                    </button>
-                  `
-                  ).join("")}
-                </div>
-                <p class="muted-text mt-05" style="font-size:0.81rem;">${catInfo.subtitulo}</p>
-
-                <div class="grid-2 mt-1">
-                  ${
-                    restoMetodosCategoria.length
-                      ? restoMetodosCategoria
-                          .map(
-                            m => `
-                        <div class="glass-card spotlight-card" style="cursor:pointer;" data-abrir-metodo="${m.id}">
-                          <div>
-                            <span class="pill-tag-muted">${m.etiqueta}</span>
-                            <h4 style="margin-top:0.45rem;">${m.nombre}</h4>
-                            <p class="muted-text mt-05" style="font-size:0.82rem;">${m.resumenCorto}</p>
-                          </div>
-                          <button type="button" class="btn btn-glass btn-full mt-05" data-abrir-metodo="${m.id}">
-                            Ver detalles del método →
-                          </button>
-                        </div>
-                      `
-                          )
-                          .join("")
-                      : `<div class="glass-card" style="grid-column:1/-1;"><p class="muted-text">Todos los métodos de esta categoría ya están incluidos en tu Top 3 superior.</p></div>`
-                  }
-                </div>
+              <div class="metodo-cat-tabs">
+                ${CATEGORIAS_METODOS.map(
+                  cat => `
+                  <button type="button" class="metodo-cat-btn ${estadoNav0708.categoriaCatalogoActiva === cat.id ? "active" : ""}" data-cat-metodo="${cat.id}">
+                    ${cat.titulo}
+                  </button>
+                `
+                ).join("")}
+              </div>
+              <p class="muted-text mt-05" style="font-size:0.8rem;">${catInfo.subtitulo}</p>
+              <div class="grid-3 mt-05">
+                ${metodosDeCategoria
+                  .map(m => {
+                    const scoreObj = rankingMetodos.find(r => r.metodo.id === m.id);
+                    return `
+                    <div class="glass-card spotlight-card" data-open-metodo="${m.id}" style="cursor:pointer;">
+                      <div>
+                        <span class="pill-tag-muted">${scoreObj ? scoreObj.afinidadPct + "% afinidad" : m.etiqueta}</span>
+                        <h4 style="margin-top:0.45rem; color:#fef3c7;">${m.nombre}</h4>
+                        <p class="muted-text mt-05" style="font-size:0.8rem;">${m.resumenCorto}</p>
+                      </div>
+                      <button type="button" class="btn btn-glass btn-full mt-05" data-open-metodo="${m.id}">Abrir explicación →</button>
+                    </div>
+                  `;
+                  })
+                  .join("")}
               </div>
             `
                 : ""
             }
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1.2rem;">
-            <button type="button" id="btn-volver-06-desde-07" class="btn btn-glass">← Paso 06 · Sugerencias</button>
-            <button type="button" id="btn-ir-08-desde-07" class="btn btn-primary">Ir al Paso 08 · Top 10 Musical →</button>
           </div>
         </div>
       `;
@@ -4902,47 +4911,45 @@ function initSugerencias() {
 
     return `
       <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:0.8rem;">
-          <button type="button" id="btn-volver-inicio-07q" class="btn btn-glass" style="padding:0.42rem 0.9rem; font-size:0.82rem;">← Volver al inicio</button>
-          <span class="pill-tag">07 · Perfilado Cognitivo de Estudio</span>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+          <div>
+            <span class="pill-tag">07 · Perfilado Cognitivo de Estudio</span>
+            <h2 style="margin-top:0.45rem;">Cuestionario de Métodos de Estudio</h2>
+            <p class="muted-text mt-05" style="max-width:740px;">
+              Responde estas 18 preguntas sobre cómo procesa, retiene y se concentra tu mente. Al terminar, verás tu Top 3 de técnicas científicas más efectivas para ti.
+            </p>
+          </div>
+          <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+            <button type="button" id="btn-volver-hub-07" class="btn btn-glass">← Inicio</button>
+            <button type="button" id="btn-reset-test-07" class="btn btn-glass">Reiniciar respuestas</button>
+          </div>
         </div>
 
-        <h2 style="margin-top:0.2rem;">Descubre tu Método de Estudio Ideal</h2>
-        <p class="muted-text mt-05">
-          Responde las 18 preguntas rápidas sobre cómo procesas, recuerdas y te concentras. Al terminar, pulsa el botón para ver tu Top 3 personalizado.
-        </p>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:0.95rem;">
-          <span style="font-size:0.84rem; color:#fef3c7; font-weight:700;">
-            Progreso: ${respondidas} de ${totalPreg} preguntas respondidas (${pctProgreso}%)
-          </span>
-          ${
-            respondidas > 0
-              ? `<button type="button" id="btn-reiniciar-test-07" class="btn btn-glass" style="padding:0.35rem 0.75rem; font-size:0.78rem;">Limpiar respuestas</button>`
-              : ""
-          }
-        </div>
-        <div class="q07-progress-track">
-          <div class="q07-progress-fill" style="width:${pctProgreso}%;"></div>
+        <div class="glass-card mt-1 mb-1" style="padding:0.9rem 1.1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem;">
+            <span>Progreso del cuestionario: <strong>${respondidas} de ${totalPreg} preguntas</strong></span>
+            <strong style="color:#fbbf24;">${pctProgreso}%</strong>
+          </div>
+          <div class="q07-progress-track">
+            <div class="q07-progress-fill" style="width:${pctProgreso}%;"></div>
+          </div>
+          ${estadoNav0708.avisoEnvio07 ? `<div class="status-alert warn" style="margin-top:0.5rem;">${estadoNav0708.avisoEnvio07}</div>` : ""}
         </div>
 
         <div id="lista-preguntas-07">
-          ${PREGUNTAS_METODO_ESTUDIO.map((p, idx) => {
-            const sel = estadoNav0708.respuestas07[p.id];
-            const contestada = typeof sel === "number";
+          ${PREGUNTAS_METODO_ESTUDIO.map((preg, idx) => {
+            const resp = estadoNav0708.respuestas07[preg.id];
             return `
-              <div class="q07-box ${contestada ? "answered" : ""}">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.28rem;">
-                  <span style="font-size:0.72rem; color:#fbbf24; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">
-                    Pregunta ${idx + 1} de ${totalPreg} · ${p.dimension}
-                  </span>
-                  ${contestada ? '<span style="font-size:0.72rem; color:#34d399; font-weight:700;">✓ Respondida</span>' : ""}
+              <div class="q07-box ${typeof resp === "number" ? "answered" : ""}">
+                <div style="display:flex; justify-content:space-between; gap:0.5rem; align-items:center;">
+                  <strong style="color:#fbbf24; font-size:0.78rem;">Pregunta ${idx + 1} de ${totalPreg} · ${preg.dimension}</strong>
+                  ${typeof resp === "number" ? `<span style="font-size:0.72rem; color:#34d399; font-weight:700;">Respondida</span>` : ""}
                 </div>
-                <strong style="font-size:0.93rem; color:#f8fafc;">${p.pregunta}</strong>
-                ${p.opciones
+                <p style="font-size:0.92rem; color:#f8fafc; font-weight:600; margin-top:0.35rem;">${preg.pregunta}</p>
+                ${preg.opciones
                   .map(
-                    (op, opIdx) => `
-                  <button type="button" class="q07-choice ${sel === opIdx ? "selected" : ""}" data-q07="${p.id}" data-op="${opIdx}">
+                    (op, oIdx) => `
+                  <button type="button" class="q07-choice ${resp === oIdx ? "selected" : ""}" data-qid="${preg.id}" data-oidx="${oIdx}">
                     ${op.texto}
                   </button>
                 `
@@ -4953,16 +4960,12 @@ function initSugerencias() {
           }).join("")}
         </div>
 
-        ${
-          estadoNav0708.avisoEnvio07
-            ? `<div class="status-alert warn mt-1">${estadoNav0708.avisoEnvio07}</div>`
-            : ""
-        }
-
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1.25rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.1);">
-          <button type="button" id="btn-volver-06-desde-07" class="btn btn-glass">← Paso 06 · Sugerencias</button>
-          <button type="button" id="btn-finalizar-test-07" class="btn btn-primary" style="padding:0.8rem 1.45rem; font-size:0.92rem;">
-            Ver mi Top 3 de métodos de estudio →
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-top:1rem;">
+          <span class="muted-text" style="font-size:0.82rem;">
+            ${respondidas === totalPreg ? "Todas las preguntas respondidas. Listo para ver tu diagnóstico." : `Te faltan ${totalPreg - respondidas} preguntas por responder.`}
+          </span>
+          <button type="button" id="btn-enviar-cuestionario-07" class="btn btn-primary">
+            Ver mis 3 mejores métodos de estudio →
           </button>
         </div>
       </div>
@@ -4970,205 +4973,169 @@ function initSugerencias() {
   }
 
   function renderApartado08Html() {
-    const ranking = [...estadoNav0708.canciones].sort((a, b) => b.votos - a.votos);
-    const top10 = ranking.slice(0, TOP_LIMITE);
+    const rankingTop10 = [...estadoNav0708.canciones]
+      .sort((a, b) => b.votos - a.votos)
+      .slice(0, TOP_LIMITE);
 
     if (
       !estadoNav0708.cancionMapaSeleccionada ||
-      !top10.some(c => c.id === estadoNav0708.cancionMapaSeleccionada.id)
+      !rankingTop10.some(c => c.id === estadoNav0708.cancionMapaSeleccionada)
     ) {
-      estadoNav0708.cancionMapaSeleccionada = top10[0] || ranking[0];
+      estadoNav0708.cancionMapaSeleccionada = rankingTop10[0]?.id || null;
     }
 
-    const cancionActivaMapa = estadoNav0708.cancionMapaSeleccionada;
-    const totalVotosTop10 = top10.reduce((acc, c) => acc + c.votos, 0);
-    const zonasCancion = cancionActivaMapa ? calcularVotosPorZona(cancionActivaMapa) : [];
-    const notaAnonimaDefecto = cancionActivaMapa
-      ? `${formatearTextoAnonimo(cancionActivaMapa.motivo)} · ${zonasCancion[0]?.ciudad || cancionActivaMapa.provincia} (${zonasCancion[0]?.votosZona || cancionActivaMapa.votos} votos)`
-      : "";
+    const cancionActivaMapa =
+      rankingTop10.find(c => c.id === estadoNav0708.cancionMapaSeleccionada) || rankingTop10[0];
+    const fraseAnonimoActiva = cancionActivaMapa ? formatearTextoAnonimo(cancionActivaMapa.motivo) : "";
 
-    const avisoVotoDiario = estadoNav0708.votoHoy
-      ? `<div class="status-alert ok mt-05" style="font-size:0.82rem;">Voto diario registrado hoy: <strong>${estadoNav0708.votoHoy.titulo}</strong> — ${estadoNav0708.votoHoy.artista} (${estadoNav0708.votoHoy.provincia}). Mañana se desbloquea otro voto.</div>`
-      : `<div class="status-alert warn mt-05" style="font-size:0.82rem;">Tienes <strong>1 voto disponible hoy</strong>. Elige provincia, escribe a qué te recuerda y vota o sube una canción.</div>`;
+    const opcionesProvinciasHtml = PROVINCIAS_ES.map(
+      prov => `<option value="${prov}" ${estadoNav0708.provinciaAporte === prov ? "selected" : ""}>${prov}</option>`
+    ).join("");
+
+    const votoHoyBanner = estadoNav0708.votoHoy
+      ? `<div class="status-alert ok mt-05" style="font-size:0.82rem;">Voto diario registrado hoy por: <strong>${estadoNav0708.votoHoy.titulo}</strong> — ${estadoNav0708.votoHoy.artista} (${estadoNav0708.votoHoy.provincia}). Si votas otra hoy, se reemplazará tu voto anterior.</div>`
+      : `<div class="status-alert warn mt-05" style="font-size:0.82rem;">Tienes <strong>1 voto disponible hoy</strong>.</div>`;
 
     return `
       <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:0.75rem;">
-          <button type="button" id="btn-volver-inicio-08" class="btn btn-glass" style="padding:0.42rem 0.9rem; font-size:0.82rem;">← Volver al inicio</button>
-          <span class="pill-tag">08 · Top 10 Musical · Spotify + Mapa de Votos</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+          <div>
+            <span class="pill-tag">08 · Spotify API · 1 Voto Diario</span>
+            <h2 style="margin-top:0.45rem;">Top 10 Musical y Mapa por Canción</h2>
+          </div>
+          <button type="button" id="btn-volver-hub-08" class="btn btn-glass">← Inicio</button>
         </div>
 
-        <h2 style="margin-top:0.2rem;">Top 10 Canciones y Mapa de Calor por Canción</h2>
-        <p class="muted-text mt-05">
-          El ranking muestra únicamente las <strong>10 canciones más votadas</strong>. Haz clic en cualquier canción para escucharla y ver en el mapa qué zonas la han votado más y los comentarios anónimos.
-        </p>
-        ${avisoVotoDiario}
-
         <div class="music-08-grid mt-1">
-          <div class="glass-card" style="padding:1rem;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-              <h4 style="margin:0;">Top 10 Más Votadas</h4>
-              <span class="muted-text" style="font-size:0.78rem;">${totalVotosTop10} votos en el Top 10</span>
-            </div>
-
-            <div class="mt-05">
-              ${top10
-                .map((c, idx) => {
-                  const pct = totalVotosTop10 > 0 ? Math.round((c.votos / totalVotosTop10) * 100) : 0;
-                  const sonandoEsta = estadoNav0708.pistaActualId === c.id && estadoNav0708.reproduciendo;
-                  const seleccionadaMapa = cancionActivaMapa && cancionActivaMapa.id === c.id;
-                  const esMiVotoHoy = estadoNav0708.votoHoy && estadoNav0708.votoHoy.cancionId === c.id;
-
-                  return `
-                  <div class="rank-song-card ${seleccionadaMapa ? "is-selected" : ""} ${sonandoEsta ? "is-playing" : ""}" data-select-song-map="${c.id}">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-                      <div style="display:flex; align-items:center; gap:0.65rem; min-width:0; flex:1;">
-                        <span class="pill-tag" style="min-width:34px; text-align:center;">#${idx + 1}</span>
-                        ${
-                          c.portada
-                            ? `<img src="${c.portada}" alt="" style="width:38px; height:38px; border-radius:8px; object-fit:cover; flex-shrink:0;">`
-                            : ""
-                        }
-                        <div style="min-width:0;">
-                          <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.titulo}</strong>
-                          <span class="muted-text" style="font-size:0.78rem;">${c.artista} · ${c.provincia}</span>
+          <div>
+            <div class="glass-card mb-1">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <h4 style="margin:0;">Top 10 canciones más votadas</h4>
+                <span class="muted-text" style="font-size:0.78rem;">Pulsa una canción para ver su mapa</span>
+              </div>
+              <div style="margin-top:0.75rem;">
+                ${rankingTop10
+                  .map((c, i) => {
+                    const sonando = estadoNav0708.pistaActualId === c.id && estadoNav0708.reproduciendo;
+                    const esVotoHoy = estadoNav0708.votoHoy?.songId === c.id;
+                    const esSeleccionada = cancionActivaMapa?.id === c.id;
+                    return `
+                    <div class="rank-song-card ${esSeleccionada ? "is-selected" : ""} ${sonando ? "is-playing" : ""}" data-select-song="${c.id}">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:0.65rem; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:0.65rem; min-width:0; flex:1;">
+                          <span style="min-width:28px; height:28px; border-radius:8px; background:rgba(251,191,36,0.18); color:#fbbf24; font-weight:800; display:inline-flex; align-items:center; justify-content:center; font-size:0.8rem;">#${i + 1}</span>
+                          ${c.portada ? `<img src="${c.portada}" alt="" style="width:40px; height:40px; border-radius:8px; object-fit:cover;">` : ""}
+                          <div style="min-width:0;">
+                            <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                              <strong style="font-size:0.9rem; color:#fef3c7;">${c.titulo}</strong>
+                              ${esVotoHoy ? `<span class="pill-tag" style="font-size:0.66rem; padding:1px 7px;">Tu voto de hoy</span>` : ""}
+                            </div>
+                            <span class="muted-text" style="font-size:0.78rem; display:block;">${c.artista} · <strong>${c.votos} votos</strong></span>
+                          </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:0.45rem;">
+                          <button type="button" class="btn btn-glass" data-play-id="${c.id}" style="padding:0.35rem 0.65rem; font-size:0.78rem;">
+                            ${sonando ? "Pausar" : "Escuchar"}
+                          </button>
+                          <button type="button" class="btn ${esVotoHoy ? "btn-primary" : "btn-glass"}" data-vote-id="${c.id}" style="padding:0.35rem 0.68rem; font-size:0.78rem;">
+                            ${esVotoHoy ? "Votada hoy" : "Votar"}
+                          </button>
                         </div>
                       </div>
-                      <div style="display:flex; align-items:center; gap:0.4rem;">
-                        <button type="button" class="btn btn-glass" style="padding:0.32rem 0.65rem; font-size:0.75rem;" data-play-id="${c.id}">
-                          ${sonandoEsta ? "Pausar" : "Escuchar"}
-                        </button>
-                        <button type="button" class="btn ${esMiVotoHoy ? "btn-primary" : "btn-glass"}" style="padding:0.32rem 0.72rem; font-size:0.75rem;" data-vote-id="${c.id}" ${estadoNav0708.votoHoy ? "disabled" : ""}>
-                          ${esMiVotoHoy ? "Votada hoy" : `Votar (${c.votos})`}
-                        </button>
-                      </div>
                     </div>
-                    <div style="margin-top:0.45rem; height:5px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
-                      <div style="width:${Math.max(pct, 6)}%; height:100%; background:linear-gradient(90deg, #fbbf24, #f43f5e);"></div>
-                    </div>
-                  </div>
-                `;
-                })
-                .join("")}
-            </div>
-          </div>
-
-          <div>
-            <div class="glass-card" style="padding:1rem;">
-              <span class="pill-tag">Mapa de Calor · ${cancionActivaMapa ? cancionActivaMapa.titulo : ""}</span>
-              <h4 style="margin-top:0.45rem;">Dónde se vota más "${cancionActivaMapa ? cancionActivaMapa.titulo : ""}"</h4>
-              <p class="muted-text mt-05" style="font-size:0.8rem;">
-                Haz clic en una canción del Top 10 para ver su mapa de votos por ciudad y pulsa en cualquier zona de calor para leer el comentario anónimo.
-              </p>
-
-              <div id="nota-anonimo-zona-08" style="margin-top:0.65rem; padding:0.65rem 0.85rem; border-radius:11px; background:rgba(251,191,36,0.12); border:1px solid rgba(251,191,36,0.45); font-size:0.82rem; color:#fef3c7;">
-                ${estadoNav0708.mensajeZonaClic || notaAnonimaDefecto}
-              </div>
-
-              <div id="mapa-calor-cancion-08"></div>
-            </div>
-
-            <div class="glass-card mt-1" style="padding:1rem;">
-              <h4 style="margin:0;">Buscar canción (Spotify / iTunes) y votar</h4>
-              <p class="muted-text mt-05" style="font-size:0.8rem;">
-                Si tu canción supera en votos al #10, entra directamente en el Top 10.
-              </p>
-
-              <div class="song-form-grid">
-                <div>
-                  <label style="display:block; font-size:0.75rem; opacity:0.8; margin-bottom:0.25rem;">Tu provincia</label>
-                  <select id="select-provincia-musica-08" ${estadoNav0708.votoHoy ? "disabled" : ""}>
-                    ${PROVINCIAS_ES.map(
-                      p => `<option value="${p}" ${p === estadoNav0708.provinciaAporte ? "selected" : ""}>${p}</option>`
-                    ).join("")}
-                  </select>
-                </div>
-                <div>
-                  <label style="display:block; font-size:0.75rem; opacity:0.8; margin-bottom:0.25rem;">¿A qué te recuerda?</label>
-                  <input type="text" id="input-motivo-musica-08" maxlength="85" placeholder="Ej. los viajes con mis amigos..." value="${estadoNav0708.motivoAporte}" ${estadoNav0708.votoHoy ? "disabled" : ""}>
-                </div>
-              </div>
-
-              <div style="display:flex; gap:0.5rem; margin-top:0.65rem;">
-                <input type="search" id="input-buscar-spotify-08" placeholder="Busca canción o artista..." value="${estadoNav0708.busquedaQuery}" style="flex:1;">
-                <button type="button" id="btn-buscar-spotify-08" class="btn btn-primary" style="padding:0.55rem 0.95rem;">
-                  ${estadoNav0708.buscando ? "Buscando..." : "Buscar"}
-                </button>
-              </div>
-
-              ${
-                estadoNav0708.mensajeMusica
-                  ? `<p style="font-size:0.8rem; color:#fbbf24; margin-top:0.55rem;">${estadoNav0708.mensajeMusica}</p>`
-                  : ""
-              }
-
-              <div class="mt-05">
-                ${estadoNav0708.resultadosBuscador
-                  .map(
-                    (res, rIdx) => `
-                  <div class="rank-song-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem; margin-top:0.45rem;">
-                    <div style="display:flex; align-items:center; gap:0.6rem; min-width:0; flex:1;">
-                      ${res.portada ? `<img src="${res.portada}" alt="" style="width:36px; height:36px; border-radius:7px;">` : ""}
-                      <div style="min-width:0;">
-                        <strong style="display:block; font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${res.titulo}</strong>
-                        <span class="muted-text" style="font-size:0.75rem;">${res.artista}</span>
-                      </div>
-                    </div>
-                    <div style="display:flex; gap:0.4rem;">
-                      ${
-                        res.previewUrl
-                          ? `<button type="button" class="btn btn-glass" style="padding:0.3rem 0.6rem; font-size:0.74rem;" data-play-search="${rIdx}">Oír</button>`
-                          : ""
-                      }
-                      <button type="button" class="btn btn-primary" style="padding:0.3rem 0.7rem; font-size:0.74rem;" data-add-search="${rIdx}" ${estadoNav0708.votoHoy ? "disabled" : ""}>
-                        Votar (+1)
-                      </button>
-                    </div>
-                  </div>
-                `
-                  )
+                  `;
+                  })
                   .join("")}
               </div>
             </div>
-          </div>
-        </div>
 
-        <div style="display:flex; justify-content:flex-start; margin-top:1.1rem;">
-          <button type="button" id="btn-volver-07-desde-08" class="btn btn-glass">← Volver al Paso 07 · Método de Estudio</button>
+            <div class="glass-card">
+              <h4>Buscar y votar canción en Spotify</h4>
+              ${votoHoyBanner}
+              <div class="song-form-grid">
+                <div>
+                  <label style="font-size:0.76rem; opacity:0.85; display:block; margin-bottom:0.25rem;">Tu provincia</label>
+                  <select id="select-provincia-musica-08">${opcionesProvinciasHtml}</select>
+                </div>
+                <div>
+                  <label style="font-size:0.76rem; opacity:0.85; display:block; margin-bottom:0.25rem;">¿A qué te recuerda?</label>
+                  <input type="text" id="input-motivo-musica-08" maxlength="110" value="${estadoNav0708.motivoAporte.replace(/"/g, "&quot;")}" placeholder="Ej. los viajes en coche con amigos...">
+                </div>
+              </div>
+              <form id="form-buscar-spotify-08" style="display:flex; gap:0.55rem; margin-top:0.65rem;">
+                <input type="search" id="input-busq-spotify-08" value="${estadoNav0708.busquedaQuery.replace(/"/g, "&quot;")}" placeholder="Busca artista o canción...">
+                <button type="submit" class="btn btn-primary" style="white-space:nowrap;">Buscar</button>
+              </form>
+              ${estadoNav0708.mensajeMusica ? `<p style="font-size:0.8rem; color:#fbbf24; margin-top:0.5rem;">${estadoNav0708.mensajeMusica}</p>` : ""}
+              ${
+                estadoNav0708.resultadosBuscador.length
+                  ? `<div style="margin-top:0.75rem; display:flex; flex-direction:column; gap:0.5rem;">
+                    ${estadoNav0708.resultadosBuscador
+                      .map((r, idx) => {
+                        const sonando = estadoNav0708.pistaActualId === r.id && estadoNav0708.reproduciendo;
+                        return `
+                        <div class="rank-song-card" style="margin-bottom:0; cursor:default;">
+                          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.6rem;">
+                            <div style="display:flex; align-items:center; gap:0.6rem; min-width:0;">
+                              ${r.portada ? `<img src="${r.portada}" alt="" style="width:38px; height:38px; border-radius:7px;">` : ""}
+                              <div style="min-width:0;">
+                                <strong style="font-size:0.86rem; display:block;">${r.titulo}</strong>
+                                <span class="muted-text" style="font-size:0.75rem;">${r.artista}</span>
+                              </div>
+                            </div>
+                            <div style="display:flex; gap:0.4rem;">
+                              <button type="button" class="btn btn-glass" data-play-res="${idx}" style="padding:0.3rem 0.6rem; font-size:0.76rem;">
+                                ${sonando ? "Pausar" : "Escuchar"}
+                              </button>
+                              <button type="button" class="btn btn-primary" data-add-res="${idx}" style="padding:0.3rem 0.65rem; font-size:0.76rem;">
+                                Votar hoy
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                      })
+                      .join("")}
+                  </div>`
+                  : ""
+              }
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <span class="pill-tag">Mapa de Votaciones por Canción</span>
+            <h4 style="margin-top:0.45rem;">${cancionActivaMapa ? `${cancionActivaMapa.titulo} — ${cancionActivaMapa.artista}` : "Selecciona una canción"}</h4>
+            <p id="nota-anonimo-zona-08" class="diagnostico-box mt-05" style="margin-bottom:0.4rem;">
+              ${estadoNav0708.mensajeZonaClic || fraseAnonimoActiva}
+            </p>
+            <div id="mapa-calor-cancion-08"></div>
+          </div>
         </div>
       </div>
     `;
   }
 
-  async function buscarEnCatalogoMusical(query) {
-    const q = query.trim();
-    if (!q) return;
-    estadoNav0708.buscando = true;
-    estadoNav0708.mensajeMusica = "";
-    renderVista0708();
-
+  async function resolverAudioCancion(cancion) {
+    if (cancion.previewUrl) return cancion.previewUrl;
+    const term = encodeURIComponent(cancion.term || `${cancion.artista} ${cancion.titulo}`);
     try {
-      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=6&country=ES`;
-      const resp = await fetch(url);
+      const resp = await fetch(`https://itunes.apple.com/search?term=${term}&entity=song&limit=1`);
       const data = await resp.json();
-      estadoNav0708.resultadosBuscador = (data.results || []).map(item => ({
-        titulo: item.trackName || "Canción",
-        artista: item.artistName || "Artista",
-        previewUrl: item.previewUrl || "",
-        portada: item.artworkUrl100 || ""
-      }));
-      if (!estadoNav0708.resultadosBuscador.length) {
-        estadoNav0708.mensajeMusica = "No se encontraron canciones con ese nombre.";
+      const hit = data.results && data.results[0];
+      if (hit && hit.previewUrl) {
+        cancion.previewUrl = hit.previewUrl;
+        if (!cancion.portada && hit.artworkUrl100) {
+          cancion.portada = hit.artworkUrl100.replace("100x100bb", "200x200bb");
+        }
+        guardarEstado08();
+        return hit.previewUrl;
       }
-    } catch (_) {
-      estadoNav0708.mensajeMusica = "No se pudo conectar con el buscador musical ahora mismo.";
-    } finally {
-      estadoNav0708.buscando = false;
-      renderVista0708();
-    }
+    } catch (_) {}
+    return "";
   }
 
-  async function reproducirCancionRanking(cancion) {
+  async function toggleAudioCancion(cancion) {
+    if (!cancion) return;
     if (estadoNav0708.pistaActualId === cancion.id && estadoNav0708.reproduciendo) {
       reproductor.pause();
       estadoNav0708.reproduciendo = false;
@@ -5176,116 +5143,157 @@ function initSugerencias() {
       return;
     }
 
-    let urlAudio = cancion.previewUrl;
-    if (!urlAudio) {
-      estadoNav0708.mensajeMusica = `Cargando audio de "${cancion.titulo}"...`;
-      renderVista0708();
-      try {
-        const term = cancion.term || `${cancion.artista} ${cancion.titulo}`;
-        const resp = await fetch(
-          `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=1&country=ES`
-        );
-        const data = await resp.json();
-        const hit = data.results?.[0];
-        if (hit?.previewUrl) {
-          cancion.previewUrl = hit.previewUrl;
-          if (!cancion.portada && hit.artworkUrl100) cancion.portada = hit.artworkUrl100;
-          urlAudio = hit.previewUrl;
-          guardarEstado08();
-        }
-      } catch (_) {}
-    }
-
-    if (!urlAudio) {
-      estadoNav0708.mensajeMusica = `Preview no disponible para "${cancion.titulo}".`;
+    const url = await resolverAudioCancion(cancion);
+    if (!url) {
+      estadoNav0708.mensajeMusica = `Preview de "${cancion.titulo}" no disponible en esta región.`;
       renderVista0708();
       return;
     }
 
-    reproductor.src = urlAudio;
-    reproductor.play().catch(() => {});
-    estadoNav0708.pistaActualId = cancion.id;
-    estadoNav0708.reproduciendo = true;
-    estadoNav0708.mensajeMusica = `Sonando: ${cancion.titulo} — ${cancion.artista}`;
-    renderVista0708();
+    reproductor.src = url;
+    reproductor
+      .play()
+      .then(() => {
+        estadoNav0708.pistaActualId = cancion.id;
+        estadoNav0708.reproduciendo = true;
+        renderVista0708();
+      })
+      .catch(() => {});
   }
 
   reproductor.onended = () => {
     estadoNav0708.reproduciendo = false;
-    renderVista0708();
+    if (estadoNav0708.pasoActivo === 8) renderVista0708();
   };
+
+  async function buscarEnSpotifyYPreview(query) {
+    const q = query.trim();
+    if (!q) return;
+    estadoNav0708.buscando = true;
+    estadoNav0708.mensajeMusica = "Buscando en Spotify...";
+    renderVista0708();
+
+    try {
+      const resp = await fetch(
+        `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=5`
+      );
+      const data = await resp.json();
+      const hits = data.results || [];
+      estadoNav0708.resultadosBuscador = hits.map(item => ({
+        id: `sp_${item.trackId}`,
+        titulo: item.trackName,
+        artista: item.artistName,
+        portada: item.artworkUrl100 ? item.artworkUrl100.replace("100x100bb", "200x200bb") : "",
+        previewUrl: item.previewUrl || "",
+        term: `${item.artistName} ${item.trackName}`
+      }));
+      estadoNav0708.mensajeMusica = hits.length
+        ? "Selecciona 'Votar hoy' para registrar tu voto diario."
+        : "No se encontraron canciones con ese nombre.";
+    } catch (_) {
+      estadoNav0708.mensajeMusica = "No se pudo conectar con el buscador.";
+    }
+    estadoNav0708.buscando = false;
+    renderVista0708();
+  }
+
+  function registrarVotoDiarioUnico({ id, titulo, artista, portada, previewUrl, term }) {
+    const hoy = obtenerFechaHoyClave();
+    const prov = estadoNav0708.provinciaAporte || "Bizkaia";
+    const motivoLimpio = (estadoNav0708.motivoAporte || "").trim() || "los momentos con su gente";
+
+    if (estadoNav0708.votoHoy && estadoNav0708.votoHoy.fecha === hoy) {
+      const anterior = estadoNav0708.canciones.find(c => c.id === estadoNav0708.votoHoy.songId);
+      if (anterior && anterior.votos > 0) anterior.votos -= 1;
+    }
+
+    let objetivo = estadoNav0708.canciones.find(
+      c =>
+        c.id === id ||
+        (c.titulo.toLowerCase() === titulo.toLowerCase() &&
+          c.artista.toLowerCase() === artista.toLowerCase())
+    );
+
+    if (objetivo) {
+      objetivo.votos += 1;
+      objetivo.provincia = prov;
+      objetivo.motivo = motivoLimpio;
+      if (portada && !objetivo.portada) objetivo.portada = portada;
+      if (previewUrl && !objetivo.previewUrl) objetivo.previewUrl = previewUrl;
+    } else {
+      objetivo = {
+        id: id || `u_${Date.now()}`,
+        titulo,
+        artista,
+        provincia: prov,
+        motivo: motivoLimpio,
+        votos: 1,
+        portada: portada || "",
+        previewUrl: previewUrl || "",
+        term: term || `${artista} ${titulo}`
+      };
+      estadoNav0708.canciones.push(objetivo);
+    }
+
+    estadoNav0708.votoHoy = {
+      fecha: hoy,
+      songId: objetivo.id,
+      titulo: objetivo.titulo,
+      artista: objetivo.artista,
+      provincia: prov,
+      motivo: motivoLimpio
+    };
+    estadoNav0708.cancionMapaSeleccionada = objetivo.id;
+    estadoNav0708.mensajeZonaClic = `${formatearTextoAnonimo(motivoLimpio)} · ${prov}`;
+    estadoNav0708.mensajeMusica = `Voto diario registrado por "${objetivo.titulo}".`;
+    guardarEstado08();
+    renderVista0708();
+  }
 
   function renderVista0708() {
     const vista = document.getElementById("unipath-vista-0708");
-    if (!vista || estadoNav0708.pasoActivo === null) return;
-
-    vista.innerHTML =
-      estadoNav0708.pasoActivo === 7 ? renderApartado07Html() : renderApartado08Html();
+    if (!vista || !estadoNav0708.pasoActivo) return;
 
     if (estadoNav0708.pasoActivo === 7) {
-      const irInicio07q = document.getElementById("btn-volver-inicio-07q");
-      if (irInicio07q) irInicio07q.onclick = () => abrirHubInicio();
-      const irInicio07r = document.getElementById("btn-volver-inicio-07r");
-      if (irInicio07r) irInicio07r.onclick = () => abrirHubInicio();
+      vista.innerHTML = renderApartado07Html();
 
-      vista.querySelectorAll("[data-q07]").forEach(btn => {
+      const btnVolverHub07 = document.getElementById("btn-volver-hub-07");
+      if (btnVolverHub07) btnVolverHub07.onclick = () => abrirHubInicio();
+
+      vista.querySelectorAll("[data-qid]").forEach(btn => {
         btn.onclick = () => {
-          estadoNav0708.respuestas07[btn.dataset.q07] = Number(btn.dataset.op);
+          estadoNav0708.respuestas07[btn.dataset.qid] = Number(btn.dataset.oidx);
           estadoNav0708.avisoEnvio07 = "";
           renderVista0708();
         };
       });
 
-      const btnReset07 = document.getElementById("btn-reiniciar-test-07");
-      if (btnReset07) {
-        btnReset07.onclick = () => {
+      const btnReset = document.getElementById("btn-reset-test-07");
+      if (btnReset) {
+        btnReset.onclick = () => {
           estadoNav0708.respuestas07 = {};
           estadoNav0708.avisoEnvio07 = "";
           renderVista0708();
         };
       }
 
-      const btnFin07 = document.getElementById("btn-finalizar-test-07");
-      if (btnFin07) {
-        btnFin07.onclick = () => {
-          const totalRespondidas = Object.keys(estadoNav0708.respuestas07).length;
-          if (totalRespondidas < PREGUNTAS_METODO_ESTUDIO.length) {
-            const faltan = PREGUNTAS_METODO_ESTUDIO.length - totalRespondidas;
-            estadoNav0708.avisoEnvio07 = `Te faltan ${faltan} pregunta${faltan === 1 ? "" : "s"} por responder para generar tu diagnóstico preciso.`;
+      const btnEnviar = document.getElementById("btn-enviar-cuestionario-07");
+      if (btnEnviar) {
+        btnEnviar.onclick = () => {
+          const respondidas = Object.keys(estadoNav0708.respuestas07).length;
+          if (respondidas < PREGUNTAS_METODO_ESTUDIO.length) {
+            estadoNav0708.avisoEnvio07 = `Por favor responde todas las preguntas antes de enviar (llevas ${respondidas} de ${PREGUNTAS_METODO_ESTUDIO.length}).`;
             renderVista0708();
+            window.scrollTo({ top: 0, behavior: "smooth" });
             return;
           }
           estadoNav0708.subvista07 = "resultados";
-          estadoNav0708.metodoDetalleId = null;
           renderVista0708();
           window.scrollTo({ top: 0, behavior: "smooth" });
         };
       }
 
-      vista.querySelectorAll("[data-abrir-metodo]").forEach(el => {
-        el.onclick = e => {
-          e.stopPropagation();
-          estadoNav0708.metodoDetalleId = el.dataset.abrirMetodo;
-          estadoNav0708.subvista07 = "detalle";
-          renderVista0708();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        };
-      });
-
-      const volverResTop = document.getElementById("btn-volver-resultados-07");
-      const volverResBot = document.getElementById("btn-volver-resultados-07-bottom");
-      [volverResTop, volverResBot].forEach(btn => {
-        if (btn) {
-          btn.onclick = () => {
-            estadoNav0708.subvista07 = "resultados";
-            estadoNav0708.metodoDetalleId = null;
-            renderVista0708();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          };
-        }
-      });
-
-      const btnRepetir = document.getElementById("btn-repetir-test-07");
+      const btnRepetir = document.getElementById("btn-repetir-cuestionario-07");
       if (btnRepetir) {
         btnRepetir.onclick = () => {
           estadoNav0708.subvista07 = "cuestionario";
@@ -5294,212 +5302,139 @@ function initSugerencias() {
         };
       }
 
-      const toggleCat = document.getElementById("toggle-catalogo-otros-07");
-      if (toggleCat) {
-        toggleCat.onclick = () => {
+      const btnToggleCat = document.getElementById("btn-toggle-catalogo-metodos");
+      if (btnToggleCat) {
+        btnToggleCat.onclick = () => {
           estadoNav0708.desplegableCatalogoAbierto = !estadoNav0708.desplegableCatalogoAbierto;
           renderVista0708();
         };
       }
 
       vista.querySelectorAll("[data-cat-metodo]").forEach(btn => {
-        btn.onclick = e => {
-          e.stopPropagation();
+        btn.onclick = () => {
           estadoNav0708.categoriaCatalogoActiva = btn.dataset.catMetodo;
           renderVista0708();
         };
       });
 
-      const btnIr08 = document.getElementById("btn-ir-08-desde-07");
-      if (btnIr08) btnIr08.onclick = () => activarPasoPropio(8);
-      const btnIr08Det = document.getElementById("btn-ir-08-desde-detalle");
-      if (btnIr08Det) btnIr08Det.onclick = () => activarPasoPropio(8);
+      vista.querySelectorAll("[data-open-metodo]").forEach(el => {
+        el.onclick = e => {
+          e.stopPropagation();
+          estadoNav0708.metodoDetalleId = el.dataset.openMetodo;
+          estadoNav0708.subvista07 = "detalle";
+          renderVista0708();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+      });
 
-      const btnVolver06 = document.getElementById("btn-volver-06-desde-07");
-      if (btnVolver06) {
-        btnVolver06.onclick = () => {
-          estadoNav0708.pasoActivo = null;
-          ocultarVistasPrincipales(false);
-          vista.style.display = "none";
-          if (typeof irAPaso === "function") irAPaso(6, true);
+      const btnVolverRes = document.getElementById("btn-volver-resultados-07");
+      if (btnVolverRes) {
+        btnVolverRes.onclick = () => {
+          estadoNav0708.subvista07 = "resultados";
+          renderVista0708();
+          window.scrollTo({ top: 0, behavior: "smooth" });
         };
       }
       return;
     }
 
-    // EVENTOS DEL PASO 08
-    const btnInicio08 = document.getElementById("btn-volver-inicio-08");
-    if (btnInicio08) btnInicio08.onclick = () => abrirHubInicio();
+    if (estadoNav0708.pasoActivo === 8) {
+      vista.innerHTML = renderApartado08Html();
 
-    if (estadoNav0708.cancionMapaSeleccionada) {
-      montarMapaVotacionesCancion(estadoNav0708.cancionMapaSeleccionada);
-    }
+      const btnVolverHub08 = document.getElementById("btn-volver-hub-08");
+      if (btnVolverHub08) btnVolverHub08.onclick = () => abrirHubInicio();
 
-    vista.querySelectorAll("[data-select-song-map]").forEach(card => {
-      card.onclick = e => {
-        if (e.target.closest("button")) return;
-        const cancion = estadoNav0708.canciones.find(x => x.id === card.dataset.selectSongMap);
-        if (cancion) {
-          estadoNav0708.cancionMapaSeleccionada = cancion;
-          estadoNav0708.mensajeZonaClic = "";
+      const rankingTop10 = [...estadoNav0708.canciones]
+        .sort((a, b) => b.votos - a.votos)
+        .slice(0, TOP_LIMITE);
+
+      const cancionMapa =
+        rankingTop10.find(c => c.id === estadoNav0708.cancionMapaSeleccionada) || rankingTop10[0];
+      if (cancionMapa) {
+        montarMapaVotacionesCancion(cancionMapa);
+      }
+
+      vista.querySelectorAll("[data-select-song]").forEach(card => {
+        card.onclick = e => {
+          if (e.target.closest("button")) return;
+          estadoNav0708.cancionMapaSeleccionada = card.dataset.selectSong;
+          const elegida = rankingTop10.find(c => c.id === card.dataset.selectSong);
+          if (elegida) estadoNav0708.mensajeZonaClic = formatearTextoAnonimo(elegida.motivo);
           renderVista0708();
-        }
-      };
-    });
-
-    vista.querySelectorAll("[data-play-id]").forEach(btn => {
-      btn.onclick = e => {
-        e.stopPropagation();
-        const cancion = estadoNav0708.canciones.find(x => x.id === btn.dataset.playId);
-        if (cancion) {
-          estadoNav0708.cancionMapaSeleccionada = cancion;
-          reproducirCancionRanking(cancion);
-        }
-      };
-    });
-
-    vista.querySelectorAll("[data-vote-id]").forEach(btn => {
-      btn.onclick = e => {
-        e.stopPropagation();
-        if (estadoNav0708.votoHoy) return;
-        const cancion = estadoNav0708.canciones.find(x => x.id === btn.dataset.voteId);
-        if (!cancion) return;
-        const prov =
-          document.getElementById("select-provincia-musica-08")?.value ||
-          estadoNav0708.provinciaAporte;
-        const mot = document.getElementById("input-motivo-musica-08")?.value.trim();
-
-        cancion.votos += 1;
-        cancion.provincia = prov;
-        if (mot) cancion.motivo = mot;
-
-        estadoNav0708.votoHoy = {
-          fecha: obtenerFechaHoyClave(),
-          cancionId: cancion.id,
-          titulo: cancion.titulo,
-          artista: cancion.artista,
-          provincia: prov,
-          motivo: cancion.motivo
         };
-        estadoNav0708.cancionMapaSeleccionada = cancion;
-        estadoNav0708.mensajeZonaClic = `${formatearTextoAnonimo(cancion.motivo)} · ${prov}`;
-        guardarEstado08();
-        renderVista0708();
-      };
-    });
+      });
 
-    const selProv = document.getElementById("select-provincia-musica-08");
-    if (selProv) {
-      selProv.onchange = () => {
-        estadoNav0708.provinciaAporte = selProv.value;
-      };
-    }
-
-    const inpMot = document.getElementById("input-motivo-musica-08");
-    if (inpMot) {
-      inpMot.oninput = () => {
-        estadoNav0708.motivoAporte = inpMot.value;
-      };
-    }
-
-    const inpBusq = document.getElementById("input-buscar-spotify-08");
-    const btnBusq = document.getElementById("btn-buscar-spotify-08");
-    if (inpBusq) {
-      inpBusq.oninput = () => {
-        estadoNav0708.busquedaQuery = inpBusq.value;
-      };
-      inpBusq.onkeydown = e => {
-        if (e.key === "Enter") buscarEnCatalogoMusical(inpBusq.value);
-      };
-    }
-    if (btnBusq && inpBusq) {
-      btnBusq.onclick = () => buscarEnCatalogoMusical(inpBusq.value);
-    }
-
-    vista.querySelectorAll("[data-play-search]").forEach(btn => {
-      btn.onclick = () => {
-        const res = estadoNav0708.resultadosBuscador[Number(btn.dataset.playSearch)];
-        if (!res?.previewUrl) return;
-        reproductor.src = res.previewUrl;
-        reproductor.play().catch(() => {});
-        estadoNav0708.pistaActualId = null;
-        estadoNav0708.reproduciendo = true;
-        estadoNav0708.mensajeMusica = `Preview: ${res.titulo} — ${res.artista}`;
-        renderVista0708();
-      };
-    });
-
-    vista.querySelectorAll("[data-add-search]").forEach(btn => {
-      btn.onclick = () => {
-        if (estadoNav0708.votoHoy) return;
-        const res = estadoNav0708.resultadosBuscador[Number(btn.dataset.addSearch)];
-        if (!res) return;
-        const prov =
-          document.getElementById("select-provincia-musica-08")?.value ||
-          estadoNav0708.provinciaAporte;
-        const mot =
-          document.getElementById("input-motivo-musica-08")?.value.trim() ||
-          "buenos momentos con su gente";
-
-        let objetivo = estadoNav0708.canciones.find(
-          c =>
-            c.titulo.toLowerCase() === res.titulo.toLowerCase() &&
-            c.artista.toLowerCase() === res.artista.toLowerCase()
-        );
-
-        if (objetivo) {
-          objetivo.votos += 1;
-          objetivo.provincia = prov;
-          objetivo.motivo = mot;
-          if (res.previewUrl) objetivo.previewUrl = res.previewUrl;
-          if (res.portada) objetivo.portada = res.portada;
-        } else {
-          objetivo = {
-            id: "u_" + Date.now(),
-            titulo: res.titulo,
-            artista: res.artista,
-            provincia: prov,
-            motivo: mot,
-            votos: 1,
-            previewUrl: res.previewUrl,
-            portada: res.portada,
-            term: `${res.artista} ${res.titulo}`
-          };
-          estadoNav0708.canciones.push(objetivo);
-        }
-
-        estadoNav0708.votoHoy = {
-          fecha: obtenerFechaHoyClave(),
-          cancionId: objetivo.id,
-          titulo: objetivo.titulo,
-          artista: objetivo.artista,
-          provincia: prov,
-          motivo: mot
+      const selProv = document.getElementById("select-provincia-musica-08");
+      if (selProv) {
+        selProv.onchange = () => {
+          estadoNav0708.provinciaAporte = selProv.value;
         };
-        estadoNav0708.cancionMapaSeleccionada = objetivo;
-        estadoNav0708.mensajeZonaClic = `${formatearTextoAnonimo(mot)} · ${prov}`;
-        guardarEstado08();
-        renderVista0708();
-      };
-    });
+      }
 
-    const btnVolver07 = document.getElementById("btn-volver-07-desde-08");
-    if (btnVolver07) btnVolver07.onclick = () => activarPasoPropio(7);
+      const inpMotivo = document.getElementById("input-motivo-musica-08");
+      if (inpMotivo) {
+        inpMotivo.oninput = () => {
+          estadoNav0708.motivoAporte = inpMotivo.value;
+        };
+      }
+
+      vista.querySelectorAll("[data-play-id]").forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          const c = estadoNav0708.canciones.find(x => x.id === btn.dataset.playId);
+          toggleAudioCancion(c);
+        };
+      });
+
+      vista.querySelectorAll("[data-vote-id]").forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          const c = estadoNav0708.canciones.find(x => x.id === btn.dataset.voteId);
+          if (c) registrarVotoDiarioUnico(c);
+        };
+      });
+
+      const formBusq = document.getElementById("form-buscar-spotify-08");
+      const inpBusq = document.getElementById("input-busq-spotify-08");
+      if (formBusq && inpBusq) {
+        formBusq.onsubmit = e => {
+          e.preventDefault();
+          estadoNav0708.busquedaQuery = inpBusq.value;
+          buscarEnSpotifyYPreview(inpBusq.value);
+        };
+      }
+
+      vista.querySelectorAll("[data-play-res]").forEach(btn => {
+        btn.onclick = () => {
+          const item = estadoNav0708.resultadosBuscador[Number(btn.dataset.playRes)];
+          toggleAudioCancion(item);
+        };
+      });
+
+      vista.querySelectorAll("[data-add-res]").forEach(btn => {
+        btn.onclick = () => {
+          const item = estadoNav0708.resultadosBuscador[Number(btn.dataset.addRes)];
+          if (item) registrarVotoDiarioUnico(item);
+        };
+      });
+    }
   }
 
-  let obsTimer = null;
-  const observer = new MutationObserver(() => {
-    clearTimeout(obsTimer);
-    obsTimer = setTimeout(insertarEnMenuLateral, 100);
+  let debounceMenu;
+  const observerMenu = new MutationObserver(() => {
+    clearTimeout(debounceMenu);
+    debounceMenu = setTimeout(insertarEnMenuLateral, 180);
   });
 
-  if (document.readyState === "loading") {
+  window.addEventListener("resize", revisarAnchoEtiquetas0708);
+
+  if (document.body) {
+    insertarEnMenuLateral();
+    observerMenu.observe(document.body, { childList: true, subtree: true });
+  } else {
     document.addEventListener("DOMContentLoaded", () => {
       insertarEnMenuLateral();
-      observer.observe(document.body, { childList: true, subtree: true });
+      observerMenu.observe(document.body, { childList: true, subtree: true });
     });
-  } else {
-    insertarEnMenuLateral();
-    observer.observe(document.body, { childList: true, subtree: true });
   }
 })();
