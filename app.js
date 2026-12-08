@@ -1002,7 +1002,6 @@ function ponderacionesDe(grado, provincia) {
 }
 
 function seleccionarMejorSedePublica(lista) {
-  // Priorizamos notas oficiales reales de pública (> 5.01) para evitar falsos 5.00 de admisión directa/privada
   const conNotaReal = lista.filter(d => d.nota_oficial !== false && Number(d.nota_corte) > 5.05);
   const pool = conNotaReal.length ? conNotaReal : lista;
   return [...pool].sort((a, b) => Number(b.nota_corte) - Number(a.nota_corte))[0];
@@ -1034,7 +1033,6 @@ function obtenerSedePublicaReferencia(nombreGrado, provinciaPreferida) {
   return { ...fallbackPriv, tienePublica: false, publicaEnDestino: false };
 }
 
-// Mapa de materias críticas reales según la familia de ingeniería o grado
 function obtenerMateriasCriticasGrado(nombreGrado, rama, pondDict) {
   const g = normalizarTexto(nombreGrado);
 
@@ -1124,7 +1122,6 @@ function obtenerMateriasCriticasGrado(nombreGrado, rama, pondDict) {
   return topPonds.length ? topPonds : ["Matemáticas II", "Matemáticas Aplicadas CCSS II"];
 }
 
-// Nota efectiva actual del alumno en cualquier asignatura (combinando sliders EBAU + expediente Batxi)
 function obtenerNotaEfectivaAlumno(asig) {
   const cfgVol = state.optativasFijadas[asig];
   if (cfgVol && cfgVol.fijada) return Number(cfgVol.nota);
@@ -1267,19 +1264,16 @@ function calcularRankingGrados() {
     const sim = calcularNotaSimuladaGrado(pondDict);
     const margen = sim.notaTotal - corteReal;
 
-    // 1. POSIBILIDAD DE ENTRAR EN PÚBLICA (100% dinámico según nota simulada vs corte público)
     let scoreAdmision = 0;
     if (!esPublica) {
       scoreAdmision = 12;
     } else if (sim.notaTotal < 5.0) {
       scoreAdmision = 5;
     } else {
-      // Curva logística real: margen 0 => ~58%, +0.5 => ~78%, +1.2 => ~94%, -0.5 => ~38%, -1.5 => ~14%
       const prob = 100 / (1 + Math.exp(-(margen - 0.15) * 2.15));
       scoreAdmision = Math.max(5, Math.min(99, Math.round(prob)));
     }
 
-    // 2. AFINIDAD REAL CON TUS NOTAS EN LAS MATERIAS CLAVE DE ESA INGENIERÍA / CARRERA
     const materiasCriticas = obtenerMateriasCriticasGrado(fila.grado, fila.rama, pondDict);
     const notasCriticasAlumno = materiasCriticas
       .map(m => ({ asig: m, nota: obtenerNotaEfectivaAlumno(m) }))
@@ -1298,7 +1292,6 @@ function calcularRankingGrados() {
         detalleDebil = `${ordenada[0].asig} (${peorNotaCritica.toFixed(2)})`;
       }
     } else {
-      // Si el alumno no cursa ninguna de las materias base de ese grado (ej. va por Artes y mira Ingeniería)
       mediaCriticas = 4.2;
       peorNotaCritica = 4.0;
       detalleDebil = `sin base en ${materiasCriticas[0]}`;
@@ -1306,7 +1299,6 @@ function calcularRankingGrados() {
 
     const afinidadRama = infoMod.ramasAfines.includes(fila.rama) ? 12 : -14;
     const bonusContinuidadB1 = sim.top2.filter(it => it.vieneDeBatxi1).length * 4;
-    // Penalización severa si las mates/física/química/biología clave están flojas (< 6.5)
     const penalizacionDebilidad =
       peorNotaCritica < 5.0
         ? -34
@@ -1324,7 +1316,6 @@ function calcularRankingGrados() {
       )
     );
 
-    // 3. PROYECCIÓN Y EMPLEABILIDAD AJUSTADA A TU RENDIMIENTO REAL EN LA CARRERA
     const nombreNorm = normalizarTexto(fila.grado);
     const matchAltaEmpleo = PALABRAS_ALTA_EMPLEABILIDAD.some(p => nombreNorm.includes(p));
     let baseMercado = 62;
@@ -1335,7 +1326,6 @@ function calcularRankingGrados() {
     }
     if (matchAltaEmpleo) baseMercado = Math.min(95, baseMercado + 7);
 
-    // Factor de aprovechamiento: una carrera con mucha salida no rinde igual si vas justo en sus troncales
     const factorRendimiento = Math.max(0.58, Math.min(1.06, 0.56 + (mediaCriticas / 10) * 0.5));
     const scoreEmpleo = Math.max(
       18,
@@ -1343,7 +1333,6 @@ function calcularRankingGrados() {
     );
 
     const penalizacionSinPublica = esPublica ? 1 : 0.42;
-    // Si tiene una debilidad fuerte en una asignatura troncal de esa ingeniería/grado, cae en el ranking
     const factorCoherencia = peorNotaCritica < 5.5 ? 0.62 : peorNotaCritica < 6.5 ? 0.82 : 1.0;
     let indiceGlobal = 0;
 
@@ -2668,7 +2657,7 @@ function initSugerencias() {
 });
 
 // ==========================================================================
-// 07 TEST CIENTÍFICO DE MÉTODO DE ESTUDIO + 08 TOP 10 MUSICAL (INTACTO)
+// 07 PERFILADO COGNITIVO DE MÉTODO DE ESTUDIO (18 PREGUNTAS) + 08 TOP 10 MUSICAL
 // ==========================================================================
 (function initUnipath07EstudioY08Musica() {
   const STORAGE_KEY_08 = "unipath_top10_votos_mapa_v4";
@@ -2695,12 +2684,12 @@ function initSugerencias() {
     {
       id: "memorizar",
       titulo: "Para memorizar a largo plazo",
-      subtitulo: "Fijar datos, temarios densos, fórmulas y definiciones sin olvidarlas el día del examen"
+      subtitulo: "Fijar datos, temarios densos, reglas y definiciones sin olvidarlas el día clave"
     },
     {
       id: "practica",
       titulo: "Para resolver problemas y práctica",
-      subtitulo: "Dominar ejercicios tipo EBAU, física, matemáticas, programación y casos prácticos"
+      subtitulo: "Dominar ejercicios, casos prácticos, razonamiento lógico y situaciones nuevas"
     },
     {
       id: "tiempo",
@@ -2715,14 +2704,15 @@ function initSugerencias() {
       nombre: "Active Recall (Recuperación Activa)",
       categoria: "memorizar",
       etiqueta: "Máxima evidencia científica (Dunlosky et al.)",
+      rasgoMental: "Memoria por evocación activa y auto-testeo",
       resumenCorto: "Sustituye releer y subrayar por forzar a tu cerebro a extraer la información de memoria sin mirar los apuntes.",
-      queEs: "La recuperación activa consiste en cerrar el libro o los apuntes tras leer un bloque y obligar a tu memoria a reconstruir la información mediante preguntas propias, flashcards o autoexámenes. Según la psicología cognitiva (Roediger & Karpicke), el esfuerzo mental de recuperar un dato fortalece las rutas neuronales mucho más que releerlo diez veces.",
-      idealPara: "Temarios densos (Biología, Historia, Derecho, Medicina) y estudiantes que sienten que 'se lo saben al leerlo' pero se quedan en blanco en el examen.",
+      queEs: "La recuperación activa consiste en cerrar el material tras estudiar un bloque y obligar a tu memoria a reconstruir la información mediante preguntas propias, flashcards o autoexámenes. Según la psicología cognitiva (Roediger & Karpicke), el esfuerzo mental de recuperar un dato fortalece las rutas neuronales mucho más que releerlo diez veces.",
+      idealPara: "Mentes que sienten familiaridad al leer ('esto me suena') pero sufren bloqueos cuando tienen que recuperar la información sin pistas delante.",
       pasos: [
-        "Divide cada tema en bloques de 15-20 minutos de lectura comprensiva sin subrayar en exceso.",
+        "Divide el contenido en bloques de 15-20 minutos de lectura comprensiva sin subrayar en exceso.",
         "Cierra el cuaderno y escribe o di en voz alta todo lo que recuerdes sobre ese bloque.",
-        "Convierte los títulos y conceptos clave en preguntas directas (ej. en vez de 'Ciclo de Krebs', escribe '¿Qué entra, qué sale y dónde ocurre el Ciclo de Krebs?').",
-        "Corrige con el temario abierto marcando en rojo solo lo que olvidaste y vuelve a preguntártelo al día siguiente."
+        "Convierte los títulos y conceptos clave en preguntas directas que exijan una respuesta concreta.",
+        "Corrige con el material abierto marcando en rojo solo lo que olvidaste y vuelve a preguntártelo al día siguiente."
       ],
       evitar: "No mires la respuesta antes de intentar recordarla durante al menos 15 segundos; mirar rápido crea falsa sensación de dominio."
     },
@@ -2731,41 +2721,44 @@ function initSugerencias() {
       nombre: "Repetición Espaciada (Curva del Olvido)",
       categoria: "memorizar",
       etiqueta: "Retención a largo plazo · Ebbinghaus",
-      resumenCorto: "Repasa cada tema justo antes de que tu cerebro lo olvide siguiendo intervalos crecientes (1, 3, 7, 15 y 30 días).",
+      rasgoMental: "Consolidación progresiva frente a decaimiento rápido",
+      resumenCorto: "Repasa cada bloque justo antes de que tu cerebro lo olvide siguiendo intervalos crecientes (1, 3, 7, 15 y 30 días).",
       queEs: "Basada en la curva del olvido de Hermann Ebbinghaus, esta metodología programa repasos breves en momentos estratégicos en lugar de darse atracones la noche anterior. Cada vez que rescatas un concepto cuando está a punto de borrarse, el tiempo que permanece en tu memoria se multiplica exponencialmente.",
-      idealPara: "Preparar EBAU, exámenes finales acumulativos, idiomas, vocabulario técnico y carreras con mucho volumen teórico.",
+      idealPara: "Mentes con buena comprensión inicial pero olvido rápido con el paso de los días, o que acumulan mucho volumen de materia.",
       pasos: [
-        "Estudia el tema nuevo el Día 0 aplicando preguntas cortas o tarjetas (Anki / papel).",
+        "Estudia el contenido nuevo el Día 0 aplicando preguntas cortas o tarjetas (Anki / papel).",
         "Haz un repaso rápido de 10 minutos al Día 1 (24 horas después).",
         "Repite el testeo el Día 3, el Día 7 y el Día 21 dedicando tiempo solo a las tarjetas que fallaste.",
-        "Mantén un calendario semanal de bloques de 25 minutos exclusivos para repasos acumulados."
+        "Mantén un bloque diario fijo de 20-25 minutos exclusivo para repasos acumulados."
       ],
-      evitar: "No repases todo el tema por igual; dedica el 80% del tiempo únicamente a lo que fallas."
+      evitar: "No repases todo el temario por igual; dedica el 80% del tiempo únicamente a lo que fallas."
     },
     feynman: {
       id: "feynman",
       nombre: "Técnica Feynman (Explicación Simple)",
       categoria: "entender",
       etiqueta: "Comprensión profunda · Richard Feynman",
-      resumenCorto: "Domina cualquier tema complejo explicándolo en un papel en blanco con lenguaje sencillo, como si se lo enseñaras a alguien de 12 años.",
-      queEs: "Diseñada por el premio Nobel de Física Richard Feynman, esta técnica detecta al instante las lagunas de comprensión. Cuando intentas explicar una fórmula, un proceso biológico o un concepto filosófico sin tecnicismos vacíos, descubres exactamente qué parte no entiendes de verdad.",
-      idealPara: "Física, Química, Economía, Filosofía y asignaturas abstractas donde memorizar palabras sin entender el mecanismo te hace fallar.",
+      rasgoMental: "Pensamiento deductivo y necesidad de comprender el 'por qué'",
+      resumenCorto: "Domina cualquier idea compleja explicándola en un papel en blanco con lenguaje sencillo, como si se lo enseñaras a alguien de 12 años.",
+      queEs: "Diseñada por el premio Nobel de Física Richard Feynman, esta técnica detecta al instante las lagunas de comprensión. Cuando intentas explicar un mecanismo, una regla o un concepto abstracto sin tecnicismos vacíos, descubres exactamente qué parte no entiendes de verdad.",
+      idealPara: "Mentes analíticas que se bloquean si intentan memorizar algo que no terminan de comprender desde la raíz.",
       pasos: [
         "Escribe el nombre del concepto en lo alto de una hoja en blanco.",
-        "Explícalo por escrito o en voz alta con palabras cotidianas y ejemplos reales, sin copiar frases del libro.",
+        "Explícalo por escrito o en voz alta con palabras cotidianas y ejemplos propios, sin copiar frases literales.",
         "Identifica los puntos donde te trabas o recurres a definiciones memorizadas: ahí está tu laguna.",
         "Vuelve a la fuente original solo para aclarar ese punto y reescribe la explicación hasta que fluya con total claridad."
       ],
-      evitar: "No te engañes usando palabras técnicas del libro para tapar una parte que no sabes explicar con ejemplos."
+      evitar: "No te engañes usando palabras técnicas del texto para tapar una parte que no sabes explicar con ejemplos."
     },
     dual_coding: {
       id: "dual_coding",
       nombre: "Dual Coding y Mapas Conceptuales",
       categoria: "entender",
       etiqueta: "Codificación Dual · Allan Paivio",
-      resumenCorto: "Combina explicación verbal con esquemas visuales propios, diagramas de flujo y líneas temporales para activar dos canales de memoria.",
+      rasgoMental: "Procesamiento visual-espacial y pensamiento relacional",
+      resumenCorto: "Combina explicación verbal con esquemas visuales propios, diagramas de flujo y tablas comparativas para activar dos canales de memoria.",
       queEs: "La teoría de la codificación dual demuestra que el cerebro procesa la información verbal y la visual por canales separados. Cuando transformas un texto lineal en un diagrama causal, tabla comparativa o esquema con flechas construido por ti mismo, creas dos vías de acceso distintas para recuperar la información.",
-      idealPara: "Estudiantes visuales, asignaturas con procesos conectados (Historia, Biología, Geografía, Sistemas) y temas con muchas excepciones.",
+      idealPara: "Mentes visuales y estructurales que necesitan ver el 'mapa completo' y cómo encajan las piezas entre sí antes de bajar al detalle.",
       pasos: [
         "Lee el apartado completo buscando relaciones de causa-efecto, jerarquías o comparaciones.",
         "Dibuja a mano un esquema limpio con flechas, bloques y palabras clave (nunca párrafos largos).",
@@ -2778,15 +2771,16 @@ function initSugerencias() {
       id: "interleaving",
       nombre: "Interleaving (Práctica Intercalada)",
       categoria: "practica",
-      etiqueta: "Alto rendimiento en resolución · Rohrer & Taylor",
-      resumenCorto: "Mezcla problemas de distintos temas y tipos en la misma sesión en lugar de hacer 20 ejercicios seguidos del mismo molde.",
-      queEs: "Cuando haces diez ejercicios seguidos del mismo tema, tu cerebro entra en piloto automático y aplica la fórmula por inercia. El interleaving mezcla problemas de distintos bloques para obligarte a identificar primero qué herramienta o teorema requiere cada enunciado, exactamente como ocurre en un examen real.",
-      idealPara: "Matemáticas II, Física, Química, Estadística, Dibujo Técnico y cualquier asignatura práctica o de ingeniería.",
+      etiqueta: "Alto rendimiento en transferencia · Rohrer & Taylor",
+      rasgoMental: "Discriminación de patrones y flexibilidad cognitiva",
+      resumenCorto: "Mezcla retos o problemas de distintos tipos en la misma sesión en lugar de repetir 20 seguidos del mismo molde.",
+      queEs: "Cuando haces diez ejercicios seguidos del mismo tipo, tu cerebro entra en piloto automático y aplica el procedimiento por inercia. El interleaving mezcla problemas o casos de distintos bloques para obligarte a identificar primero qué herramienta requiere cada situación, exactamente como ocurre en una prueba real.",
+      idealPara: "Mentes prácticas que aprenden haciendo pero fallan cuando les cambian el enunciado o mezclan conceptos de varios bloques.",
       pasos: [
-        "Aprende primero la base de 2 o 3 tipos de problemas distintos por separado.",
-        "Mezcla ejercicios aleatorios de esos temas en una misma tanda (por ejemplo, exámenes de años anteriores).",
-        "Antes de empezar a calcular, escribe en una línea qué tipo de problema es y qué estrategia vas a usar.",
-        "Analiza cada error distinguiendo si fallaste en el planteamiento o en el cálculo."
+        "Aprende primero la base de 2 o 3 tipos de retos distintos por separado.",
+        "Mezcla ejercicios o casos aleatorios de esos bloques en una misma tanda.",
+        "Antes de empezar a resolver, escribe en una línea qué tipo de caso es y qué estrategia vas a usar.",
+        "Analiza cada error distinguiendo si fallaste al elegir la estrategia o al ejecutarla."
       ],
       evitar: "No mires la solución resuelta al primer bloqueo; intenta plantear al menos el primer paso durante 3 minutos."
     },
@@ -2794,14 +2788,15 @@ function initSugerencias() {
       id: "blurting",
       nombre: "Blurting (Vaciado Rápido de Memoria)",
       categoria: "practica",
-      etiqueta: "Diagnóstico exprés pre-examen",
-      resumenCorto: "Lee un tema 10 minutos, escóndelo, escribe a toda velocidad todo lo que recuerdes y rellena los huecos en otro color.",
-      queEs: "El blurting es una variante intensiva de recuperación rápida que te permite auditar en 20 minutos cuánto dominas realmente un tema completo. Al contrastar tu volcado espontáneo con el temario oficial en dos colores distintos, obtienes un mapa visual exacto de tus puntos ciegos.",
-      idealPara: "Semanas de exámenes, repasos finales de temas largos y estudiantes que necesitan dinamismo y ritmo rápido para no aburrirse.",
+      etiqueta: "Auditoría cognitiva exprés",
+      rasgoMental: "Activación bajo ritmo rápido y aprendizaje por contraste de error",
+      resumenCorto: "Revisa un bloque 10 minutos, escóndelo, escribe a toda velocidad todo lo que recuerdes y rellena los huecos en otro color.",
+      queEs: "El blurting es una variante intensiva de recuperación rápida que te permite auditar en 20 minutos cuánto dominas realmente un tema completo. Al contrastar tu volcado espontáneo con el material original en dos colores distintos, obtienes un mapa visual exacto de tus puntos ciegos.",
+      idealPara: "Mentes inquietas o rápidas que se aburren leyendo despacio y rinden mejor con retos cronometrados y feedback visual inmediato.",
       pasos: [
-        "Repasa un tema durante 10-15 minutos fijándote en la estructura general.",
+        "Repasa un bloque durante 10-15 minutos fijándote en la estructura general.",
         "Guarda todo el material y pon un temporizador de 10 minutos.",
-        "Escribe sin parar ni preocuparte por el orden todo lo que sepas del tema en bolígrafo azul/negro.",
+        "Escribe sin parar ni preocuparte por el orden todo lo que recuerdes en bolígrafo azul/negro.",
         "Abre los apuntes y añade en rojo todo lo que te faltó o pusiste mal; ese bloque rojo es tu prioridad del día siguiente."
       ],
       evitar: "No te detengas a redactar bonito durante los 10 minutos de vaciado; prioriza sacar toda la información."
@@ -2810,251 +2805,436 @@ function initSugerencias() {
       id: "pomodoro_adaptativo",
       nombre: "Pomodoro Adaptativo (Bloques 45/10 o 25/5)",
       categoria: "tiempo",
-      etiqueta: "Gestión de atención y antiprocrastinación",
-      resumenCorto: "Estructura el estudio en sprints de concentración total sin móvil seguidos de descansos reales cronometrados.",
-      queEs: "Desarrollada por Francesco Cirillo y adaptada en neurociencia del foco, esta técnica elimina la fricción de empezar tareas grandes dividiéndolas en intervalos acotados. Saber que el descanso está garantizado reduce la fatiga mental y evita las sesiones eternas poco productivas.",
-      idealPara: "Estudiantes que se dispersan con el móvil, procrastinan al empezar o estudian muchas horas seguidas con bajo rendimiento.",
+      etiqueta: "Regulación ejecutiva y foco sostenido",
+      rasgoMental: "Gestión de impulsos, arranque de tarea y control de fatiga",
+      resumenCorto: "Estructura el estudio en sprints de concentración total sin estímulos externos seguidos de descansos reales cronometrados.",
+      queEs: "Desarrollada por Francesco Cirillo y adaptada en neurociencia de la atención, esta técnica elimina la fricción de empezar tareas grandes dividiéndolas en intervalos acotados. Saber que el descanso está garantizado reduce la resistencia mental inicial y evita las sesiones largas poco productivas.",
+      idealPara: "Mentes creativas o dispersas con alta fricción para arrancar, tendencia a posponer o fatiga atencional ante sesiones sin límite.",
       pasos: [
-        "Define una micro-meta concreta antes de iniciar el reloj (ej. 'Resolver 4 integrales' o 'Resumir el tema 3').",
-        "Deja el móvil fuera de la habitación y trabaja 25 minutos (si te cuesta arrancar) o 45 minutos (si ya tienes hábito).",
+        "Define una micro-meta concreta antes de iniciar el reloj (ej. 'Completar 1 bloque de ejercicios' o 'Dominar 2 páginas').",
+        "Deja el móvil fuera de la habitación y trabaja 25 minutos (si te cuesta arrancar) o 45 minutos (si ya tienes ritmo).",
         "Al sonar la alarma, descansa 5-10 minutos levantándote de la silla (sin entrar en redes sociales).",
         "Tras 3 o 4 bloques, haz una pausa larga de 25-30 minutos."
       ],
-      evitar: "No uses el descanso de 5 minutos para mirar TikTok o Instagram; sobreestimula el cerebro y destroza el siguiente bloque."
+      evitar: "No uses el descanso de 5 minutos para mirar el móvil; sobreestimula la dopamina y destroza el siguiente bloque."
     }
   };
 
   // ------------------------------------------------------------------------
-  // 10 PREGUNTAS DIAGNÓSTICAS MULTI-DIMENSIONES
+  // 18 PREGUNTAS DE PROFUNDO ANÁLISIS COGNITIVO (SIN ASIGNATURAS CONCRETAS)
   // ------------------------------------------------------------------------
   const PREGUNTAS_METODO_ESTUDIO = [
     {
-      id: "q1_retencion",
-      dimension: "Memoria y retención",
-      pregunta: "Cuando estudias un tema largo, ¿qué es lo que más te suele pasar el día del examen?",
+      id: "q01_canal_entrada",
+      dimension: "Canal de procesamiento",
+      pregunta: "Cuando alguien te explica una idea nueva y compleja, ¿qué necesita tu cabeza para captarla a la primera?",
       opciones: [
         {
-          texto: "Al leerlo en casa me sonaba todo, pero en el examen me quedo en blanco o confundo datos",
-          scores: { active_recall: 4, blurting: 3, spaced_repetition: 2 }
+          texto: "Ver un dibujo, diagrama, esquema con flechas o cómo se conecta cada parte",
+          scores: { dual_coding: 5, feynman: 2 }
         },
         {
-          texto: "Me lo sé bien la semana que lo estudio, pero a las dos semanas ya se me ha olvidado casi todo",
-          scores: { spaced_repetition: 5, active_recall: 2 }
+          texto: "Que me lo cuenten con palabras sencillas y un ejemplo de la vida real",
+          scores: { feynman: 5, active_recall: 1 }
         },
         {
-          texto: "Si cambian un poco el enunciado o mezclan conceptos de varios temas, me bloqueo",
-          scores: { feynman: 3, interleaving: 4 }
+          texto: "Probar yo mismo a hacerlo o resolver un caso práctico desde el minuto uno",
+          scores: { interleaving: 5, blurting: 2 }
         },
         {
-          texto: "Entiendo la idea general, pero me cuesta estructurarla y redactarla con orden",
-          scores: { dual_coding: 4, blurting: 3 }
+          texto: "Leerlo con calma y repetir los puntos clave para fijarlos paso a paso",
+          scores: { active_recall: 4, spaced_repetition: 3 }
         }
       ]
     },
     {
-      id: "q2_tipo_materia",
-      dimension: "Tipo de asignaturas",
-      pregunta: "¿Qué tipo de asignaturas te pesan más ahora mismo o te cuestan más sacar adelante?",
+      id: "q02_friccion_inicio",
+      dimension: "Función ejecutiva y arranque",
+      pregunta: "En el momento exacto de sentarte a estudiar, ¿qué ocurre en tu mente durante los primeros 10 minutos?",
       opciones: [
         {
-          texto: "Temarios teóricos extensos con mucha información (Biología, Historia, Derecho, Literatura...)",
-          scores: { active_recall: 3, spaced_repetition: 3, dual_coding: 2 }
-        },
-        {
-          texto: "Asignaturas de problemas, cálculo y lógica (Matemáticas, Física, Química, Estadística...)",
-          scores: { interleaving: 5, feynman: 2 }
-        },
-        {
-          texto: "Asignaturas conceptuales donde hay que relacionar procesos (Economía, Filosofía, Bioquímica...)",
-          scores: { feynman: 4, dual_coding: 3 }
-        },
-        {
-          texto: "Un poco de todo; mi mayor problema es organizarme y mantener el ritmo",
-          scores: { pomodoro_adaptativo: 5, spaced_repetition: 2 }
-        }
-      ]
-    },
-    {
-      id: "q3_comprension",
-      dimension: "Procesamiento cognitivo",
-      pregunta: "¿Cuándo sientes de verdad que has aprendido algo?",
-      opciones: [
-        {
-          texto: "Cuando soy capaz de explicarlo con mis propias palabras sin mirar ni una línea",
-          scores: { feynman: 5, active_recall: 2 }
-        },
-        {
-          texto: "Cuando lo veo dibujado en un esquema limpio con flechas, colores o tablas",
-          scores: { dual_coding: 5, blurting: 1 }
-        },
-        {
-          texto: "Cuando resuelvo ejercicios variados sin mirar la solución paso a paso",
-          scores: { interleaving: 5, active_recall: 1 }
-        },
-        {
-          texto: "Cuando respondo bien a preguntas cortas o tarjetas varias veces en distintos días",
-          scores: { spaced_repetition: 4, active_recall: 3 }
-        }
-      ]
-    },
-    {
-      id: "q4_foco",
-      dimension: "Atención y energía",
-      pregunta: "¿Cómo es tu concentración cuando te sientas en el escritorio?",
-      opciones: [
-        {
-          texto: "Me cuesta muchísimo arrancar y miro el móvil cada pocos minutos",
+          texto: "Me cuesta muchísimo arrancar; busco excusas, ordeno cosas o miro el móvil",
           scores: { pomodoro_adaptativo: 5, blurting: 2 }
         },
         {
-          texto: "Aguanto bien 40-50 minutos seguidos si tengo claro exactamente qué ejercicio o bloque toca",
-          scores: { pomodoro_adaptativo: 3, interleaving: 2, active_recall: 2 }
-        },
-        {
-          texto: "Me aburro rápido si solo leo; necesito escribir, hacer esquemas o ponerme a prueba",
-          scores: { blurting: 4, dual_coding: 3, active_recall: 2 }
-        },
-        {
-          texto: "Me paso horas subrayando o pasando apuntes a limpio y siento que avanzo poco",
-          scores: { active_recall: 4, feynman: 3 }
-        }
-      ]
-    },
-    {
-      id: "q5_planificacion",
-      dimension: "Gestión del tiempo",
-      pregunta: "¿Con cuánta antelación sueles preparar los exámenes importantes?",
-      opciones: [
-        {
-          texto: "Con semanas de margen, pero no sé cómo repartir los repasos para no olvidar lo primero",
-          scores: { spaced_repetition: 5, active_recall: 2 }
-        },
-        {
-          texto: "A última hora a base de atracones intensos los días previos",
-          scores: { blurting: 4, pomodoro_adaptativo: 3, spaced_repetition: 2 }
-        },
-        {
-          texto: "Llevo la teoría al día, pero dejo los ejercicios prácticos para el final",
-          scores: { interleaving: 5, feynman: 2 }
-        },
-        {
-          texto: "Empiezo con ganas los primeros días y luego pierdo la constancia",
-          scores: { pomodoro_adaptativo: 4, spaced_repetition: 3 }
-        }
-      ]
-    },
-    {
-      id: "q6_habito_actual",
-      dimension: "Hábito dominante",
-      pregunta: "¿Qué haces hoy en día durante el 80% de tu tiempo de estudio?",
-      opciones: [
-        {
-          texto: "Leer el tema, subrayar con varios colores y volver a leer lo subrayado",
-          scores: { active_recall: 5, blurting: 3 }
-        },
-        {
-          texto: "Hacer resúmenes largos copiando casi todo lo que pone en los apuntes",
-          scores: { dual_coding: 4, feynman: 3 }
-        },
-        {
-          texto: "Hacer ejercicios del cuaderno mirando cómo se resolvía el ejemplo anterior",
-          scores: { interleaving: 5, active_recall: 2 }
-        },
-        {
-          texto: "Estudiar sin reloj ni objetivos claros hasta que me canso",
-          scores: { pomodoro_adaptativo: 5 }
-        }
-      ]
-    },
-    {
-      id: "q7_error_tipico",
-      dimension: "Análisis de fallos",
-      pregunta: "Cuando corriges un examen o simulacro, ¿de dónde vienen casi todos tus fallos?",
-      opciones: [
-        {
-          texto: "De no recordar detalles concretos, nombres, fechas, reacciones o fórmulas",
-          scores: { spaced_repetition: 4, active_recall: 4 }
-        },
-        {
-          texto: "De confundir qué fórmula o procedimiento aplicar cuando se mezclan varios temas",
-          scores: { interleaving: 5, feynman: 2 }
-        },
-        {
-          texto: "De saberme los datos sueltos pero no saber explicar el 'por qué' o relacionarlos",
-          scores: { feynman: 4, dual_coding: 4 }
-        },
-        {
-          texto: "De llegar sin haber terminado de repasar todo el temario por falta de ritmo",
-          scores: { pomodoro_adaptativo: 4, blurting: 3 }
-        }
-      ]
-    },
-    {
-      id: "q8_formato_preferido",
-      dimension: "Estilo de trabajo",
-      pregunta: "Si pudieras elegir una herramienta para estudiar hoy mismo, ¿cuál te motiva más?",
-      opciones: [
-        {
-          texto: "Tarjetas de pregunta-respuesta rápidas (tipo Anki o fichas) para autoevaluarme",
-          scores: { active_recall: 4, spaced_repetition: 4 }
-        },
-        {
-          texto: "Una pizarra o folio en blanco para explicar el tema con dibujos y flechas",
-          scores: { feynman: 4, dual_coding: 4 }
-        },
-        {
-          texto: "Un cronómetro con retos de 10-25 minutos para exprimir mi memoria a contrarreloj",
+          texto: "Empiezo rápido si tengo un reto corto o un tiempo límite que me active",
           scores: { blurting: 4, pomodoro_adaptativo: 4 }
         },
         {
-          texto: "Baterías mezcladas de exámenes reales para entrenar bajo presión",
+          texto: "Me pongo a leer o subrayar en automático, pero tardo en concentrarme de verdad",
+          scores: { active_recall: 4, dual_coding: 2 }
+        },
+        {
+          texto: "Entro bien en foco si antes me hago un esquema mental de qué voy a hacer",
+          scores: { dual_coding: 3, spaced_repetition: 3, interleaving: 2 }
+        }
+      ]
+    },
+    {
+      id: "q03_retencion_temporal",
+      dimension: "Curva de olvido",
+      pregunta: "Si hoy estudias algo y lo dejas sin mirar, ¿qué pasa en tu memoria 5 días después?",
+      opciones: [
+        {
+          texto: "Se me ha borrado casi todo; siento que parto prácticamente de cero",
+          scores: { spaced_repetition: 5, active_recall: 3 }
+        },
+        {
+          texto: "Recuerdo la idea general, pero pierdo los detalles exactos, nombres o reglas",
+          scores: { active_recall: 4, spaced_repetition: 4 }
+        },
+        {
+          texto: "Si lo entendí bien por dentro, soy capaz de deducirlo aunque no me acuerde literal",
+          scores: { feynman: 5, dual_coding: 2 }
+        },
+        {
+          texto: "Me acuerdo de cómo se resolvía si lo practiqué varias veces",
+          scores: { interleaving: 4, spaced_repetition: 2 }
+        }
+      ]
+    },
+    {
+      id: "q04_ilusion_competencia",
+      dimension: "Metacognición",
+      pregunta: "¿Te ha pasado alguna vez sentir que dominabas un tema en casa y luego bloquearte al enfrentarte a una prueba sin apuntes?",
+      opciones: [
+        {
+          texto: "Sí, muy a menudo: al leerlo me sonaba todo, pero sin el papel delante me quedé en blanco",
+          scores: { active_recall: 5, blurting: 4 }
+        },
+        {
+          texto: "Me pasa cuando me cambian la forma de preguntar o mezclan cosas de distintos temas",
+          scores: { interleaving: 5, feynman: 3 }
+        },
+        {
+          texto: "Me pasa cuando me piden redactar o estructurar algo largo desde cero",
+          scores: { dual_coding: 4, blurting: 3 }
+        },
+        {
+          texto: "Rara vez; mi mayor problema es llegar sin haber visto todo el temario a tiempo",
+          scores: { pomodoro_adaptativo: 4, spaced_repetition: 4 }
+        }
+      ]
+    },
+    {
+      id: "q05_abstraccion",
+      dimension: "Tolerancia a la abstracción",
+      pregunta: "Cuando te encuentras con una definición muy abstracta o una regla que no tiene sentido aparente, ¿cómo reacciona tu cerebro?",
+      opciones: [
+        {
+          texto: "Se bloquea: soy incapaz de memorizar algo si antes no entiendo por qué funciona así",
+          scores: { feynman: 5, dual_coding: 2 }
+        },
+        {
+          texto: "Necesito traducirlo a un cuadro, diagrama o ejemplo visual para poder tragarlo",
+          scores: { dual_coding: 5, feynman: 2 }
+        },
+        {
+          texto: "Lo memorizo tal cual a base de repetirlo aunque no lo entienda del todo",
+          scores: { active_recall: 4, spaced_repetition: 3 }
+        },
+        {
+          texto: "Busco ejercicios o casos aplicados para ver cómo se usa en la práctica",
+          scores: { interleaving: 5 }
+        }
+      ]
+    },
+    {
+      id: "q06_duracion_foco",
+      dimension: "Fatiga atencional",
+      pregunta: "¿Cuánto tiempo aguanta tu atención al 100% antes de empezar a leer líneas sin enterarte de nada?",
+      opciones: [
+        {
+          texto: "Unos 15-25 minutos; después mi mente empieza a saltar de un pensamiento a otro",
+          scores: { pomodoro_adaptativo: 5, blurting: 3 }
+        },
+        {
+          texto: "Unos 40-50 minutos si estoy haciendo algo activo (escribir, esquemas, ejercicios)",
+          scores: { pomodoro_adaptativo: 3, dual_coding: 2, interleaving: 2 }
+        },
+        {
+          texto: "Aguanto bastante rato seguido, pero al día siguiente noto que retuve muy poco",
+          scores: { active_recall: 4, spaced_repetition: 4 }
+        },
+        {
+          texto: "Depende totalmente de si tengo presión o fecha límite cerca; sin presión me disperso",
+          scores: { blurting: 4, pomodoro_adaptativo: 4 }
+        }
+      ]
+    },
+    {
+      id: "q07_orden_vs_caos",
+      dimension: "Estructura mental",
+      pregunta: "Cuando tienes delante mucha información desordenada, ¿qué hace tu mente de forma natural?",
+      opciones: [
+        {
+          texto: "Necesita clasificarla en bloques, jerarquías, columnas o mapas con flechas",
+          scores: { dual_coding: 5, spaced_repetition: 1 }
+        },
+        {
+          texto: "Prefiere convertir cada punto en preguntas concretas para ir tachando lo que ya sé",
+          scores: { active_recall: 5, blurting: 2 }
+        },
+        {
+          texto: "Intenta resumir la idea central en 3 frases simples como si se lo contara a un amigo",
+          scores: { feynman: 5 }
+        },
+        {
+          texto: "Se lanza directamente a practicar y va ordenando las ideas sobre la marcha",
+          scores: { interleaving: 4, blurting: 3 }
+        }
+      ]
+    },
+    {
+      id: "q08_respuesta_al_error",
+      dimension: "Aprendizaje por contraste",
+      pregunta: "¿De qué manera aprendes más rápido cuando cometes un fallo?",
+      opciones: [
+        {
+          texto: "Viendo en rojo exactamente qué me faltó y volviendo a ponerme a prueba al día siguiente",
+          scores: { blurting: 5, active_recall: 3, spaced_repetition: 2 }
+        },
+        {
+          texto: "Entendiendo en qué paso de mi razonamiento me equivoqué y por qué",
+          scores: { feynman: 4, interleaving: 4 }
+        },
+        {
+          texto: "Haciendo varios casos parecidos mezclados con otros distintos hasta no confundirlos",
+          scores: { interleaving: 5 }
+        },
+        {
+          texto: "Anotando ese fallo en una tarjeta para repasarlo varias veces durante las siguientes semanas",
+          scores: { spaced_repetition: 5, active_recall: 2 }
+        }
+      ]
+    },
+    {
+      id: "q09_estudio_pasivo",
+      dimension: "Detección de hábitos ineficaces",
+      pregunta: "Sé sincero: ¿cuál de estas situaciones describe mejor tu forma habitual de estudiar hasta hoy?",
+      opciones: [
+        {
+          texto: "Subrayar con colores, releer los apuntes varias veces y esperar que se me quede",
+          scores: { active_recall: 5, blurting: 3 }
+        },
+        {
+          texto: "Pasar apuntes a limpio o hacer resúmenes muy largos que luego casi no da tiempo a repasar",
+          scores: { dual_coding: 4, feynman: 3, active_recall: 2 }
+        },
+        {
+          texto: "Estudiar solo los días previos pegándome sesiones maratonianas",
+          scores: { spaced_repetition: 4, pomodoro_adaptativo: 3, blurting: 3 }
+        },
+        {
+          texto: "Repetir ejercicios mecánicamente mirando el modelo resuelto al lado",
           scores: { interleaving: 5, active_recall: 2 }
         }
       ]
     },
     {
-      id: "q9_fatiga",
-      dimension: "Resistencia mental",
-      pregunta: "¿Qué te agota más mentalmente al estudiar?",
+      id: "q10_memoria_trabajo",
+      dimension: "Memoria de trabajo",
+      pregunta: "Si te dan 5 instrucciones o datos seguidos de palabra sin apuntarlos, ¿qué ocurre?",
       opciones: [
         {
-          texto: "Leer páginas y páginas de texto seguido sin interactuar con ellas",
-          scores: { dual_coding: 4, blurting: 3, active_recall: 2 }
+          texto: "Se me olvidan los del medio si no los visualizo o los agrupo en una imagen mental",
+          scores: { dual_coding: 5 }
         },
         {
-          texto: "Sentir que llevo 2 horas sentado y no he retenido ni la mitad",
-          scores: { active_recall: 4, pomodoro_adaptativo: 3 }
+          texto: "Los repito mentalmente o me los pregunto a mí mismo para que no se escapen",
+          scores: { active_recall: 4, spaced_repetition: 2 }
         },
         {
-          texto: "Atascarme en un concepto difícil y no avanzar en toda la tarde",
-          scores: { feynman: 4, pomodoro_adaptativo: 3 }
+          texto: "Busco la lógica que los une; si tienen sentido entre sí, los recuerdo todos",
+          scores: { feynman: 5 }
         },
         {
-          texto: "Tener que repasar 8 temas acumulados la semana antes del examen",
+          texto: "Necesito apuntarlos rápido y hacerlos de uno en uno para no saturarme",
+          scores: { pomodoro_adaptativo: 4, blurting: 2 }
+        }
+      ]
+    },
+    {
+      id: "q11_transferencia",
+      dimension: "Flexibilidad cognitiva",
+      pregunta: "Cuando un problema o pregunta mezcla tres conceptos distintos que estudiaste por separado, ¿cómo te sientes?",
+      opciones: [
+        {
+          texto: "Me cuesta saber qué herramienta o enfoque toca usar primero",
+          scores: { interleaving: 5, dual_coding: 2 }
+        },
+        {
+          texto: "Me lío si los aprendí de memoria sin ver la conexión global entre ellos",
+          scores: { dual_coding: 4, feynman: 4 }
+        },
+        {
+          texto: "Me falta agilidad para recordar rápido las reglas de cada parte bajo presión",
+          scores: { active_recall: 4, blurting: 3 }
+        },
+        {
+          texto: "Lo saco bien si voy paso a paso sin agobiarme por el reloj",
+          scores: { pomodoro_adaptativo: 3, feynman: 2 }
+        }
+      ]
+    },
+    {
+      id: "q12_velocidad_mental",
+      dimension: "Ritmo cognitivo",
+      pregunta: "¿Con qué ritmo de trabajo rinde mejor tu cerebro?",
+      opciones: [
+        {
+          texto: "Sprints cortos e intensos: darlo todo 20-30 minutos y parar a respirar",
+          scores: { pomodoro_adaptativo: 5, blurting: 3 }
+        },
+        {
+          texto: "Ritmo rápido y dinámico: ponerme a prueba a contrarreloj para no aburrirme",
+          scores: { blurting: 5, active_recall: 2 }
+        },
+        {
+          texto: "Ritmo pausado y profundo: prefiero avanzar menos páginas pero entenderlo al 100%",
+          scores: { feynman: 5, dual_coding: 2 }
+        },
+        {
+          texto: "Constancia diaria en dosis pequeñas repartidas durante muchas semanas",
           scores: { spaced_repetition: 5 }
         }
       ]
     },
     {
-      id: "q10_objetivo",
-      dimension: "Meta académica",
-      pregunta: "¿Cuál es tu prioridad número uno en los próximos meses?",
+      id: "q13_verbalizacion",
+      dimension: "Procesamiento verbal",
+      pregunta: "¿Qué pasa cuando intentas explicar en voz alta lo que acabas de estudiar?",
       opciones: [
         {
-          texto: "Clavar exámenes exigentes con nota alta (EBAU, ingenierías, ciencias de la salud)",
-          scores: { active_recall: 3, spaced_repetition: 3, interleaving: 3 }
+          texto: "Me doy cuenta al instante de qué partes no entendía realmente aunque creía que sí",
+          scores: { feynman: 5, active_recall: 2 }
         },
         {
-          texto: "Entender de verdad las asignaturas difíciles para no sufrir en primero de carrera",
-          scores: { feynman: 5, dual_coding: 2 }
+          texto: "Me resulta mucho más fácil si tengo delante un esquema o dibujo hecho por mí",
+          scores: { dual_coding: 5 }
         },
         {
-          texto: "Crear un hábito diario sólido sin dejar todo para el último día",
-          scores: { pomodoro_adaptativo: 4, spaced_repetition: 4 }
+          texto: "Me cuesta arrancar si no me hacen preguntas concretas sobre cada apartado",
+          scores: { active_recall: 5 }
         },
         {
-          texto: "Optimizar el tiempo al máximo: estudiar menos horas pero con mucha más eficacia",
-          scores: { blurting: 4, active_recall: 4 }
+          texto: "Prefiero escribirlo rápido en un folio que hablar solo",
+          scores: { blurting: 5 }
+        }
+      ]
+    },
+    {
+      id: "q14_distracciones",
+      dimension: "Control inhibitorio",
+      pregunta: "Cuando estás estudiando y te llega una notificación o te acuerdas de mirar algo en internet, ¿qué ocurre?",
+      opciones: [
+        {
+          texto: "Caigo casi siempre y luego me cuesta 15 minutos volver a meterme en el tema",
+          scores: { pomodoro_adaptativo: 5 }
+        },
+        {
+          texto: "Me distraigo sobre todo cuando estoy leyendo pasivamente sin hacer nada con las manos",
+          scores: { blurting: 4, dual_coding: 3, active_recall: 2 }
+        },
+        {
+          texto: "Me distraigo cuando me atasco en algo que no entiendo y me frustro",
+          scores: { feynman: 4, pomodoro_adaptativo: 3 }
+        },
+        {
+          texto: "Controlo bastante bien las distracciones si tengo un plan claro de qué toca hoy",
+          scores: { spaced_repetition: 4, interleaving: 2 }
+        }
+      ]
+    },
+    {
+      id: "q15_evaluacion_propia",
+      dimension: "Autodiagnóstico",
+      pregunta: "La noche antes de una prueba importante, ¿cómo sabes si de verdad estás preparado?",
+      opciones: [
+        {
+          texto: "No lo sé con seguridad; cruzo los dedos esperando que caiga lo que más me suena",
+          scores: { active_recall: 4, blurting: 4 }
+        },
+        {
+          texto: "Lo sé si soy capaz de escribir o explicar todo el tema en un folio en blanco",
+          scores: { blurting: 4, feynman: 4 }
+        },
+        {
+          texto: "Lo sé si he resuelto ejercicios mezclados sin mirar las soluciones",
+          scores: { interleaving: 5 }
+        },
+        {
+          texto: "Lo sé si llevo días repasando mis tarjetas y ya casi no fallo ninguna",
+          scores: { spaced_repetition: 5, active_recall: 2 }
+        }
+      ]
+    },
+    {
+      id: "q16_sobrecarga",
+      dimension: "Gestión de saturación",
+      pregunta: "Cuando tienes muchísimo temario acumulado y sientes agobio mental, ¿qué te ayuda más a desbloquearte?",
+      opciones: [
+        {
+          texto: "Dividirlo en bloques de 25 minutos y centrarme solo en el bloque actual",
+          scores: { pomodoro_adaptativo: 5 }
+        },
+        {
+          texto: "Hacer un mapa general de una sola página para ver todo el bosque desde arriba",
+          scores: { dual_coding: 5 }
+        },
+        {
+          texto: "Hacer un test rápido de 10 minutos para ver qué sé ya y qué me falta de verdad",
+          scores: { blurting: 5, active_recall: 2 }
+        },
+        {
+          texto: "Organizar un calendario de repasos cortos repartidos por días",
+          scores: { spaced_repetition: 5 }
+        }
+      ]
+    },
+    {
+      id: "q17_recuerdo_visual_vs_logico",
+      dimension: "Anclaje de memoria",
+      pregunta: "Cuando intentas recordar un dato durante un examen, ¿qué imagen o pista busca tu mente?",
+      opciones: [
+        {
+          texto: "En qué parte de la página, cuadro o esquema estaba dibujado",
+          scores: { dual_coding: 5 }
+        },
+        {
+          texto: "La pregunta exacta que me hice al estudiarlo y su respuesta corta",
+          scores: { active_recall: 5, spaced_repetition: 2 }
+        },
+        {
+          texto: "La explicación lógica o el ejemplo con el que lo entendí",
+          scores: { feynman: 5 }
+        },
+        {
+          texto: "Un ejercicio o caso práctico similar que ya había resuelto antes",
+          scores: { interleaving: 5 }
+        }
+      ]
+    },
+    {
+      id: "q18_objetivo_cognitivo",
+      dimension: "Meta principal",
+      pregunta: "Si pudieras mejorar una sola capacidad de tu mente a partir de hoy, ¿cuál elegirías?",
+      opciones: [
+        {
+          texto: "No olvidar lo que estudio a las pocas semanas y retenerlo a largo plazo",
+          scores: { spaced_repetition: 5, active_recall: 3 }
+        },
+        {
+          texto: "Entender a fondo los conceptos difíciles sin quedarme en la superficie",
+          scores: { feynman: 5, dual_coding: 3 }
+        },
+        {
+          texto: "Dejar de procrastinar y aprovechar cada hora sentado con concentración real",
+          scores: { pomodoro_adaptativo: 5, blurting: 2 }
+        },
+        {
+          texto: "Tener agilidad mental para resolver problemas variados y sacar máxima nota",
+          scores: { interleaving: 4, active_recall: 4 }
         }
       ]
     }
@@ -3149,13 +3329,16 @@ function initSugerencias() {
 
   function calcularDiagnosticoMetodoEstudio() {
     const totales = {};
-    const maximos = {};
+    const maximosRespondidos = {};
     Object.keys(METODOS_ESTUDIO).forEach(k => {
       totales[k] = 0;
-      maximos[k] = 0;
+      maximosRespondidos[k] = 0;
     });
 
     PREGUNTAS_METODO_ESTUDIO.forEach(preg => {
+      const idxSel = estadoNav0708.respuestas07[preg.id];
+      if (typeof idxSel !== "number" || !preg.opciones[idxSel]) return;
+
       const maxPorPregunta = {};
       preg.opciones.forEach(op => {
         Object.entries(op.scores).forEach(([mId, pts]) => {
@@ -3163,20 +3346,20 @@ function initSugerencias() {
         });
       });
       Object.entries(maxPorPregunta).forEach(([mId, maxPts]) => {
-        maximos[mId] = (maximos[mId] || 0) + maxPts;
+        maximosRespondidos[mId] = (maximosRespondidos[mId] || 0) + maxPts;
       });
 
-      const idxSel = estadoNav0708.respuestas07[preg.id];
-      if (typeof idxSel === "number" && preg.opciones[idxSel]) {
-        Object.entries(preg.opciones[idxSel].scores).forEach(([mId, pts]) => {
-          totales[mId] = (totales[mId] || 0) + pts;
-        });
-      }
+      Object.entries(preg.opciones[idxSel].scores).forEach(([mId, pts]) => {
+        totales[mId] = (totales[mId] || 0) + pts;
+      });
     });
 
     const ranking = Object.values(METODOS_ESTUDIO)
       .map(m => {
-        const pct = maximos[m.id] > 0 ? Math.min(99, Math.round((totales[m.id] / maximos[m.id]) * 100)) : 0;
+        const pct =
+          maximosRespondidos[m.id] > 0
+            ? Math.min(99, Math.round((totales[m.id] / maximosRespondidos[m.id]) * 100))
+            : 0;
         return { metodo: m, puntos: totales[m.id], afinidadPct: pct };
       })
       .sort((a, b) => b.afinidadPct - a.afinidadPct || b.puntos - a.puntos);
@@ -3351,12 +3534,30 @@ function initSugerencias() {
         flex-shrink: 0;
       }
       #unipath-vista-0708 { padding: 1.35rem; }
+      .q07-progress-track {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        margin: 0.65rem 0 1.1rem;
+      }
+      .q07-progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #fbbf24, #f43f5e);
+        transition: width 0.25s ease;
+      }
       .q07-box {
         padding: 1.05rem 1.15rem;
         border-radius: 15px;
         background: rgba(255, 255, 255, 0.03);
         border: 1px solid rgba(255, 255, 255, 0.09);
         margin-bottom: 0.85rem;
+        transition: border-color 0.18s ease;
+      }
+      .q07-box.answered {
+        border-color: rgba(251, 191, 36, 0.32);
       }
       .q07-choice {
         display: block;
@@ -3385,8 +3586,8 @@ function initSugerencias() {
       .metodo-hero-card {
         padding: 1.35rem;
         border-radius: 18px;
-        background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(190, 18, 60, 0.14));
-        border: 1px solid rgba(251, 191, 36, 0.5);
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.13), rgba(190, 18, 60, 0.15));
+        border: 1px solid rgba(251, 191, 36, 0.55);
         cursor: pointer;
         transition: transform 0.18s ease, box-shadow 0.18s ease;
       }
@@ -3581,7 +3782,7 @@ function initSugerencias() {
       return btn;
     };
 
-    const item07 = crearItem(7, "07", "Método de Estudio", "Test");
+    const item07 = crearItem(7, "07", "Método de Estudio", "Test 18Q");
     const item08 = crearItem(8, "08", "Música y Ranking", "Top 10");
 
     if (paso06 && paso06.nextSibling) {
@@ -3609,14 +3810,17 @@ function initSugerencias() {
   }
 
   // ------------------------------------------------------------------------
-  // RENDERIZADO DEL APARTADO 07: DIAGNÓSTICO DE MÉTODO DE ESTUDIO + MODAL + CATÁLOGO
+  // RENDERIZADO DEL APARTADO 07: DIAGNÓSTICO COGNITIVO DE 18 PREGUNTAS
   // ------------------------------------------------------------------------
   function renderApartado07Html() {
     const respondidas = Object.keys(estadoNav0708.respuestas07).length;
     const totalPreg = PREGUNTAS_METODO_ESTUDIO.length;
+    const pctProgreso = Math.round((respondidas / totalPreg) * 100);
     const rankingMetodos = calcularDiagnosticoMetodoEstudio();
     const ganador = rankingMetodos[0];
     const segundo = rankingMetodos[1];
+    const tercero = rankingMetodos[2];
+
     const catInfo =
       CATEGORIAS_METODOS.find(c => c.id === estadoNav0708.categoriaCatalogoActiva) ||
       CATEGORIAS_METODOS[0];
@@ -3627,18 +3831,25 @@ function initSugerencias() {
       ? METODOS_ESTUDIO[estadoNav0708.metodoAmpliadoId]
       : null;
 
+    const nivelFiabilidad =
+      respondidas >= 15
+        ? "Fiabilidad Alta (Diagnóstico completo)"
+        : respondidas >= 8
+          ? "Fiabilidad Media (Sigue respondiendo para afinar)"
+          : "Fiabilidad Inicial (Responde al menos 8-12 preguntas)";
+
     return `
       <div>
-        <div style="display: flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1.1rem;">
+        <div style="display: flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:0.6rem;">
           <div>
-            <span class="pill-tag">07 · Diagnóstico Científico de Estudio</span>
-            <h2 style="margin-top:0.45rem;">Descubre tu mejor método de estudio comprobado</h2>
-            <p class="muted-text mt-05" style="font-size:0.85rem; max-width:760px;">
-              Responde estas 10 preguntas sobre tu forma de retener, concentrarte y afrontar exámenes. Analizamos todas las combinaciones para darte el método respaldado por evidencia que mejor rinde contigo.
+            <span class="pill-tag">07 · Perfilado Cognitivo y Método de Estudio</span>
+            <h2 style="margin-top:0.45rem;">Descubre cómo funciona tu mente al aprender</h2>
+            <p class="muted-text mt-05" style="font-size:0.85rem; max-width:780px;">
+              Cuestionario psicoeducativo de <strong>18 preguntas</strong> centrado en tu memoria, atención, canal de procesamiento y respuesta ante el bloqueo. Sin importar qué estudies, detecta la metodología respaldada por evidencia científica que mejor encaja contigo.
             </p>
           </div>
           <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-            <span class="pill-tag-muted">${respondidas} / ${totalPreg} respondidas</span>
+            <span class="pill-tag-muted">${respondidas} / ${totalPreg} respondidas (${pctProgreso}%)</span>
             ${
               respondidas > 0
                 ? `<button type="button" id="btn-reiniciar-07" class="btn btn-glass" style="padding:0.35rem 0.75rem; font-size:0.78rem;">Reiniciar test</button>`
@@ -3647,15 +3858,24 @@ function initSugerencias() {
           </div>
         </div>
 
+        <div class="q07-progress-track">
+          <div class="q07-progress-fill" style="width:${pctProgreso}%;"></div>
+        </div>
+
         ${
-          respondidas >= 4 && ganador
+          respondidas >= 6 && ganador
             ? `
           <div class="metodo-hero-card mb-1" data-abrir-metodo="${ganador.metodo.id}">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.8rem; flex-wrap:wrap;">
               <div>
-                <span class="pill-tag">Tu método óptimo · ${ganador.afinidadPct}% de compatibilidad</span>
-                <h3 style="margin-top:0.5rem; color:#fef3c7;">${ganador.metodo.nombre}</h3>
-                <span style="font-size:0.76rem; color:#fbbf24; font-weight:700;">${ganador.metodo.etiqueta}</span>
+                <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+                  <span class="pill-tag">Método Principal · ${ganador.afinidadPct}% de encaje</span>
+                  <span class="pill-tag-muted">${nivelFiabilidad}</span>
+                </div>
+                <h3 style="margin-top:0.55rem; color:#fef3c7;">${ganador.metodo.nombre}</h3>
+                <span style="font-size:0.77rem; color:#fbbf24; font-weight:700;">
+                  Perfil detectado: ${ganador.metodo.rasgoMental} · ${ganador.metodo.etiqueta}
+                </span>
               </div>
               <button type="button" class="btn btn-primary" data-abrir-metodo="${ganador.metodo.id}">
                 Ampliar método completo →
@@ -3664,18 +3884,37 @@ function initSugerencias() {
             <p style="margin-top:0.65rem; font-size:0.86rem; color:#f8fafc; line-height:1.48;">
               ${ganador.metodo.resumenCorto}
             </p>
-            ${
-              segundo
-                ? `<p class="muted-text mt-05" style="font-size:0.78rem;">
-                    Combinación recomendada: apóyalo con <strong>${segundo.metodo.nombre}</strong> (${segundo.afinidadPct}% de afinidad). Haz clic para ver la guía paso a paso.
-                  </p>`
-                : ""
-            }
+            <div class="criterio-mini-grid" style="margin-top:0.85rem; margin-bottom:0.2rem;">
+              <div class="criterio-row">
+                <div class="criterio-row-top"><span>1º ${ganador.metodo.nombre}</span><strong>${ganador.afinidadPct}%</strong></div>
+                <div class="criterio-track"><div class="criterio-fill criterio-fill-high" style="width:${ganador.afinidadPct}%;"></div></div>
+              </div>
+              ${
+                segundo
+                  ? `
+                <div class="criterio-row">
+                  <div class="criterio-row-top"><span>2º Apoyo recomendado: ${segundo.metodo.nombre}</span><strong>${segundo.afinidadPct}%</strong></div>
+                  <div class="criterio-track"><div class="criterio-fill criterio-fill-mid" style="width:${segundo.afinidadPct}%;"></div></div>
+                </div>
+              `
+                  : ""
+              }
+              ${
+                tercero
+                  ? `
+                <div class="criterio-row">
+                  <div class="criterio-row-top"><span>3º Complemento: ${tercero.metodo.nombre}</span><strong>${tercero.afinidadPct}%</strong></div>
+                  <div class="criterio-track"><div class="criterio-fill" style="width:${tercero.afinidadPct}%;"></div></div>
+                </div>
+              `
+                  : ""
+              }
+            </div>
           </div>
         `
             : `
           <div class="diagnostico-box mb-1">
-            Responde al menos 4 preguntas (recomendado las 10) para calcular tu perfil cognitivo y desbloquear tu método recomendado.
+            Responde al menos <strong>6 preguntas</strong> (recomendado completar las <strong>18</strong> para máxima precisión) para desbloquear tu perfil cognitivo y tu método óptimo.
           </div>
         `
         }
@@ -3685,7 +3924,7 @@ function initSugerencias() {
             <div>
               <strong style="color:#fef3c7; font-size:0.9rem;">Explorar todos los métodos de estudio por categoría</strong>
               <p class="muted-text" style="font-size:0.78rem; margin-top:0.15rem;">
-                Filtra entre técnicas para memorizar, entender a fondo, resolver ejercicios o gestionar el tiempo.
+                Despliega el menú para navegar entre métodos según lo que necesites: entender a fondo, memorizar, practicar o controlar el tiempo.
               </p>
             </div>
             <button type="button" id="btn-toggle-catalogo-metodos" class="btn ${estadoNav0708.desplegableCatalogoAbierto ? "btn-primary" : "btn-glass"}">
@@ -3722,7 +3961,7 @@ function initSugerencias() {
                           <p class="muted-text mt-05" style="font-size:0.79rem;">${m.resumenCorto}</p>
                         </div>
                         <button type="button" class="btn btn-glass btn-full mt-05" data-abrir-metodo="${m.id}">
-                          Ver en qué consiste →
+                          Ampliar explicación →
                         </button>
                       </div>
                     `;
@@ -3737,12 +3976,16 @@ function initSugerencias() {
 
         ${PREGUNTAS_METODO_ESTUDIO.map((p, idx) => {
           const sel = estadoNav0708.respuestas07[p.id];
+          const yaContestada = typeof sel === "number";
           return `
-            <div class="q07-box">
-              <span style="font-size:0.74rem; font-weight:800; color:#fbbf24; text-transform:uppercase; letter-spacing:0.05em;">
-                Pregunta ${idx + 1} de ${totalPreg} · ${p.dimension}
-              </span>
-              <h4 style="margin-top:0.3rem; font-size:0.95rem;">${p.pregunta}</h4>
+            <div class="q07-box ${yaContestada ? "answered" : ""}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <span style="font-size:0.74rem; font-weight:800; color:#fbbf24; text-transform:uppercase; letter-spacing:0.05em;">
+                  Pregunta ${idx + 1} de ${totalPreg} · ${p.dimension}
+                </span>
+                ${yaContestada ? `<span style="font-size:0.72rem; color:#34d399; font-weight:700;">✓ Registrada</span>` : ""}
+              </div>
+              <h4 style="margin-top:0.35rem; font-size:0.95rem;">${p.pregunta}</h4>
               <div>
                 ${p.opciones
                   .map(
@@ -3772,15 +4015,16 @@ function initSugerencias() {
                 <div>
                   <span class="pill-tag">${metodoAmpliado.etiqueta}</span>
                   <h2 style="margin-top:0.5rem; color:#fef3c7;">${metodoAmpliado.nombre}</h2>
+                  <span style="font-size:0.78rem; color:#fbbf24; font-weight:600;">${metodoAmpliado.rasgoMental}</span>
                 </div>
                 <button type="button" id="btn-cerrar-modal-metodo" class="btn btn-glass" style="padding:0.4rem 0.85rem;">✕ Cerrar</button>
               </div>
 
               <div class="diagnostico-box mt-1">
-                <strong>Ideal para:</strong> ${metodoAmpliado.idealPara}
+                <strong>Perfil ideal:</strong> ${metodoAmpliado.idealPara}
               </div>
 
-              <h4 style="color:#fbbf24; margin-top:1rem;">¿En qué consiste y por qué funciona?</h4>
+              <h4 style="color:#fbbf24; margin-top:1rem;">¿En qué consiste y por qué funciona en tu cerebro?</h4>
               <p style="font-size:0.86rem; color:#e2e8f0; line-height:1.55; margin-top:0.35rem;">
                 ${metodoAmpliado.queEs}
               </p>
