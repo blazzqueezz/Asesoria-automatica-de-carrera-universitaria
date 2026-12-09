@@ -2,23 +2,46 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#060b16">
+    <meta name="description" content="UNIPATH · Simulador de acceso a la universidad, notas de corte, ponderaciones EBAU y mapa de campus en toda España.">
     <title>UNIPATH · El Camino Hacia Tu Futuro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <style>html { background: #140e1d; color: #F8FAFC; font-family: sans-serif; }</style>
-    <link rel="stylesheet" href="./style.css?v=9">
+    <style>html { background: #060b16; color: #eef3ff; font-family: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; }</style>
+    <link rel="stylesheet" href="./style.css?v=10">
+    <noscript><style>#intro-apple { display: none !important; }</style></noscript>
 </head>
 <body>
+    <!-- 0. INTRO MINIMALISTA (fade-up suave; no bloquea la navegación) -->
+    <div id="intro-apple" aria-label="Introducción de UNIPATH">
+        <div class="intro-apple__inner">
+            <div class="intro-apple__mark u-reveal" style="--d:100" aria-hidden="true">U</div>
+            <span class="intro-apple__kicker u-reveal" style="--d:300">UNIPATH · Orientación universitaria</span>
+            <p class="intro-apple__title" role="heading" aria-level="2">
+                <span class="u-word" style="--i:0">Bienvenido</span>
+                <span class="u-word" style="--i:1">al</span>
+                <span class="u-word" style="--i:2">camino</span>
+                <span class="u-word" style="--i:3">hacia</span>
+                <span class="u-word" style="--i:4">tu</span>
+                <span class="u-word" style="--i:5">futuro</span>
+            </p>
+            <p class="intro-apple__sub u-reveal" style="--d:1700">Tu nota, tu estrategia y tu universidad ideal.</p>
+            <span class="intro-apple__rule u-reveal" style="--d:1900" aria-hidden="true"></span>
+        </div>
+        <button type="button" class="intro-apple__skip" id="btn-saltar-intro-apple">Saltar</button>
+    </div>
+
     <!-- 1. ESCENA INMERSIVA A PANTALLA COMPLETA AL ELEGIR MODALIDAD -->
     <div id="modality-immersive-stage" class="modality-immersive-stage hidden">
         <div class="immersive-backdrop" id="immersive-backdrop"></div>
         <div class="immersive-content-box" id="modality-scene-content"></div>
     </div>
 
-    <!-- 2. BARRA LATERAL ARQUITECTÓNICA DE NAVEGACIÓN -->
+    <!-- 2. NAVEGACIÓN LATERAL -->
     <aside class="left-edge-hover-dock" id="left-edge-dock" aria-label="Navegación del itinerario">
         <button type="button" class="dock-visual-handle" id="btn-dock-touch" aria-label="Expandir o contraer navegación">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -183,7 +206,7 @@
                         <h3>02 · Simulador de notas y ponderaciones</h3>
                         <p>Desliza tus notas de la Fase Obligatoria y activa o desactiva las asignaturas específicas que quieras fijar o despejar.</p>
                     </div>
-                    <button type="button" class="btn btn-glass" id="btn-compartir-simulacion">🔗 Copiar enlace con mi simulación</button>
+                    <button type="button" class="btn btn-glass" id="btn-compartir-simulacion">Copiar enlace con mi simulación</button>
                 </div>
 
                 <div class="grid-2">
@@ -262,7 +285,7 @@
                 <div id="vista-solo-mapa">
                     <div class="section-head">
                         <h2>Mapa Interactivo y Comparador de Campus</h2>
-                        <p>Pulsa sobre cualquier marcador (azul: Pública · naranja: Privada) para ver su ficha y guardarlo en tu comparador cara a cara.</p>
+                        <p>Pulsa sobre cualquier marcador (azul: Pública · blanco: Privada) para ver su ficha y guardarlo en tu comparador cara a cara.</p>
                     </div>
 
                     <div class="map-filters glass-panel-subtle">
@@ -312,7 +335,7 @@
                     <div class="fullscreen-top-bar">
                         <button class="btn btn-primary btn-glow" id="btn-volver-mapa">← Volver al mapa</button>
                         <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-                            <button type="button" class="btn btn-glass" id="btn-toggle-favorito-ficha">⭐ Guardar en comparador</button>
+                            <button type="button" class="btn btn-glass" id="btn-toggle-favorito-ficha">Guardar en comparador</button>
                             <span class="pill-tag" id="breadcrumb-campus">España · Ficha Universitaria</span>
                         </div>
                     </div>
@@ -365,10 +388,10 @@
                         </div>
                     </div>
 
-                    <!-- APARTADO VÍDEOS EN GRIS (COMING SOON) -->
+                    <!-- VÍDEOS (COMING SOON) -->
                     <div class="glass-card card-disabled">
                         <div>
-                            <span class="pill-tag-muted">Coming Soon · Próximamente</span>
+                            <span class="pill-tag-muted">Próximamente</span>
                             <h3>Guías Rápidas en Vídeo EBAU</h3>
                             <p class="muted-text mt-05 mb-1">Estamos preparando vídeos cortos en formato vertical explicando las ponderaciones, notas de corte y trucos de acceso universitario.</p>
 
@@ -398,7 +421,6 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="./datos.js"></script>
-    <script src="./temas.js"></script>
-    <script src="./app.js"></script>
+    <script src="./app.js?v=10"></script>
 </body>
 </html>
