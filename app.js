@@ -6,102 +6,240 @@
   const style = document.createElement("style");
   style.id = "unipath-pro-styles";
   style.textContent = `
+    /* ======================================================================
+       UNIPATH · ESTILOS INYECTADOS · SISTEMA DE DISEÑO APPLE
+       Un único acento (Action Blue), superficies blancas / pergamino,
+       bordes de 1px, botones tipo píldora, sin degradados decorativos.
+       ====================================================================== */
+    :root {
+      --u-primary: #2997ff;
+      --u-focus: #409cff;
+      --u-sky: #64b5ff;
+      --u-ink: #eef3ff;
+      --u-ink2: #9fb0cc;
+      --u-ink3: #7385a6;
+      --u-canvas: #0c1424;
+      --u-parch: #060b16;
+      --u-pearl: #111b31;
+    --u-fill: #0a6fd8;
+    --u-raise: #131d33;
+      --u-hair: #1f2d4a;
+      --u-hair-soft: rgba(120, 160, 255, 0.14);
+      --u-tile: #070c18;
+      --u-ok: #5fdc8a;
+      --u-warn: #ffb454;
+      --u-danger: #ff7a70;
+      --u-ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --u-font: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    }
+
+    /* Restos de la antigua intro / fondo cinemático: fuera */
+    #intro-sky-overlay, #intro-canvas, #btn-skip-intro, #cielo-vivo, #capa-efectos,
+    #campus-cine-intro, #unipath-bienvenida-top, #campus-cine-bg, #campus-fx-canvas {
+      display: none !important;
+    }
+
+    /* ======================================================================
+       INTRO MINIMALISTA (fade-up suave, sin bloquear la navegación)
+       ====================================================================== */
+    #intro-apple {
+      position: fixed;
+      inset: 0;
+      z-index: 2600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      background: var(--u-canvas);
+      color: var(--u-ink);
+      font-family: var(--u-font);
+      pointer-events: none;
+      animation: uIntroOut 0.9s var(--u-ease) 5.6s forwards;
+    }
+    #intro-apple.is-leaving { animation: uIntroOut 0.9s var(--u-ease) forwards; }
+    #intro-apple.is-done { display: none; }
+    .intro-apple__inner {
+      max-width: 880px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+    }
+    .intro-apple__mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--u-ink);
+      color: #060b16;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .intro-apple__kicker {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--u-ink2);
+    }
+    .intro-apple__title {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+    .intro-apple__title .u-word {
+      display: inline-block;
+      opacity: 0;
+      animation: uFadeUp 1s var(--u-ease) both;
+      animation-delay: calc(0.6s + var(--i, 0) * 0.09s);
+    }
+    .intro-apple__sub {
+      margin: 0;
+      font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--u-ink2);
+    }
+    .intro-apple__rule {
+      position: relative;
+      width: 120px;
+      height: 2px;
+      margin-top: 0.8rem;
+      border-radius: 2px;
+      background: var(--u-hair);
+      overflow: hidden;
+    }
+    .intro-apple__rule::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--u-fill);
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: uRule 4.4s cubic-bezier(0.45, 0, 0.2, 1) 0.8s forwards;
+    }
+    .u-reveal {
+      opacity: 0;
+      animation: uFadeUp 1s var(--u-ease) both;
+      animation-delay: calc(var(--d, 0) * 1ms);
+    }
+    .intro-apple__skip {
+      position: absolute;
+      right: 2rem;
+      bottom: 2rem;
+      pointer-events: auto;
+      padding: 0.5rem 1.1rem;
+      border-radius: 9999px;
+      border: 1px solid var(--u-primary);
+      background: transparent;
+      color: var(--u-primary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: transform 0.25s var(--u-ease), background 0.25s var(--u-ease);
+    }
+    .intro-apple__skip:hover { background: rgba(41, 151, 255, 0.06); }
+    .intro-apple__skip:active { transform: scale(0.95); }
+    .intro-apple__skip:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 2px; }
+    @keyframes uFadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes uRule { to { transform: scaleX(1); } }
+    @keyframes uIntroOut { to { opacity: 0; visibility: hidden; } }
+    @media (max-width: 720px) {
+      .intro-apple__skip { right: 1rem; bottom: 5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #intro-apple { animation-delay: 1.6s; }
+      .intro-apple__title .u-word, .u-reveal { animation-duration: 0.01s; animation-delay: 0s; }
+      .intro-apple__rule::after { animation-duration: 0.01s; animation-delay: 0s; }
+    }
+
+    /* ======================================================================
+       ASESORÍA · PASTILLAS · VEREDICTOS
+       ====================================================================== */
     .asesoria-toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 0.85rem;
-      padding: 0.95rem 1.15rem;
+      padding: 1rem 1.25rem;
       margin-bottom: 1.1rem;
-      border-radius: 16px;
-      background: rgba(18, 14, 30, 0.88);
-      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 18px;
+      background: var(--u-canvas);
+      border: 1px solid var(--u-hair-soft);
+      color: var(--u-ink);
     }
-    .asesoria-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-    }
+    .asesoria-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; }
     .asesoria-pill-btn {
-      padding: 0.45rem 0.9rem;
-      border-radius: 999px;
-      font-size: 0.79rem;
-      font-weight: 600;
+      padding: 0.45rem 1rem;
+      border-radius: 9999px;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 400;
       cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.04);
-      color: #cbd5e1;
-      transition: all 0.2s ease;
+      border: 1px solid var(--u-hair);
+      background: var(--u-canvas);
+      color: var(--u-ink);
+      box-shadow: none;
+      transition: background 0.25s var(--u-ease), color 0.25s var(--u-ease), border-color 0.25s var(--u-ease), transform 0.2s var(--u-ease);
     }
-    .asesoria-pill-btn:hover {
-      border-color: rgba(251, 191, 36, 0.5);
-      color: #fef3c7;
-    }
+    .asesoria-pill-btn:hover { border-color: var(--u-primary); color: var(--u-primary); transform: none; background: var(--u-canvas); }
+    .asesoria-pill-btn:active { transform: scale(0.95); }
     .asesoria-pill-btn.active {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.26), rgba(159, 18, 57, 0.34));
-      border-color: #fbbf24;
-      color: #fef3c7;
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.22);
+      background: var(--u-fill);
+      border-color: var(--u-primary);
+      color: #ffffff;
+      box-shadow: none;
     }
     .verdict-badge {
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      padding: 0.24rem 0.62rem;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
     }
-    .verdict-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
-    .verdict-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); }
-    .verdict-risk { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.35); }
-    .verdict-priv { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.4); }
+    .verdict-ok { background: rgba(52, 199, 89, 0.14); color: #7ee2a0; border: 1px solid rgba(52, 199, 89, 0.35); }
+    .verdict-warn { background: rgba(255, 159, 10, 0.14); color: #ffc470; border: 1px solid rgba(255, 159, 10, 0.38); }
+    .verdict-risk { background: rgba(255, 59, 48, 0.1); color: #ff8a80; border: 1px solid rgba(255, 59, 48, 0.3); }
+    .verdict-priv { background: var(--u-raise); color: var(--u-ink2); border: 1px solid var(--u-hair); }
     .criterio-mini-grid {
       display: flex;
       flex-direction: column;
-      gap: 0.42rem;
+      gap: 0.5rem;
       margin: 0.75rem 0;
-      padding: 0.65rem 0.75rem;
-      border-radius: 10px;
-      background: rgba(9, 8, 17, 0.68);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.8rem 0.9rem;
+      border-radius: 11px;
+      background: var(--u-raise);
+      border: 0;
     }
-    .criterio-row {
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-      font-size: 0.74rem;
-    }
-    .criterio-row-top {
-      display: flex;
-      justify-content: space-between;
-      color: #cbd5e1;
-    }
-    .criterio-track {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-    .criterio-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #fbbf24, #f43f5e);
-      transition: width 0.28s ease;
-    }
-    .criterio-fill-high { background: linear-gradient(90deg, #10b981, #34d399); }
-    .criterio-fill-mid { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-    .criterio-fill-low { background: linear-gradient(90deg, #e11d48, #f87171); }
+    .criterio-row { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.78rem; }
+    .criterio-row-top { display: flex; justify-content: space-between; color: var(--u-ink2); }
+    .criterio-row-top strong { color: var(--u-ink); font-weight: 600; }
+    .criterio-track { width: 100%; height: 4px; border-radius: 9999px; background: #1c2a44; overflow: hidden; }
+    .criterio-fill { height: 100%; border-radius: 9999px; background: var(--u-fill); transition: width 0.45s var(--u-ease); }
+    .criterio-fill-high { background: #34c759; }
+    .criterio-fill-mid { background: #ff9f0a; }
+    .criterio-fill-low { background: #ff3b30; }
     .diagnostico-box {
-      font-size: 0.77rem;
-      line-height: 1.42;
-      color: #e2e8f0;
-      padding: 0.55rem 0.7rem;
-      border-left: 2px solid #fbbf24;
-      background: rgba(251, 191, 36, 0.06);
-      border-radius: 0 8px 8px 0;
+      font-size: 0.8125rem;
+      line-height: 1.47;
+      color: var(--u-ink);
+      padding: 0.7rem 0.9rem;
+      border-left: 2px solid var(--u-primary);
+      background: rgba(41, 151, 255, 0.05);
+      border-radius: 0 11px 11px 0;
       margin-bottom: 0.75rem;
     }
     .input-row-select {
@@ -109,64 +247,61 @@
       align-items: center !important;
       justify-content: space-between !important;
       gap: 0.65rem !important;
-      padding: 0.52rem 0.75rem !important;
-      border-radius: var(--radius-md, 12px) !important;
-      background: rgba(251, 191, 36, 0.04) !important;
-      border: 1px solid rgba(251, 191, 36, 0.18) !important;
+      padding: 0.5rem 0.8rem !important;
+      border-radius: 11px !important;
+      background: var(--u-raise) !important;
+      border: 0 !important;
     }
     .input-row-select select {
       flex: 1;
       min-width: 0;
       height: 36px;
-      padding: 0 0.6rem;
-      font-size: 0.83rem;
+      padding: 0 0.7rem;
+      font-size: 0.875rem;
       font-weight: 600;
-      color: #fef3c7;
-      background: rgba(11, 9, 20, 0.95);
-      border: 1px solid rgba(254, 243, 199, 0.2);
+      color: var(--u-ink);
+      background: var(--u-canvas);
+      border: 1px solid var(--u-hair-soft);
       border-radius: 8px;
     }
-    .autocomplete-wrapper {
-      position: relative;
-      width: 100%;
-    }
+
+    /* ======================================================================
+       AUTOCOMPLETADO
+       ====================================================================== */
+    .autocomplete-wrapper { position: relative; width: 100%; }
     .autocomplete-dropdown {
       position: absolute;
-      top: calc(100% + 4px);
+      top: calc(100% + 6px);
       left: 0;
       right: 0;
       max-height: 260px;
       overflow-y: auto;
-      background: rgba(13, 11, 24, 0.98);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      border-radius: 12px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+      background: rgba(12, 20, 36, 0.92);
+      border: 1px solid var(--u-hair-soft);
+      border-radius: 14px;
       z-index: 9999;
-      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
     }
     .autocomplete-item {
-      padding: 0.6rem 0.85rem;
+      padding: 0.65rem 0.95rem;
       cursor: pointer;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid var(--u-hair-soft);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 0.6rem;
-      font-size: 0.82rem;
-      color: #f8fafc;
-      transition: background 0.15s ease;
+      font-size: 0.875rem;
+      color: var(--u-ink);
+      transition: background 0.2s var(--u-ease);
     }
     .autocomplete-item:last-child { border-bottom: none; }
-    .autocomplete-item:hover {
-      background: rgba(251, 191, 36, 0.16);
-    }
-    .autocomplete-meta {
-      font-size: 0.72rem;
-      color: #fbbf24;
-      white-space: nowrap;
-    }
+    .autocomplete-item:hover { background: rgba(255, 255, 255, 0.06); }
+    .autocomplete-meta { font-size: 0.75rem; color: var(--u-primary); white-space: nowrap; }
 
-    /* BLINDAJE TOTAL DE VISIBILIDAD PARA PASO 5 Y MAPAS */
+    /* ======================================================================
+       PASO 5 · MAPAS (Leaflet en claro)
+       ====================================================================== */
     #paso-5.active,
     #paso-5[style*="display: block"] {
       display: block !important;
@@ -183,16 +318,14 @@
       visibility: visible !important;
       width: 100% !important;
     }
-    .osm-dark-tiles {
-      filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(95%);
-    }
+    .osm-dark-tiles { filter: invert(100%) hue-rotate(188deg) brightness(0.92) contrast(0.95) saturate(0.7); }
     #mapa-leaflet, #mapa-fiesta-leaflet {
       width: 100% !important;
       height: 520px !important;
       min-height: 520px !important;
-      background: #090811 !important;
+      background: #070c18 !important;
       border-radius: 14px;
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      border: 1px solid var(--u-hair-soft);
       position: relative !important;
       z-index: 2 !important;
       display: block !important;
@@ -202,49 +335,45 @@
       width: 100% !important;
       height: 330px !important;
       min-height: 330px !important;
-      background: #090811 !important;
+      background: #070c18 !important;
       border-radius: 14px;
       position: relative !important;
       z-index: 2 !important;
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      border: 1px solid var(--u-hair-soft);
       display: block !important;
       overflow: hidden !important;
     }
-    .leaflet-container { background: #090811 !important; }
+    .leaflet-container { background: #070c18 !important; font-family: var(--u-font) !important; }
     .leaflet-tile-pane img { max-width: none !important; }
-    .leaflet-overlay-pane svg path {
-      mix-blend-mode: screen;
-    }
+    .leaflet-overlay-pane svg path { mix-blend-mode: screen; }
+    .unipath-div-icon, .unipath-meteo-icon { background: none !important; border: 0 !important; }
     .pin-uni-badge {
       display: flex;
       align-items: center;
       justify-content: center;
       width: 26px;
       height: 26px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: var(--u-font);
       font-size: 10px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-weight: 600;
+      letter-spacing: 0;
       cursor: pointer;
-      transition: transform 0.18s ease;
+      transition: transform 0.25s var(--u-ease);
     }
-    .pin-uni-badge:hover {
-      transform: scale(1.22);
-      z-index: 9999 !important;
-    }
+    .pin-uni-badge:hover { transform: scale(1.18); z-index: 9999 !important; }
     .pin-publica {
       border-radius: 50%;
-      background: linear-gradient(135deg, #f59e0b, #fbbf24);
-      color: #0d0b14;
-      border: 2px solid #fef3c7;
-      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.38), 0 4px 14px rgba(251, 191, 36, 0.75);
+      background: var(--u-fill);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: none;
     }
     .pin-privada {
       border-radius: 7px;
-      background: linear-gradient(135deg, #be123c, #f43f5e);
-      color: #ffffff;
-      border: 2px solid #ffe4e6;
-      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.38), 0 4px 14px rgba(244, 63, 94, 0.75);
+      background: var(--u-ink);
+      color: #060b16;
+      border: 2px solid #ffffff;
+      box-shadow: none;
     }
     .pin-fiesta-rank {
       display: flex;
@@ -253,75 +382,80 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ff1e56, #991b1b);
-      color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--u-ink);
+      color: #060b16;
+      font-family: var(--u-font);
       font-size: 11px;
-      font-weight: 900;
-      border: 2px solid #fef3c7;
-      box-shadow: 0 0 0 6px rgba(255, 30, 86, 0.38), 0 6px 20px rgba(255, 30, 86, 0.9);
+      font-weight: 600;
+      border: 2px solid #ffffff;
+      box-shadow: none;
       cursor: pointer;
-      transition: transform 0.18s ease;
+      transition: transform 0.25s var(--u-ease);
     }
-    .pin-fiesta-rank:hover {
-      transform: scale(1.24);
+    .pin-fiesta-rank:hover { transform: scale(1.18); }
+    .meteo-city-pin {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 9999px;
+      background: rgba(12, 20, 36, 0.92);
+      border: 1px solid var(--u-hair-soft);
+      color: var(--u-ink);
+      font-family: var(--u-font);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
     }
     .leaflet-tooltip.unipath-map-tooltip {
-      background: rgba(14, 11, 24, 0.97) !important;
-      color: #f8fafc !important;
-      border: 1px solid rgba(251, 191, 36, 0.5) !important;
-      border-radius: 10px !important;
+      background: rgba(12, 20, 36, 0.9) !important;
+      color: var(--u-ink) !important;
+      border: 1px solid var(--u-hair-soft) !important;
+      border-radius: 11px !important;
       padding: 0.6rem 0.85rem !important;
-      font-size: 0.8rem !important;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8) !important;
+      font-size: 0.8125rem !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
     }
+    .leaflet-tooltip-top.unipath-map-tooltip::before { border-top-color: rgba(12, 20, 36, 0.9) !important; }
     .map-type-pill {
       display: inline-block;
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      padding: 1px 8px;
+      border-radius: 9999px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0;
       margin-bottom: 3px;
     }
-    .map-type-pub {
-      background: rgba(251, 191, 36, 0.22);
-      color: #fbbf24;
-      border: 1px solid rgba(251, 191, 36, 0.5);
-    }
-    .map-type-priv {
-      background: rgba(244, 63, 94, 0.24);
-      color: #fb7185;
-      border: 1px solid rgba(244, 63, 94, 0.55);
-    }
+    .map-type-pub { background: rgba(41, 151, 255, 0.1); color: var(--u-primary); border: 1px solid rgba(41, 151, 255, 0.3); }
+    .map-type-priv { background: var(--u-raise); color: var(--u-ink); border: 1px solid var(--u-hair); }
     .fiesta-rank-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0.24rem 0.7rem;
-      border-radius: 999px;
+      padding: 0.22rem 0.7rem;
+      border-radius: 9999px;
       font-size: 0.75rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, rgba(255, 46, 99, 0.28), rgba(249, 115, 22, 0.3));
-      border: 1px solid rgba(255, 110, 145, 0.6);
-      color: #ffe4e6;
+      font-weight: 600;
+      background: var(--u-raise);
+      border: 1px solid var(--u-hair);
+      color: var(--u-ink);
     }
-    .fiesta-rank-top1 {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.36), rgba(225, 29, 72, 0.38));
-      border-color: #fbbf24;
-      color: #fef3c7;
-    }
+    .fiesta-rank-top1 { background: var(--u-fill); border-color: var(--u-primary); color: #ffffff; }
     .fiesta-detalle-hero {
       position: relative;
-      border-radius: 22px;
+      border-radius: 18px;
       overflow: hidden;
       min-height: 270px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      border: 1px solid rgba(251, 191, 36, 0.42);
+      border: 0;
       margin-bottom: 1.15rem;
+      background: var(--u-tile);
     }
     .fiesta-detalle-hero img {
       position: absolute;
@@ -329,75 +463,77 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      filter: brightness(0.55) contrast(1.08);
+      filter: brightness(0.7);
     }
     .fiesta-detalle-hero-overlay {
       position: relative;
       z-index: 2;
       padding: 1.75rem;
-      background: linear-gradient(180deg, rgba(9,8,17,0.12) 0%, rgba(9,8,17,0.72) 55%, rgba(9,8,17,0.97) 100%);
+      background: linear-gradient(180deg, rgba(3, 8, 22, 0) 20%, rgba(3, 8, 22, 0.6) 100%);
+      color: #ffffff;
+    }
+    .fiesta-detalle-hero-overlay .pill-tag {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
     }
 
     /* ======================================================================
-       ZONA DE INICIO VISUAL (TRAS ANIMACIÓN DEL MONSTRUO)
+       HUB DE INICIO · fotografía primero, interfaz que se retira
        ====================================================================== */
     #unipath-hub-inicio {
       width: 100%;
       max-width: 1260px;
       margin: 0 auto;
       padding: 1.4rem 0.5rem 2.6rem;
-      animation: unipathFadeSlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: unipathFadeSlideIn 0.7s var(--u-ease) both;
     }
     .hub-hero-header {
       position: relative;
-      padding: 2.15rem 2.3rem;
-      border-radius: 24px;
-      background:
-        radial-gradient(circle at 86% 16%, rgba(251, 191, 36, 0.16), transparent 45%),
-        radial-gradient(circle at 12% 88%, rgba(190, 18, 60, 0.18), transparent 48%),
-        rgba(13, 10, 23, 0.94);
-      border: 1px solid rgba(251, 191, 36, 0.28);
+      padding: 2.4rem 2.4rem;
+      border-radius: 18px;
+      background: var(--u-canvas);
+      border: 1px solid var(--u-hair-soft);
       margin-bottom: 1.45rem;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: none;
+      color: var(--u-ink);
+    }
+    .hub-hero-header h1 {
+      color: var(--u-ink);
+      font-weight: 600;
+      letter-spacing: -0.02em;
     }
     .hub-hero-kicker {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.32rem 0.9rem;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #fbbf24;
-      background: rgba(251, 191, 36, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.36);
+      padding: 0.3rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-transform: none;
+      color: var(--u-primary);
+      background: rgba(41, 151, 255, 0.08);
+      border: 0;
     }
-    .hub-grid-principal {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 1.2rem;
-    }
+    .hub-grid-principal { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.2rem; }
     .hub-card {
       position: relative;
-      border-radius: 22px;
+      border-radius: 18px;
       overflow: hidden;
       min-height: 275px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      background: #0b0916;
+      border: 0;
+      background: var(--u-tile);
       cursor: pointer;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.34s ease;
+      transition: transform 0.5s var(--u-ease);
     }
-    .hub-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(251, 191, 36, 0.7);
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.72), 0 0 30px rgba(251, 191, 36, 0.16);
-    }
+    .hub-card:hover { transform: scale(1.01); border-color: transparent; box-shadow: none; }
+    .hub-card:active { transform: scale(0.99); }
     .hub-card-featured { grid-column: span 7; min-height: 325px; }
     .hub-card-secondary { grid-column: span 5; min-height: 325px; }
     .hub-card-third { grid-column: span 4; min-height: 270px; }
@@ -414,63 +550,28 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      filter: brightness(0.62) contrast(1.06) saturate(1.05);
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+      filter: brightness(0.72);
+      transition: transform 1.1s var(--u-ease), filter 0.5s var(--u-ease);
     }
-    .hub-card:hover .hub-card-bg {
-      transform: scale(1.06);
-      filter: brightness(0.74) contrast(1.08) saturate(1.1);
-    }
+    .hub-card:hover .hub-card-bg { transform: scale(1.04); filter: brightness(0.8); }
     .hub-card-gradient {
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(9, 8, 17, 0.08) 0%,
-        rgba(9, 8, 17, 0.58) 46%,
-        rgba(9, 8, 17, 0.97) 100%
-      );
+      background: linear-gradient(180deg, rgba(3, 8, 22, 0) 30%, rgba(3, 8, 22, 0.7) 100%);
     }
     .hub-card-content {
       position: relative;
       z-index: 2;
-      padding: 1.55rem 1.6rem;
+      padding: 1.5rem 1.6rem;
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: 0.4rem;
     }
-    .hub-card-num {
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #fbbf24;
-    }
-    .hub-card-title {
-      font-size: 1.28rem;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.22;
-      margin: 0;
-    }
-    .hub-card-desc {
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      line-height: 1.46;
-      margin: 0;
-    }
-    .hub-card-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      margin-top: 0.48rem;
-      font-size: 0.83rem;
-      font-weight: 700;
-      color: #fef3c7;
-    }
-    .hub-card:hover .hub-card-cta {
-      color: #fbbf24;
-    }
+    .hub-card-num { font-size: 0.75rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, 0.72); }
+    .hub-card-title { font-size: 1.5rem; font-weight: 600; color: #ffffff; line-height: 1.14; letter-spacing: -0.02em; margin: 0; }
+    .hub-card-desc { font-size: 0.875rem; color: rgba(255, 255, 255, 0.82); line-height: 1.47; margin: 0; }
+    .hub-card-cta { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 0.5rem; font-size: 0.9375rem; font-weight: 400; color: var(--u-sky); }
+    .hub-card:hover .hub-card-cta { color: var(--u-sky); text-decoration: underline; }
     .map-switcher-bar {
       display: flex;
       flex-wrap: wrap;
@@ -478,22 +579,21 @@
       justify-content: space-between;
       gap: 0.75rem;
       padding: 0.85rem 1.1rem;
-      border-radius: 16px;
-      background: rgba(16, 13, 28, 0.92);
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 18px;
+      background: var(--u-canvas);
+      border: 1px solid var(--u-hair-soft);
       margin-bottom: 1rem;
+      color: var(--u-ink);
     }
     @keyframes unipathFadeSlideIn {
       from { opacity: 0; transform: translateY(16px); }
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes metodoDetailEntrance {
-      0% { opacity: 0; transform: translateY(26px) scale(0.97); filter: blur(5px); }
-      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      0% { opacity: 0; transform: translateY(26px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
-    .metodo-detail-screen {
-      animation: metodoDetailEntrance 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
+    .metodo-detail-screen { animation: metodoDetailEntrance 0.7s var(--u-ease) both; }
   `;
   document.head.appendChild(style);
 })();
@@ -505,7 +605,7 @@ const MODALIDADES = {
   "Ciencias y Tecnología": {
     tag: "Rama Técnica",
     badgeImg: "Ingeniería · IA · Arquitectura",
-    img: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1000&q=85",
+    img: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=85",
     desc: "Ingenierías, Informática, Inteligencia Artificial, Física, Matemáticas y Arquitectura.",
     ramasAfines: ["Ingeniería y Arquitectura", "Ciencias"],
     troncalB1: "Matemáticas I",
@@ -525,7 +625,7 @@ const MODALIDADES = {
   "Ciencias de la Salud": {
     tag: "Rama Biosanitaria",
     badgeImg: "Medicina · Biotecnología · Clínica",
-    img: "https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1000&q=85",
+    img: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1000&q=85",
     desc: "Medicina, Enfermería, Biotecnología, Psicología, Farmacia y Ciencias Biomédicas.",
     ramasAfines: ["Ciencias de la Salud", "Ciencias"],
     troncalB1: "Matemáticas I",
@@ -545,7 +645,7 @@ const MODALIDADES = {
   "Humanidades y Ciencias Sociales": {
     tag: "Rama Jurídico-Social",
     badgeImg: "Empresa · Derecho · Economía",
-    img: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=85",
+    img: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1000&q=85",
     desc: "ADE, Derecho, Economía, Comunicación, Filología, Traducción e Interpretación.",
     ramasAfines: ["Ciencias Sociales y Jurídicas", "Artes y Humanidades"],
     troncalB1: "Matemáticas Aplicadas a las CCSS I",
@@ -566,7 +666,7 @@ const MODALIDADES = {
   "Artes": {
     tag: "Rama Creativa",
     badgeImg: "Diseño · Bellas Artes · Audiovisual",
-    img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1000&q=85",
+    img: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=1000&q=85",
     desc: "Bellas Artes, Diseño Industrial, Diseño Gráfico y Comunicación Audiovisual.",
     ramasAfines: ["Artes y Humanidades", "Ingeniería y Arquitectura"],
     troncalB1: "Dibujo Artístico I",
@@ -631,11 +731,11 @@ const PALABRAS_ALTA_EMPLEABILIDAD = [
 ];
 
 const FOTOS_CAMPUS_RAMA = {
-  "Ingeniería y Arquitectura": "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=85",
-  "Ciencias de la Salud": "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1400&q=85",
-  "Ciencias": "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1400&q=85",
-  "Ciencias Sociales y Jurídicas": "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1400&q=85",
-  "Artes y Humanidades": "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1400&q=85"
+  "Ingeniería y Arquitectura": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1400&q=85",
+  "Ciencias de la Salud": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1400&q=85",
+  "Ciencias": "https://images.unsplash.com/photo-1507413245164-6160d8298b31?auto=format&fit=crop&w=1400&q=85",
+  "Ciencias Sociales y Jurídicas": "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1400&q=85",
+  "Artes y Humanidades": "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=1400&q=85"
 };
 
 const CLAVE_ESTADO_LS = "unipath-estado-v16";
@@ -807,7 +907,7 @@ function abrirHubInicio() {
     ? `
       <div class="asesoria-toolbar" style="margin-bottom:1.25rem;">
         <div>
-          <strong style="color:#fef3c7; font-size:0.9rem;">Expediente guardado · ${guardado.modalidad}</strong>
+          <strong style="color:var(--u-ink); font-size:0.9rem;">Expediente guardado · ${guardado.modalidad}</strong>
           <span class="muted-text" style="display:block; font-size:0.79rem;">Nota Media de Bachillerato: <strong>${Number(guardado.nmb || 8).toFixed(3)} / 10</strong></span>
         </div>
         <button type="button" class="btn btn-primary" id="hub-btn-continuar-exp">Continuar mi simulación →</button>
@@ -830,7 +930,7 @@ function abrirHubInicio() {
 
     <div class="hub-grid-principal">
       <article class="hub-card hub-card-featured" id="hub-go-grado">
-        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1300&q=85" alt="Campus universitario">
+        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1300&q=85" alt="Campus universitario">
         <div class="hub-card-gradient"></div>
         <div class="hub-card-content">
           <span class="hub-card-num">01 · Orientación Académica Completa</span>
@@ -843,7 +943,7 @@ function abrirHubInicio() {
       </article>
 
       <article class="hub-card hub-card-secondary" id="hub-go-mapas">
-        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=85" alt="Ambiente universitario y ciudad">
+        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1300&q=85" alt="Ambiente universitario y ciudad">
         <div class="hub-card-gradient"></div>
         <div class="hub-card-content">
           <span class="hub-card-num">02 · Mapa de Calor + Ranking Fiesta + Campus</span>
@@ -856,7 +956,7 @@ function abrirHubInicio() {
       </article>
 
       <article class="hub-card hub-card-third" id="hub-go-metodos">
-        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=85" alt="Estudio y concentración">
+        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&fit=crop&w=1300&q=85" alt="Estudio y concentración">
         <div class="hub-card-gradient"></div>
         <div class="hub-card-content">
           <span class="hub-card-num">03 · Diagnóstico Cognitivo</span>
@@ -869,7 +969,7 @@ function abrirHubInicio() {
       </article>
 
       <article class="hub-card hub-card-third" id="hub-go-musica">
-        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1000&q=85" alt="Música y ranking">
+        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1300&q=85" alt="Música y ranking">
         <div class="hub-card-gradient"></div>
         <div class="hub-card-content">
           <span class="hub-card-num">04 · Spotify y Comunidad</span>
@@ -882,7 +982,7 @@ function abrirHubInicio() {
       </article>
 
       <article class="hub-card hub-card-third" id="hub-go-sugerencias">
-        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=1000&q=85" alt="Buzón de sugerencias">
+        <img class="hub-card-bg" src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1300&q=85" alt="Buzón de sugerencias">
         <div class="hub-card-gradient"></div>
         <div class="hub-card-content">
           <span class="hub-card-num">05 · Mejora Continua</span>
@@ -1001,7 +1101,7 @@ function lanzarTransicionModalidad(nombreModalidad, callbackSiguientePaso) {
   content.innerHTML = `
     <div class="immersive-3d-stage" id="escena-visual">
       <img src="${info.img}" alt="${nombreModalidad}" class="scene-real-photo">
-      <video id="video-modalidad-real" class="scene-video" src="${info.video}" muted playsinline loop autoplay preload="auto"></video>
+      <video id="video-modalidad-real" class="scene-video" hidden aria-hidden="true" muted playsinline preload="none"></video>
     </div>
     <div class="immersive-caption">
       <span class="pill-tag">${info.tag}</span>
@@ -1401,7 +1501,7 @@ function renderPaso3() {
     const rowTroncal = document.createElement("div");
     rowTroncal.className = "input-row";
     rowTroncal.innerHTML = `
-      <label>${infoMod.troncalB1} <span style="font-size:0.72rem;color:#fbbf24;margin-left:0.35rem;">(Troncal)</span></label>
+      <label>${infoMod.troncalB1} <span style="font-size:0.72rem;color:var(--u-primary);margin-left:0.35rem;">(Troncal)</span></label>
       <input type="number" class="num-input" min="5" max="10" step="0.25" value="${state.notaTroncalB1}">
     `;
     rowTroncal.querySelector("input").oninput = e => {
@@ -1965,7 +2065,7 @@ function renderTarjetasAsesoriaTop3() {
 
   toolbar.innerHTML = `
     <div style="max-width: 540px;">
-      <strong style="font-size:0.88rem;color:#fef3c7;">Corte real de Universidad Pública · 1º Batxi: ${resumenBatxi1}</strong>
+      <strong style="font-size:0.88rem;color:var(--u-ink);">Corte real de Universidad Pública · 1º Batxi: ${resumenBatxi1}</strong>
       <p class="muted-text" style="font-size:0.78rem; margin-top:0.2rem;">${estActual.desc}</p>
     </div>
     <div class="asesoria-pills">
@@ -2158,7 +2258,7 @@ function conectarAutocompletadoGrados(inputEl, onSeleccionarGrado) {
       .slice(0, 12);
 
     if (!sugerencias.length) {
-      dropdown.innerHTML = `<div class="autocomplete-item" style="color:#94a3b8;cursor:default;">No hay grados que coincidan con "${inputEl.value}"</div>`;
+      dropdown.innerHTML = `<div class="autocomplete-item" style="color:var(--u-ink2);cursor:default;">No hay grados que coincidan con "${inputEl.value}"</div>`;
       dropdown.classList.remove("hidden");
       return;
     }
@@ -2169,7 +2269,7 @@ function conectarAutocompletadoGrados(inputEl, onSeleccionarGrado) {
       <div class="autocomplete-item" data-grado="${s.grado.replace(/"/g, "&quot;")}">
         <div>
           <strong>${s.grado}</strong>
-          <div style="font-size:0.7rem;color:#94a3b8;">${s.rama} · ${s.campus} campus</div>
+          <div style="font-size:0.7rem;color:var(--u-ink2);">${s.rama} · ${s.campus} campus</div>
         </div>
         <span class="autocomplete-meta">${s.tienePublica ? "Pública" : "Solo Privada"} desde ${s.corteRef.toFixed(2)}</span>
       </div>
@@ -2438,7 +2538,7 @@ function renderSimuladorGradoActivo() {
   if (bannerGrado) {
     const avisoSede = filaRef.tienePublica
       ? `<strong>Sede Pública de ref.:</strong> ${filaRef.universidad} (Corte: <strong>${Number(filaRef.nota_corte).toFixed(2)}</strong>)`
-      : `<strong style="color:#fb7185;">Sin oferta Pública en España (ref. Privada):</strong> ${filaRef.universidad} (Corte: <strong>${Number(filaRef.nota_corte).toFixed(2)}</strong>)`;
+      : `<strong style="color:var(--u-danger);">Sin oferta Pública en España (ref. Privada):</strong> ${filaRef.universidad} (Corte: <strong>${Number(filaRef.nota_corte).toFixed(2)}</strong>)`;
 
     bannerGrado.innerHTML =
       `<strong>Grado activo:</strong> ${state.gradoElegido} (${campusGrado.length} campus). ` +
@@ -2664,7 +2764,7 @@ function recalcularEBAU(filaRef, obligatorias, pondDict) {
             <span class="pill-tag">${alt.rama} · Pública</span>
             <h4 style="margin-top:0.45rem;">${alt.grado}</h4>
             <p class="muted-text mt-05">${alt.universidad.split("(")[0].trim()} · Corte Pública: <strong>${Number(alt.nota_corte).toFixed(2)}</strong></p>
-            <p class="muted-text">Tu techo aquí: <strong style="color:#34D399">${alt.techoUser.toFixed(2)} / 14</strong></p>
+            <p class="muted-text">Tu techo aquí: <strong style="color:var(--u-ok)">${alt.techoUser.toFixed(2)} / 14</strong></p>
           </div>
           <button type="button" class="btn btn-glass btn-full">Probar este Plan B →</button>
         `;
@@ -2719,7 +2819,7 @@ const ZONAS_FIESTA_UNIVERSITARIA = [
     nivel: "Nº 2 Nacional · Capital del Tapeo y Erasmus",
     diasClave: "Martes, Jueves, Viernes y Sábado",
     precioMedio: "Muy bajo (tapa gratis con bebida)",
-    img: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=85",
+    img: "https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?auto=format&fit=crop&w=1400&q=85",
     zona: "Pedro Antonio de Alarcón · Calle Elvira · Ganivet",
     ambiente: "Ruta de tapas gratis antes de salir y ambiente universitario diario de lunes a sábado.",
     porqueTop: "Ocupa el #2 por su combinación única en Europa: cena gratis a base de tapas gigantes con cada consumición, enorme comunidad Erasmus y ambiente universitario real incluso un martes o miércoles.",
@@ -2741,7 +2841,7 @@ const ZONAS_FIESTA_UNIVERSITARIA = [
     nivel: "Nº 3 Nacional · Oferta Infinita 24/7",
     diasClave: "Miércoles a Domingo",
     precioMedio: "Medio-Alto (8€ - 18€)",
-    img: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1400&q=85",
+    img: "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1400&q=85",
     zona: "Moncloa · Argüelles · Malasaña · Huertas",
     ambiente: "Desde los bajos de Argüelles junto a Ciudad Universitaria hasta salas y discotecas de referencia.",
     porqueTop: "Está en el #3 por volumen puro y variedad: alberga la mayor concentración de universitarios del país en Ciudad Universitaria y tiene sesiones universitarias específicas cada noche con transporte nocturno (Búhos) a toda la comunidad.",
@@ -2763,7 +2863,7 @@ const ZONAS_FIESTA_UNIVERSITARIA = [
     nivel: "Nº 4 Nacional · Ciudad 100% Campus",
     diasClave: "Jueves y Sábado",
     precioMedio: "Bajo (3€ - 7€)",
-    img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1400&q=85",
+    img: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=85",
     zona: "Zona Vieja · Rúa Nova · Ensanche",
     ambiente: "Ciudad 100% universitaria donde todo el mundo se encuentra en la Zona Vieja.",
     porqueTop: "Entra en el #4 porque los jueves universitarios de Santiago son una institución en el norte: la Zona Vieja histórica se transforma entera en una fiesta peatonal donde conoces a gente de todas las carreras.",
@@ -2784,7 +2884,7 @@ const ZONAS_FIESTA_UNIVERSITARIA = [
     nivel: "Nº 5 Nacional · Clima, Playa y Barrio del Cedro",
     diasClave: "Jueves, Viernes y Sábado",
     precioMedio: "Medio (4€ - 10€)",
-    img: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1400&q=85",
+    img: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=1400&q=85",
     zona: "Blasco Ibáñez · Plaza del Cedro · El Carmen · Ruzafa",
     ambiente: "El barrio del Cedro reúne facultades, terrazas y pubs universitarios a pie de calle.",
     porqueTop: "Está en el #5 gracias al buen tiempo casi todo el año, la cercanía entre UV y UPV y barrios universitarios pegados a las residencias y a la playa.",
@@ -2806,7 +2906,7 @@ const ZONAS_FIESTA_UNIVERSITARIA = [
     nivel: "Nº 6 Nacional · Terrazas Todo el Año",
     diasClave: "Jueves, Viernes y Sábado",
     precioMedio: "Bajo-Medio (3,5€ - 9€)",
-    img: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=85",
+    img: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1400&q=85",
     zona: "Alameda de Hércules · Viapol · Alfalfa · Calle Betis",
     ambiente: "Terrazas todo el año en Viapol junto al campus y noches largas en la Alameda.",
     porqueTop: "Se sitúa en el #6 por su vida en la calle ininterrumpida: los jueves en Viapol y la Alameda reúnen a miles de universitarios con temperaturas suaves incluso en invierno.",
@@ -2828,7 +2928,7 @@ const ZONAS_FIESTA_UNIVERSITARIA = [
     nivel: "Nº 7 Nacional · Escena Internacional y Clubs",
     diasClave: "Miércoles a Domingo",
     precioMedio: "Alto (10€ - 20€)",
-    img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1400&q=85",
+    img: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1400&q=85",
     zona: "Eixample · Gràcia · Poblenou · Zona Alta",
     ambiente: "Gran variedad de salas, coctelerías universitarias y sesiones internacionales junto al mar.",
     porqueTop: "Está en el #7 por tener algunos de los mejores clubs de Europa y una mezcla enorme de estudiantes locales e internacionales, aunque con precios más altos que otras ciudades universitarias.",
@@ -2850,7 +2950,7 @@ const ZONAS_FIESTA_UNIVERSITARIA = [
     nivel: "Nº 8 Nacional · Poteo y Fiestas de Facultad",
     diasClave: "Jueves, Viernes y Sábado",
     precioMedio: "Medio (4€ - 9€)",
-    img: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1400&q=85",
+    img: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1400&q=85",
     zona: "Licenciado Poza · Mazarredo · Casco Viejo · Deusto",
     ambiente: "Poteo por Licenciado Poza tras clase y salas en el centro a un paso de Deusto y Sarriko.",
     porqueTop: "Entra en el #8 por la cultura del poteo de los jueves en Poza y Casco Viejo, sumada a las macrofiestas universitarias de las facultades de la UPV/EHU y Deusto.",
@@ -2872,7 +2972,7 @@ const ZONAS_FIESTA_UNIVERSITARIA = [
     nivel: "Nº 9 Nacional · Tardeo en Teatinos y Centro",
     diasClave: "Jueves, Viernes y Sábado",
     precioMedio: "Medio (4€ - 9€)",
-    img: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=85",
+    img: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1400&q=85",
     zona: "Teatinos · Centro Histórico · Plaza Mitjana",
     ambiente: "Tardeo en Teatinos junto a las facultades y noche en el centro histórico.",
     porqueTop: "Está en el #9 por la comodidad del metro que conecta el barrio universitario de Teatinos directamente con el centro histórico en pocos minutos.",
@@ -2893,7 +2993,7 @@ const ZONAS_FIESTA_UNIVERSITARIA = [
     nivel: "Nº 10 Nacional · Juevintxo en lo Viejo",
     diasClave: "Jueves y Sábado",
     precioMedio: "Bajo-Medio (3€ - 7€)",
-    img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1400&q=85",
+    img: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=85",
     zona: "San Nicolás · Jarauta · Iturrama · Yamaguchi",
     ambiente: "Jueves de pintxopote en el Casco Antiguo y muy buen ambiente en Iturrama.",
     porqueTop: "Cierra el Top 10 gracias al famoso 'Juevintxo' del Casco Antiguo y la enorme vida universitaria generada por UPNA y Universidad de Navarra.",
@@ -2914,7 +3014,7 @@ const ZONAS_FIESTA_UNIVERSITARIA = [
     nivel: "Nº 11 Nacional · El Tubo y Campus San Francisco",
     diasClave: "Jueves, Viernes y Sábado",
     precioMedio: "Bajo-Medio (3€ - 8€)",
-    img: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1400&q=85",
+    img: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=85",
     zona: "El Tubo · La Zona · Campus San Francisco",
     ambiente: "Tapeo en El Tubo y bares universitarios alrededor de la Plaza San Francisco.",
     porqueTop: "Destaca por tener todos los bares concentrados en distancias cortas y precios muy accesibles para estudiantes.",
@@ -2935,7 +3035,7 @@ const ZONAS_FIESTA_UNIVERSITARIA = [
     nivel: "Nº 12 Nacional · El Cuadrilátero Canario",
     diasClave: "Jueves, Viernes y Sábado",
     precioMedio: "Bajo (2,5€ - 6€)",
-    img: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=85",
+    img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1400&q=85",
     zona: "El Cuadrilátero · Calle Heraclio Sánchez",
     ambiente: "Punto de encuentro universitario por excelencia en Tenerife con decenas de locales juntos.",
     porqueTop: "Es la referencia universitaria de Canarias: cuatro calles formando un cuadrado donde se concentra todo el ambiente estudiantil de la ULL.",
@@ -2992,7 +3092,7 @@ function renderComparadorFavoritos() {
         <h4 style="margin-top:0.45rem;">${ficha.universidad.split("(")[0].trim()}</h4>
         <p class="muted-text mt-05"><strong>${ficha.grado}</strong></p>
         <div class="input-row mt-05"><span>Nota de corte</span><strong>${Number(ficha.nota_corte).toFixed(2)}</strong></div>
-        <div class="input-row mt-05"><span>Tu techo aquí</span><strong style="color:${ok ? "#34D399" : "#F87171"}">${res.notaTecho.toFixed(2)} (${margen >= 0 ? "+" : ""}${margen.toFixed(2)})</strong></div>
+        <div class="input-row mt-05"><span>Tu techo aquí</span><strong style="color:${ok ? "var(--u-ok)" : "var(--u-danger)"}">${res.notaTecho.toFixed(2)} (${margen >= 0 ? "+" : ""}${margen.toFixed(2)})</strong></div>
         <div class="input-row mt-05"><span>Precio anual</span><strong>${ficha.precio_anual_eur} €</strong></div>
       </div>
       <button type="button" class="btn btn-glass btn-full">Quitar del comparador</button>
@@ -3203,8 +3303,8 @@ function pintarCapasCalorTermico(mapa, zonas) {
     L.marker([z.lat, z.lon], { icon: iconFiesta, zIndexOffset: 500 + (20 - z.puesto) })
       .bindTooltip(
         `<div style="min-width:220px; line-height:1.42;">
-          <strong style="color:#fbbf24;">#${z.puesto} · ${z.ciudad} (${z.indiceFiesta}/100)</strong><br>
-          <span style="color:#fda4af; font-size:0.75rem;">${z.zona}</span><br>
+          <strong style="color:var(--u-primary);">#${z.puesto} · ${z.ciudad} (${z.indiceFiesta}/100)</strong><br>
+          <span style="color:var(--u-ink2); font-size:0.75rem;">${z.zona}</span><br>
           <span style="font-size:0.73rem; opacity:0.92;">Haz clic para abrir su pantalla y ver por qué está en este puesto →</span>
         </div>`,
         { className: "unipath-map-tooltip", direction: "top", offset: [0, -14] }
@@ -3263,10 +3363,10 @@ function renderVistaMapaFiestaPaso5() {
           <img src="${sitio.img}" alt="${sitio.ciudad}">
           <div class="fiesta-detalle-hero-overlay">
             <span class="pill-tag">${sitio.nivel}</span>
-            <h2 style="margin-top:0.55rem; font-size:clamp(1.6rem, 3vw, 2.2rem); color:#ffffff;">
+            <h2 style="margin-top:0.55rem; font-size:clamp(1.6rem, 3vw, 2.2rem); color:#ffffff; letter-spacing:-0.02em;">
               #${sitio.puesto} · ${sitio.ciudad} (${sitio.provincia})
             </h2>
-            <p style="color:#fef3c7; font-size:0.9rem; margin-top:0.35rem; max-width:760px;">
+            <p style="color:rgba(255,255,255,0.88); font-size:0.9rem; margin-top:0.35rem; max-width:760px;">
               ${sitio.ambiente}
             </p>
           </div>
@@ -3287,9 +3387,9 @@ function renderVistaMapaFiestaPaso5() {
           </div>
         </div>
 
-        <div class="glass-card mb-1" style="border-color:rgba(251,191,36,0.42);">
-          <h3 style="color:#fbbf24;">¿Por qué ${sitio.ciudad} está en el #${sitio.puesto} de este Top?</h3>
-          <p style="font-size:0.9rem; color:#f1f5f9; line-height:1.6; margin-top:0.45rem;">
+        <div class="glass-card mb-1" style="">
+          <h3 style="color:var(--u-primary);">¿Por qué ${sitio.ciudad} está en el #${sitio.puesto} de este Top?</h3>
+          <p style="font-size:0.9rem; color:var(--u-ink); line-height:1.6; margin-top:0.45rem;">
             ${sitio.porqueTop}
           </p>
         </div>
@@ -3301,10 +3401,10 @@ function renderVistaMapaFiestaPaso5() {
             ${sitio.zonasDetalle
               .map(
                 (z, idx) => `
-              <div class="glass-card spotlight-card" style="border-color:rgba(255,46,99,0.32);">
+              <div class="glass-card spotlight-card" style="">
                 <div>
                   <span class="pill-tag-muted">Zona ${idx + 1} · ${z.tipo}</span>
-                  <h4 style="margin-top:0.5rem; color:#fef3c7;">${z.nombre}</h4>
+                  <h4 style="margin-top:0.5rem; color:var(--u-ink);">${z.nombre}</h4>
                   <p class="muted-text mt-05" style="font-size:0.82rem; line-height:1.48;">${z.desc}</p>
                 </div>
               </div>
@@ -3315,7 +3415,7 @@ function renderVistaMapaFiestaPaso5() {
         </div>
 
         <div class="glass-card">
-          <h4 style="color:#fbbf24; margin-bottom:0.55rem;">Ubicación térmica de ${sitio.ciudad}</h4>
+          <h4 style="color:var(--u-primary); margin-bottom:0.55rem;">Ubicación térmica de ${sitio.ciudad}</h4>
           <div id="mapa-detalle-fiesta-ciudad"></div>
         </div>
       </div>
@@ -3331,7 +3431,7 @@ function renderVistaMapaFiestaPaso5() {
       const boxCiudad = $("mapa-detalle-fiesta-ciudad");
       if (!boxCiudad) return;
       if (typeof L === "undefined") {
-        boxCiudad.innerHTML = `<div style="padding:2rem;text-align:center;color:#fbbf24;">Coordenadas de ${sitio.ciudad}: ${sitio.lat}, ${sitio.lon}</div>`;
+        boxCiudad.innerHTML = `<div style="padding:2rem;text-align:center;color:var(--u-primary);">Coordenadas de ${sitio.ciudad}: ${sitio.lat}, ${sitio.lon}</div>`;
         return;
       }
       if (state.mapaCiudadFiestaInstancia) {
@@ -3393,8 +3493,8 @@ function renderVistaMapaFiestaPaso5() {
             Pulsa en cualquier foco térmico del mapa o en cualquier ciudad del ranking para abrir su pantalla completa con sus zonas de fiesta y el motivo de su puesto en el Top.
           </p>
         </div>
-        <div style="display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap; font-size:0.75rem; color:#cbd5e1;">
-          <span style="display:inline-flex;align-items:center;gap:0.3rem;"><i style="width:11px;height:11px;border-radius:50%;background:#ff0044;display:inline-block;box-shadow:0 0 8px #ff0044;"></i> Calor máximo (95-100)</span>
+        <div style="display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap; font-size:0.75rem; color:var(--u-ink2);">
+          <span style="display:inline-flex;align-items:center;gap:0.3rem;"><i style="width:11px;height:11px;border-radius:50%;background:#ff0044;display:inline-block;"></i> Calor máximo (95-100)</span>
           <span style="display:inline-flex;align-items:center;gap:0.3rem;"><i style="width:11px;height:11px;border-radius:50%;background:#f97316;display:inline-block;"></i> Muy alto (88-94)</span>
           <span style="display:inline-flex;align-items:center;gap:0.3rem;"><i style="width:11px;height:11px;border-radius:50%;background:#facc15;display:inline-block;"></i> Alto (80-87)</span>
         </div>
@@ -3413,10 +3513,10 @@ function renderVistaMapaFiestaPaso5() {
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
                 <span class="fiesta-rank-badge ${z.puesto <= 3 ? "fiesta-rank-top1" : ""}">#${z.puesto} · ${z.indiceFiesta}/100</span>
-                <span style="font-size:0.72rem; color:#fbbf24; font-weight:700;">${z.provincia}</span>
+                <span style="font-size:0.72rem; color:var(--u-primary); font-weight:700;">${z.provincia}</span>
               </div>
               <h4 style="margin-top:0.55rem;">${z.ciudad}</h4>
-              <p style="font-size:0.77rem; color:#fda4af; font-weight:600; margin-top:0.2rem;">${z.zona}</p>
+              <p style="font-size:0.77rem; color:var(--u-ink2); font-weight:600; margin-top:0.2rem;">${z.zona}</p>
               <p class="muted-text mt-05" style="font-size:0.8rem;">${z.ambiente}</p>
             </div>
             <button type="button" class="btn ${z.puesto <= 3 ? "btn-primary" : "btn-glass"} btn-full mt-05" data-fiesta-id="${z.id}">
@@ -3442,7 +3542,7 @@ function renderVistaMapaFiestaPaso5() {
     if (!mapaEl) return;
 
     if (typeof L === "undefined") {
-      mapaEl.innerHTML = `<div style="padding:2rem;text-align:center;color:#fbbf24;">Leaflet no cargado en index.html. Usa las tarjetas del Top 12 debajo para abrir cada ciudad.</div>`;
+      mapaEl.innerHTML = `<div style="padding:2rem;text-align:center;color:var(--u-primary);">Leaflet no cargado en index.html. Usa las tarjetas del Top 12 debajo para abrir cada ciudad.</div>`;
       return;
     }
 
@@ -3500,7 +3600,7 @@ function renderPaso5() {
   switcher.innerHTML = `
     <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
       <button type="button" id="btn-back-hub-paso5" class="btn btn-glass" style="padding:0.4rem 0.85rem; font-size:0.8rem;">← Inicio</button>
-      <strong style="color:#fef3c7; font-size:0.88rem;">Mapas de Universidad y Fiesta</strong>
+      <strong style="color:var(--u-ink); font-size:0.88rem;">Mapas de Universidad y Fiesta</strong>
     </div>
     <div class="asesoria-pills">
       <button type="button" class="asesoria-pill-btn ${state.modoMapaPaso5 === "fiesta" ? "active" : ""}" id="tab-mapa-fiesta">
@@ -3609,7 +3709,7 @@ function renderPaso5() {
 
   if (typeof L === "undefined") {
     contenedorMapa.innerHTML =
-      '<div style="padding:2rem;text-align:center;color:#f87171;">No se ha podido cargar Leaflet. Revisa el script en index.html.</div>';
+      '<div style="padding:2rem;text-align:center;color:var(--u-danger);">No se ha podido cargar Leaflet. Revisa el script en index.html.</div>';
     return;
   }
 
@@ -3633,17 +3733,17 @@ function renderPaso5() {
     leyenda.onAdd = () => {
       const div = L.DomUtil.create("div");
       div.style.cssText =
-        "background:rgba(14,11,24,0.95); border: 1px solid rgba(251,191,36,0.45); border-radius: 12px; padding:0.65rem 0.9rem; color:#fef3c7; font-size:0.78rem; display:flex; flex-wrap:wrap; gap:1rem; align-items:center; box-shadow:0 10px 26px rgba(0,0,0,0.75);";
+        "background:rgba(12,20,36,0.9); border: 1px solid rgba(120,160,255,0.2); border-radius: 14px; padding:0.65rem 0.9rem; color:#eef3ff; font-size:0.78rem; display:flex; flex-wrap:wrap; gap:1rem; align-items:center; -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px);";
       div.innerHTML = `
         <span style="display:inline-flex; align-items:center; gap:0.45rem; font-weight:700;">
-          <i style="width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#fbbf24); color:#0d0b14; border:1.5px solid #fef3c7; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:9px; font-weight:900; box-shadow:0 0 8px #fbbf24;">P</i>
+          <i style="width:20px; height:20px; border-radius:50%; background:#0a6fd8; color:#fff; border:1.5px solid #e8f0ff; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:9px; font-weight:600;">P</i>
           Universidad Pública
         </span>
         <span style="display:inline-flex; align-items:center; gap:0.45rem; font-weight:700;">
-          <i style="width:20px; height:20px; border-radius:5px; background:linear-gradient(135deg,#be123c,#f43f5e); color:#fff; border:1.5px solid #ffe4e6; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:8px; font-weight:900; box-shadow:0 0 8px #f43f5e;">PR</i>
+          <i style="width:20px; height:20px; border-radius:5px; background:#e8f0ff; color:#060b16; border:1.5px solid #060b16; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:8px; font-weight:600;">PR</i>
           Universidad Privada
         </span>
-        <span id="contador-pines-mapa" style="color:#cbd5e1; font-size:0.74rem;"></span>
+        <span id="contador-pines-mapa" style="color:var(--u-ink2); font-size:0.74rem;"></span>
       `;
       return div;
     };
@@ -3725,7 +3825,7 @@ function renderPaso5() {
           <span class="map-type-pill ${esPub ? "map-type-pub" : "map-type-priv"}">
             ${esPub ? "Universidad Pública" : "Universidad Privada"}
           </span><br>
-          <strong style="color:${esPub ? "#fbbf24" : "#fda4af"};">${fila.universidad.split("(")[0].trim()}</strong><br>
+          <strong style="color:${esPub ? "var(--u-primary)" : "var(--u-ink)"};">${fila.universidad.split("(")[0].trim()}</strong><br>
           <span style="font-size:0.75rem; opacity:0.9;">${fila.grado}</span><br>
           <span style="font-size:0.74rem; opacity:0.82;">Corte: <strong>${Number(fila.nota_corte).toFixed(2)}</strong> · ${fila.precio_anual_eur} €/año</span>
         </div>
@@ -4472,10 +4572,6 @@ function initSugerencias() {
     const style = document.createElement("style");
     style.id = "unipath-sidebar-0708-css";
     style.textContent = `
-      aside [class*='step-list'], aside nav, nav > div, aside > div > div {
-        height: auto !important;
-        max-height: none !important;
-      }
       .nav-step-item.nav-0708-clean {
         display: flex !important;
         align-items: center !important;
@@ -4485,129 +4581,122 @@ function initSugerencias() {
         height: auto !important;
         min-height: 0 !important;
         aspect-ratio: auto !important;
-        padding: 0.72rem 0.9rem !important;
+        padding: 0.7rem 0.9rem !important;
         margin-top: 0.25rem !important;
-        border-radius: 12px !important;
+        border-radius: 10px !important;
         background: transparent !important;
         border: 1px solid transparent !important;
-        color: #cbd5e1 !important;
-        font-size: 0.9rem !important;
-        font-weight: 600 !important;
+        color: inherit !important;
+        font-size: 0.875rem !important;
+        font-weight: 400 !important;
         text-align: left !important;
         cursor: pointer !important;
         box-shadow: none !important;
+        transition: background 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
       }
       .nav-step-item.nav-0708-clean:hover {
-        background: rgba(255, 255, 255, 0.04) !important;
-        color: #fef3c7 !important;
+        background: rgba(128, 128, 128, 0.16) !important;
+        color: inherit !important;
       }
       .nav-step-item.nav-0708-clean.is-active {
-        background: linear-gradient(135deg, rgba(127, 29, 29, 0.35), rgba(69, 26, 3, 0.35)) !important;
-        border-color: rgba(251, 191, 36, 0.55) !important;
-        color: #fef3c7 !important;
+        background: rgba(41, 151, 255, 0.18) !important;
+        border-color: transparent !important;
+        color: inherit !important;
       }
       .nav-0708-tag {
-        font-size: 0.72rem;
+        font-size: 0.6875rem;
         font-weight: 600;
-        padding: 0.16rem 0.52rem;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.06);
-        color: #94a3b8;
+        padding: 0.14rem 0.5rem;
+        border-radius: 9999px;
+        background: rgba(128, 128, 128, 0.18);
+        color: inherit;
+        opacity: 0.75;
         flex-shrink: 0;
       }
       @media (max-width: 768px) {
-        .nav-step-item.nav-0708-clean .nav-0708-tag {
-          display: none !important;
-        }
+        .nav-step-item.nav-0708-clean .nav-0708-tag { display: none !important; }
       }
-      #unipath-vista-0708 { padding: 1.35rem; }
+
+      /* ---- 07 · Cuestionario y métodos de estudio ---- */
+      #unipath-vista-0708 { padding: 1.5rem; }
       .q07-progress-track {
         width: 100%;
-        height: 8px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.08);
+        height: 4px;
+        border-radius: 9999px;
+        background: #1c2a44;
         overflow: hidden;
-        margin: 0.65rem 0 1.1rem;
+        margin: 0.75rem 0 1.25rem;
       }
       .q07-progress-fill {
         height: 100%;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #fbbf24, #f43f5e);
-        transition: width 0.25s ease;
+        border-radius: 9999px;
+        background: #2997ff;
+        transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
       }
       .q07-box {
-        padding: 1.05rem 1.15rem;
-        border-radius: 15px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.09);
+        padding: 1.15rem 1.25rem;
+        border-radius: 18px;
+        background: var(--u-canvas);
+        border: 1px solid var(--u-hair-soft);
         margin-bottom: 0.85rem;
-        transition: border-color 0.18s ease;
+        transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       }
-      .q07-box.answered {
-        border-color: rgba(251, 191, 36, 0.32);
-      }
+      .q07-box.answered { border-color: rgba(41, 151, 255, 0.4); }
       .q07-choice {
         display: block;
         width: 100%;
         text-align: left;
-        padding: 0.72rem 0.95rem;
-        margin-top: 0.48rem;
+        padding: 0.75rem 1rem;
+        margin-top: 0.5rem;
         border-radius: 11px;
-        background: rgba(12, 10, 24, 0.78);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        color: #e2e8f0;
-        font-size: 0.84rem;
+        background: var(--u-raise);
+        border: 1px solid transparent;
+        color: var(--u-ink);
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 400;
+        line-height: 1.43;
         cursor: pointer;
-        transition: all 0.16s ease;
+        transition: background 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       }
-      .q07-choice:hover {
-        border-color: rgba(251, 191, 36, 0.45);
-        background: rgba(251, 191, 36, 0.08);
-      }
+      .q07-choice:hover { background: #1a2744; border-color: transparent; transform: none; }
+      .q07-choice:active { transform: scale(0.99); }
       .q07-choice.selected {
-        background: rgba(251, 191, 36, 0.18);
-        border-color: #fbbf24;
-        color: #fef3c7;
-        font-weight: 700;
+        background: rgba(41, 151, 255, 0.08);
+        border-color: #2997ff;
+        color: #2997ff;
+        font-weight: 600;
       }
       .metodo-top3-card {
-        padding: 1.25rem;
+        padding: 1.4rem;
         border-radius: 18px;
-        background: linear-gradient(155deg, rgba(251, 191, 36, 0.12), rgba(16, 12, 30, 0.94));
-        border: 1px solid rgba(251, 191, 36, 0.42);
+        background: var(--u-canvas);
+        border: 1px solid var(--u-hair-soft);
         cursor: pointer;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
       }
-      .metodo-top3-card:hover {
-        transform: translateY(-4px);
-        border-color: #fbbf24;
-        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6), 0 0 22px rgba(251, 191, 36, 0.18);
-      }
-      .metodo-cat-tabs {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-top: 0.85rem;
-      }
+      .metodo-top3-card:hover { transform: translateY(-2px); border-color: #2997ff; box-shadow: none; }
+      .metodo-top3-card h3 { color: var(--u-ink) !important; }
+      .metodo-cat-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
       .metodo-cat-btn {
-        padding: 0.5rem 0.95rem;
-        border-radius: 999px;
-        font-size: 0.8rem;
-        font-weight: 600;
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        font-family: inherit;
+        font-size: 0.8125rem;
+        font-weight: 400;
         cursor: pointer;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        background: rgba(15, 12, 28, 0.85);
-        color: #cbd5e1;
-        transition: all 0.18s ease;
+        border: 1px solid var(--u-hair);
+        background: var(--u-canvas);
+        color: var(--u-ink);
+        transition: background 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       }
-      .metodo-cat-btn.active {
-        background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(159, 18, 57, 0.36));
-        border-color: #fbbf24;
-        color: #fef3c7;
-      }
+      .metodo-cat-btn:hover { border-color: #2997ff; color: #2997ff; }
+      .metodo-cat-btn.active { background: #0a6fd8; border-color: #0a6fd8; color: #ffffff; }
+
+      /* ---- 08 · Top 10 musical ---- */
       .music-08-grid {
         display: grid;
         grid-template-columns: 1.15fr 0.85fr;
@@ -4616,26 +4705,26 @@ function initSugerencias() {
       }
       @media (max-width: 960px) { .music-08-grid { grid-template-columns: 1fr; } }
       .rank-song-card {
-        padding: 0.78rem 0.9rem;
+        padding: 0.8rem 0.95rem;
         border-radius: 14px;
-        background: rgba(255, 255, 255, 0.035);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: var(--u-canvas);
+        border: 1px solid var(--u-hair-soft);
         margin-bottom: 0.6rem;
         cursor: pointer;
-        transition: border-color 0.15s ease, background 0.15s ease;
+        transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       }
-      .rank-song-card:hover { border-color: rgba(251, 191, 36, 0.45); }
+      .rank-song-card:hover { border-color: #2997ff; }
       .rank-song-card.is-selected, .rank-song-card.is-playing {
-        border-color: #fbbf24;
-        background: rgba(251, 191, 36, 0.11);
+        border-color: #2997ff;
+        background: rgba(41, 151, 255, 0.05);
       }
       #mapa-calor-cancion-08 {
         width: 100% !important;
         height: 360px !important;
         min-height: 360px !important;
-        border-radius: 15px;
-        background: #06050c !important;
-        border: 1px solid rgba(251, 191, 36, 0.35);
+        border-radius: 14px;
+        background: #070c18 !important;
+        border: 1px solid var(--u-hair-soft);
         margin-top: 0.75rem;
         overflow: hidden;
         position: relative;
@@ -4764,7 +4853,7 @@ function initSugerencias() {
       btnIni.dataset.stepInicio = "0";
       btnIni.innerHTML = `
         <span style="display:flex; align-items:center; gap:0.75rem; min-width:0;">
-          <strong style="color:#fbbf24;">00</strong>
+          <strong style="opacity:0.7;">00</strong>
           <span>Inicio</span>
         </span>
         <span class="nav-0708-tag">Menú</span>
@@ -4800,7 +4889,7 @@ function initSugerencias() {
       btn.dataset.step0708 = String(num);
       btn.innerHTML = `
         <span style="display: flex; align-items:center; gap:0.75rem; min-width:0;">
-          <strong style="color:#fbbf24; font-variant-numeric:tabular-nums;">${codigo}</strong>
+          <strong style="opacity:0.7; font-variant-numeric:tabular-nums;">${codigo}</strong>
           <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${titulo}</span>
         </span>
         <span class="nav-0708-tag">${tag}</span>
@@ -4858,13 +4947,13 @@ function initSugerencias() {
             </div>
           </div>
 
-          <div class="glass-card" style="padding:1.65rem; border-color:rgba(251,191,36,0.45); background:linear-gradient(155deg, rgba(251,191,36,0.11), rgba(13,10,24,0.96));">
+          <div class="glass-card" style="padding:1.65rem;">
             <span class="pill-tag">${m.etiqueta}</span>
-            <h2 style="margin-top:0.65rem; font-size:clamp(1.45rem, 2.6vw, 1.95rem); color:#fef3c7;">${m.nombre}</h2>
-            <p style="font-size:0.9rem; color:#fbbf24; font-weight:700; margin-top:0.35rem;">
+            <h2 style="margin-top:0.65rem; font-size:clamp(1.45rem, 2.6vw, 1.95rem); color:var(--u-ink);">${m.nombre}</h2>
+            <p style="font-size:0.9rem; color:var(--u-primary); font-weight:700; margin-top:0.35rem;">
               Perfil mental asociado: ${m.rasgoMental}
             </p>
-            <p style="font-size:0.9rem; color:#e2e8f0; margin-top:0.85rem; line-height:1.58;">
+            <p style="font-size:0.9rem; color:var(--u-ink); margin-top:0.85rem; line-height:1.58;">
               ${m.queEs}
             </p>
 
@@ -4874,14 +4963,14 @@ function initSugerencias() {
               </div>
             ` : ""}
 
-            <div class="glass-card mt-1" style="background:rgba(10,8,20,0.75); border-color:rgba(255,255,255,0.1);">
-              <strong style="color:#fbbf24; font-size:0.88rem;">Para qué tipo de mente es ideal:</strong>
-              <p style="font-size:0.85rem; color:#cbd5e1; margin-top:0.3rem; line-height:1.5;">${m.idealPara}</p>
+            <div class="glass-card mt-1" style="background:var(--u-raise); border-color:transparent;">
+              <strong style="color:var(--u-primary); font-size:0.88rem;">Para qué tipo de mente es ideal:</strong>
+              <p style="font-size:0.85rem; color:var(--u-ink2); margin-top:0.3rem; line-height:1.5;">${m.idealPara}</p>
             </div>
 
             <div class="mt-1">
-              <h4 style="color:#fef3c7; font-size:0.98rem; margin-bottom:0.55rem;">Cómo aplicarlo paso a paso:</h4>
-              <ol style="margin:0; padding-left:1.35rem; font-size:0.86rem; color:#f1f5f9; line-height:1.68;">
+              <h4 style="color:var(--u-ink); font-size:0.98rem; margin-bottom:0.55rem;">Cómo aplicarlo paso a paso:</h4>
+              <ol style="margin:0; padding-left:1.35rem; font-size:0.86rem; color:var(--u-ink); line-height:1.68;">
                 ${m.pasos.map(p => `<li style="margin-bottom:0.42rem;">${p}</li>`).join("")}
               </ol>
             </div>
@@ -4928,10 +5017,10 @@ function initSugerencias() {
               <div>
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
                   <span class="pill-tag">#${idx + 1} Recomendado</span>
-                  <strong style="color:#fbbf24; font-size:0.85rem;">${item.afinidadPct}% afinidad</strong>
+                  <strong style="color:var(--u-primary); font-size:0.85rem;">${item.afinidadPct}% afinidad</strong>
                 </div>
                 <h3 style="margin-top:0.65rem; font-size:1.12rem; color:#ffffff;">${item.metodo.nombre}</h3>
-                <p style="font-size:0.78rem; color:#fbbf24; margin-top:0.25rem; font-weight:600;">${item.metodo.rasgoMental}</p>
+                <p style="font-size:0.78rem; color:var(--u-primary); margin-top:0.25rem; font-weight:600;">${item.metodo.rasgoMental}</p>
                 <p class="muted-text mt-05" style="font-size:0.82rem; line-height:1.48;">${item.metodo.resumenCorto}</p>
                 <div class="diagnostico-box mt-05" style="font-size:0.78rem;">
                   ${item.metodo.porQueParaTi}
@@ -4946,7 +5035,7 @@ function initSugerencias() {
             .join("")}
         </div>
 
-        <div class="glass-card mt-2" style="border-color:rgba(255,255,255,0.14);">
+        <div class="glass-card mt-2" style="">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
             <div>
               <strong>¿Quieres explorar otros métodos según tu objetivo?</strong>
@@ -4960,7 +5049,7 @@ function initSugerencias() {
           </div>
 
           ${estadoNav0708.desplegableCatalogoAbierto ? `
-            <div class="mt-1" style="border-top:1px solid rgba(255,255,255,0.1); padding-top:1rem;">
+            <div class="mt-1" style="border-top:1px solid var(--u-hair-soft); padding-top:1rem;">
               <div class="metodo-cat-tabs">
                 ${CATEGORIAS_METODOS.map(
                   cat => `
@@ -5051,12 +5140,12 @@ function initSugerencias() {
           return `
             <div class="q07-box ${contestada ? "answered" : ""}" id="box-${preg.id}">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
-                <span style="font-size:0.72rem; color:#fbbf24; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">
+                <span style="font-size:0.72rem; color:var(--u-primary); font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">
                   Pregunta ${idx + 1} de ${totalPreguntas} · ${preg.dimension}
                 </span>
-                ${contestada ? `<span style="font-size:0.72rem; color:#34d399; font-weight:700;">Respondida</span>` : ""}
+                ${contestada ? `<span style="font-size:0.72rem; color:var(--u-ok); font-weight:700;">Respondida</span>` : ""}
               </div>
-              <strong style="font-size:0.93rem; color:#fef3c7;">${preg.pregunta}</strong>
+              <strong style="font-size:0.93rem; color:var(--u-ink);">${preg.pregunta}</strong>
               ${preg.opciones
                 .map(
                   (op, opIdx) => `
@@ -5306,7 +5395,7 @@ function initSugerencias() {
               <div class="rank-song-card ${seleccionada ? "is-selected" : ""} ${sonando ? "is-playing" : ""}" data-select-song="${c.id}">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:0.65rem; flex-wrap:wrap;">
                   <div style="display:flex; align-items:center; gap:0.65rem; min-width:0; flex:1;">
-                    <strong style="color:#fbbf24; font-size:0.95rem; min-width:26px;">#${idx + 1}</strong>
+                    <strong style="color:var(--u-primary); font-size:0.95rem; min-width:26px;">#${idx + 1}</strong>
                     ${c.portada ? `<img src="${c.portada}" alt="${c.titulo}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;">` : ""}
                     <div style="min-width:0;">
                       <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.titulo}</strong>
@@ -5490,4 +5579,90 @@ function initSugerencias() {
     });
   }
   window.addEventListener("resize", revisarAnchoEtiquetas0708);
+})();
+
+
+// ==========================================================================
+// INTRO MINIMALISTA ESTILO APPLE + RED DE SEGURIDAD DE IMÁGENES
+// (independiente de la lógica de la app: no toca state, rutas ni cálculos)
+// ==========================================================================
+(function introApple() {
+  // Pon a false para que la intro solo salga una vez por sesión del navegador
+  const MOSTRAR_SIEMPRE = true;
+  const DURACION_MS = 4800;
+
+  // 1) Imágenes rotas -> marcador neutro limpio (nunca queda un icono roto)
+  const PLACEHOLDER =
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'><rect width='100%' height='100%' fill='#131d33'/></svg>"
+    );
+  document.addEventListener(
+    "error",
+    e => {
+      const t = e.target;
+      if (!t || t.tagName !== "IMG" || t.dataset.fallbackAplicado) return;
+      if (t.classList.contains("leaflet-tile")) return;
+      t.dataset.fallbackAplicado = "1";
+      t.src = PLACEHOLDER;
+    },
+    true
+  );
+
+  // 2) Intro
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mod")) return; // enlace compartido: directo a la simulación
+    if (!MOSTRAR_SIEMPRE) {
+      try {
+        if (sessionStorage.getItem("unipath-intro-visto") === "1") return;
+        sessionStorage.setItem("unipath-intro-visto", "1");
+      } catch {}
+    }
+
+    let el = document.getElementById("intro-apple");
+    if (!el) {
+      const palabras = "Bienvenido al camino hacia tu futuro".split(" ");
+      el = document.createElement("div");
+      el.id = "intro-apple";
+      el.setAttribute("aria-label", "Introducción de UNIPATH");
+      el.innerHTML = `
+        <div class="intro-apple__inner">
+          <div class="intro-apple__mark u-reveal" style="--d:100" aria-hidden="true">U</div>
+          <span class="intro-apple__kicker u-reveal" style="--d:300">UNIPATH · Orientación universitaria</span>
+          <p class="intro-apple__title" role="heading" aria-level="2">${palabras
+            .map((p, i) => `<span class="u-word" style="--i:${i}">${p}</span>`)
+            .join(" ")}</p>
+          <p class="intro-apple__sub u-reveal" style="--d:1700">Tu nota, tu estrategia y tu universidad ideal.</p>
+          <span class="intro-apple__rule u-reveal" style="--d:1900" aria-hidden="true"></span>
+        </div>
+        <button type="button" class="intro-apple__skip" id="btn-saltar-intro-apple">Saltar</button>
+      `;
+      document.body.appendChild(el);
+    }
+
+    document.body.classList.add("intro-active");
+    let cerrada = false;
+    const salir = () => {
+      if (cerrada) return;
+      cerrada = true;
+      el.classList.add("is-leaving");
+      document.body.classList.remove("intro-active");
+      document.body.classList.add("intro-done");
+      setTimeout(() => {
+        el.classList.add("is-done");
+        el.remove();
+      }, 1000);
+    };
+
+    const btn = el.querySelector(".intro-apple__skip");
+    if (btn) btn.addEventListener("click", salir);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") salir();
+    });
+    setTimeout(salir, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1400 : DURACION_MS);
+  } catch (err) {
+    const el = document.getElementById("intro-apple");
+    if (el) el.remove();
+  }
 })();
